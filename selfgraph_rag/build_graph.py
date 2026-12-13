@@ -46,6 +46,7 @@ async def main():
     ap.add_argument("--worker", type=int, default=0)
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--rebuild-catalog", action="store_true")
+    ap.add_argument("--catalog-only", action="store_true", help="build only the catalog (companies, filings, statements)")
     add_store_args(ap)
     a = ap.parse_args()
 
@@ -56,11 +57,16 @@ async def main():
     for p in pages:
         by_doc.setdefault(p["doc"], []).append(p)
     docs = sorted(by_doc)
-    if a.worker == 0 and (a.rebuild_catalog or not (graphs / "catalog").exists()):
+    built = graphs / ("catalog" if a.store == "kuzu" else "catalog.done")
+    if a.worker == 0 and (a.rebuild_catalog or not built.exists()):
         for old in graphs.glob("catalog*") if a.rebuild_catalog and a.store == "kuzu" else []:
             shutil.rmtree(old) if old.is_dir() else old.unlink()
         await build_catalog(load_filings(Path(a.financebench), set(docs)), pages, graphs, a)
+        if a.store != "kuzu":
+            built.touch()
         print("catalog built", flush=True)
+    if a.catalog_only:
+        return
     mine = docs[a.worker::a.workers]
     t0 = time.time()
     for i, d in enumerate(mine, 1):

@@ -245,6 +245,10 @@ async def main():
                     "route_top1_correct": round(routed_ok / len(qs), 4), "n_questions": len(qs)})
     out = Path(a.out); out.mkdir(exist_ok=True)
     name = "selfgraph" + ("_no_ontology" if a.no_ontology else "_ontology") + ("" if a.no_statements else "_statements") + (f"_dense_{a.dense.replace(':', '_').replace('/', '_')}" if a.dense else "")
+    stores = (a.store, a.filing_store or a.store)
+    if stores != ("kuzu", "kuzu"):
+        name += f"_catalog-{stores[0]}_filings-{stores[1]}"
+        summary["stores"] = {"catalog": stores[0], "filings": stores[1]}
     (out / f"{name}.json").write_text(json.dumps({"summary": summary, "per_question": per_q}, indent=1))
     print(json.dumps({k: v for k, v in summary.items() if "/" not in k}, indent=1))
 

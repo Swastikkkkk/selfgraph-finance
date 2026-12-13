@@ -20,6 +20,7 @@ Retrieval, 150 questions. `doc@k`: the right filing is in the top k. `page@k`: a
 | SelfGraph routing | 0.887 | 0.940 | 0.153 | 0.327 | 0.453 | 0.573 | 0.239 |
 | SelfGraph routing + finance synonyms | 0.887 | 0.940 | 0.153 | 0.433 | 0.607 | 0.740 | 0.285 |
 | **SelfGraph routing + synonyms + statement graph** | **0.887** | **0.940** | **0.467** | **0.673** | **0.733** | **0.820** | **0.564** |
+| SelfGraph full, routing graph on HydraDB | 0.887 | 0.940 | 0.467 | 0.673 | 0.733 | 0.820 | 0.564 |
 | SelfGraph routing + dense page ranking (ablation) | 0.840 | 0.933 | 0.107 | 0.260 | 0.407 | 0.513 | 0.186 |
 | Vector RAG (bge-small-en-v1.5) | todo | todo | todo | todo | todo | todo | todo |
 
@@ -112,16 +113,25 @@ It writes `results/answers_*.json` with accuracy per system.
 
 ### On HydraDB
 
-The graphs default to embedded Kuzu so the whole thing runs with no server. Every script also takes `--store hydradb`, which puts the catalog and each filing in its own namespace on one HydraDB node through SelfGraph's `HydraDBStore`:
+The routing graph (32 companies, 84 filings, 220 statements) runs on a real HydraDB node, built from HydraDB's public source (v0.5.0, `graph-node`), with the per-filing page graphs on embedded Kuzu:
 
 ```bash
-# start a HydraDB node (see https://github.com/hydra-db/hydradb), then:
-export SF_STORE=hydradb HYDRADB_URI=bolt://127.0.0.1:7687 HYDRADB_TOKEN_FILE=.hydradb/auth-token
-python selfgraph_rag/build_graph.py --data data --financebench path/to/financebench --graphs graphs
-python selfgraph_rag/evaluate.py --data data --graphs graphs
+bash hydradb/build_from_source.sh        # Ubuntu 24.04: apt deps, LAGraph, cargo build
+bash hydradb/run_node.sh &               # one local node on bolt://127.0.0.1:7687, telemetry off
+export SF_STORE=hydradb HYDRADB_URI=bolt://127.0.0.1:7687 HYDRADB_TOKEN_FILE=hydradb/.hydradb/auth-token
+cd selfgraph_rag
+python build_graph.py --financebench ../financebench --data ../data --graphs ../graphs_hydradb --catalog-only
+python evaluate.py --data ../data --graphs ../graphs --filing-store kuzu
 ```
 
-The HydraDB path is wired but was not run on the build machine (its container registry was unreachable there), so the published numbers are from Kuzu.
+| Catalog store | page graphs | doc@1 | page@1 | page@10 | MRR | held-out routing |
+|---|---|---|---|---|---|---|
+| Kuzu | Kuzu | 0.887 | 0.467 | 0.733 | 0.564 | 0.997 |
+| **HydraDB** | Kuzu | **0.887** | **0.467** | **0.733** | **0.564** | **0.997** |
+
+The top 10 pages are identical on all 150 questions. Results: `results/selfgraph_ontology_statements_catalog-hydradb_filings-kuzu.json` and `results/heldout_routing_catalog-hydradb.json`. The full pipeline also runs with both stores on HydraDB (`--filing-store hydradb`) for the filings loaded there, and `ask.py` returns the same 3M pages.
+
+All 84 page graphs on one node were not practical on this machine: HydraDB 0.5's planner fell back to full vertex scans on SelfGraph's per-insert lookups, so each write got slower as the store grew. The first 160-page filing took 4 minutes and the bulk load then stalled. The page graphs stay on Kuzu until that is fixed.
 
 ## Honest notes
 

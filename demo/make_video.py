@@ -257,15 +257,15 @@ def s_support(d, t):
 
 
 def s_hydra(d, t):
-    kicker(d, t, "Runs on HydraDB"); heading(d, t, "One flag moves every graph onto a HydraDB node")
+    kicker(d, t, "Runs on HydraDB"); heading(d, t, "The routing graph runs on a HydraDB node")
     card(d, (120, 280, 1800, 560), ap(t, 1.2), fill=(244, 245, 247))
-    code = ["export SF_STORE=hydradb HYDRADB_URI=bolt://127.0.0.1:7687",
-            "python selfgraph_rag/build_graph.py --financebench financebench",
-            "python selfgraph_rag/ask.py \"What is the FY2018 capex for 3M?\""]
+    code = ["bash hydradb/build_from_source.sh && bash hydradb/run_node.sh &",
+            "python selfgraph_rag/evaluate.py --store hydradb --filing-store kuzu",
+            "catalog on HydraDB: 32 companies, 84 filings, 220 statements"]
     for i, ln in enumerate(code):
-        text(d, (160, 320 + i * 72), ln, f(30, "Mono"), INK, ap(t, 2.0 + i * 1.0), (244, 245, 247), dy=0)
-    pts = ["Default store is embedded Kuzu, so it also runs with no server.",
-           "LLM-free graph build: about 9 minutes for 84 filings on a laptop CPU. No API keys."]
+        text(d, (160, 320 + i * 72), ln, f(30, "Mono"), INK if i < 2 else GOOD, ap(t, 2.0 + i * 1.0), (244, 245, 247), dy=0)
+    pts = ["Same top 10 pages as the Kuzu run on all 150 questions. Held-out routing: 99.7% again.",
+           "Page graphs stay on embedded Kuzu for now. Free, local, no API keys."]
     for i, ln in enumerate(pts):
         a = ap(t, 6.0 + i * 1.2)
         d.ellipse((124, 640 + i * 60 + 14, 136, 640 + i * 60 + 26), fill=mix(ACCENT, a))
@@ -298,7 +298,7 @@ SCENES = [
     (s_controls, 17, [(0.5, 8, "Give the flat baselines the same statement step and they barely move."),
                       (8, 17, "And on new questions the rules never saw, routing still finds the right filing.")]),
     (s_support, 12, [(0.5, 12, "The figures an analyst needs to answer are in SelfGraph's top 5 pages far more often.")]),
-    (s_hydra, 12, [(0.5, 12, "Every graph can live on a HydraDB node with one flag. Everything is free and local.")]),
+    (s_hydra, 12, [(0.5, 12, "Company, filing and statement routing runs on HydraDB, built from its public source.")]),
     (s_end, 10, [(0.5, 10, "Code, results and every baseline are in the repo.")]),
 ]
 

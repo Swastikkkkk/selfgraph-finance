@@ -29,3 +29,10 @@ python evaluation/answer_support.py --financebench financebench --data data --re
 
 # Optional: answer accuracy with a free local model (needs Ollama running)
 # python evaluation/answer_eval.py --model qwen2.5:7b
+
+# Optional: the routing graph on a HydraDB node built from source (see README, "On HydraDB")
+# bash hydradb/build_from_source.sh && (bash hydradb/run_node.sh > hydradb/node.log 2>&1 &) && sleep 10
+# export HYDRADB_URI=bolt://127.0.0.1:7687 HYDRADB_TOKEN_FILE=hydradb/.hydradb/auth-token
+# (cd selfgraph_rag && python build_graph.py --financebench ../financebench --data ../data --graphs ../graphs_hydradb --store hydradb --catalog-only \
+#   && python evaluate.py --data ../data --graphs ../graphs --out ../results --store hydradb --filing-store kuzu)
+# python evaluation/heldout_routing.py --financebench financebench --data data --graphs graphs --out results/hydradb --store hydradb --filing-store kuzu

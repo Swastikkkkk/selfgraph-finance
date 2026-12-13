@@ -34,15 +34,15 @@ Financial questions are tied to one company and one period ("3M's FY2018 capex",
 - Gold page in top 10 on metrics questions: 0.96 (vector 0.00).
 
 **How it uses SelfGraph and HydraDB**
-Entities, aliases, properties and versioned relations in SelfGraph hold the company, filing and statement structure; `neighbors` walks Company → Filing → Statement; passage search with `source_id` per page gives cited evidence. Each graph is a namespace, and the store is pluggable: embedded Kuzu by default, or `--store hydradb` to run every graph on one HydraDB node through `HydraDBStore`.
+Entities, aliases, properties and versioned relations in SelfGraph hold the company, filing and statement structure; `neighbors` walks Company → Filing → Statement; passage search with `source_id` per page gives cited evidence. Each graph is a namespace, and the store is pluggable through SelfGraph. The routing graph (32 companies, 84 filings, 220 statements) runs on a HydraDB node built from HydraDB's public source, with identical results to the Kuzu run (same top 10 pages on all 150 questions, 99.7% held-out routing). The per-filing page graphs run on embedded Kuzu.
 
 **Tech stack**
-Python, SelfGraph 0.3.0, Kuzu (embedded) or HydraDB, PyMuPDF, rank-bm25, WordLlama. No API keys, no LLM calls, runs on a laptop CPU.
+Python, SelfGraph 0.3.0, HydraDB 0.5 (built from source) and Kuzu (embedded), PyMuPDF, rank-bm25, WordLlama. No API keys, no LLM calls, runs on a laptop CPU.
 
 **Honest limits**
 - Retrieval metrics plus a figure check; answer accuracy with an LLM is scripted (`evaluation/answer_eval.py`, free local model via Ollama) but not yet run.
 - The dense baseline in the table uses a small offline embedder; the bge-small baseline script is included.
-- The HydraDB store path is wired but the published numbers come from Kuzu.
+- Page graphs are on Kuzu: bulk-loading all 12,013 pages into one HydraDB 0.5 node stalled on full-scan lookups, so only the routing graph runs on HydraDB.
 
 **Links**
 - Repo: https://github.com/Swastikkkkk/selfgraph-finance

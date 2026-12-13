@@ -110,7 +110,7 @@ async def main():
                 res[s].append(v); res[f"{q['doc_type']}/{s}"].append(v)
     summary = {k: round(float(np.mean(v)), 4) for k, v in res.items()}
     summary["n_questions"] = len(qs)
-    Path(a.out).mkdir(exist_ok=True)
+    Path(a.out).mkdir(parents=True, exist_ok=True)
     (Path(a.out) / "heldout_routing.json").write_text(json.dumps({"summary": summary, "questions": qs}, indent=1))
     print(json.dumps(summary, indent=1))
 
