@@ -32,7 +32,8 @@ def R(name):
 
 
 S = {n: R(n)["summary"] for n in ["vector_rag_wordllama", "bm25", "selfgraph_ontology", "selfgraph_ontology_statements",
-                                  "vector_rag_wordllama_statements", "bm25_statements"]}
+                                  "vector_rag_wordllama_statements", "bm25_statements", "selfgraph_ontology_statements_sections"]}
+FULL = "selfgraph_ontology_statements_sections"
 HELD = R("heldout_routing")["summary"]
 SUP = json.loads((ROOT / "results/answer_support_at5.json").read_text())
 
@@ -90,7 +91,7 @@ def count(v, t, t0, d=1.2, fmt="{:.2f}"):
 # ---------------------------------------------------------------- scenes
 def s_title(d, t):
     text(d, (120, 330), "SelfGraph Finance", f(104, "Bold"), INK, ap(t, 0.3, 1.0), dy=30)
-    for i, ln in enumerate(["Find the filing first, then the page.", "Beating vector RAG on FinanceBench with a company → filing → statement graph."]):
+    for i, ln in enumerate(["Find the filing first, then the page.", "Beating vector RAG on FinanceBench with a company → filing → statement and section graph."]):
         text(d, (120, 480 + i * 70), ln, f(44 if i == 0 else 36), INK if i == 0 else MUTED, ap(t, 1.4 + i * 0.8))
     text(d, (120, 720), "HydraDB Prove It  ·  built on SelfGraph  ·  free, local, no API keys", f(30), MUTED, ap(t, 3.2))
 
@@ -156,9 +157,9 @@ def s_graph(d, t):
     node(d, (1360, 330), "Statement", "cash flow statement", ap(t, 9.4), hot=t > 9.4)
     arrow(d, (1510, 450), (1510, 540), ap(t, 11.0))
     card(d, (1360, 540, 1800, 640), ap(t, 11.4), GOOD, width=3)
-    text(d, (1384, 572), "p.46, p.60  (gold)", f(30, "Mono"), GOOD, ap(t, 11.4), CARD, dy=0)
+    text(d, (1384, 572), "p.60 (gold), p.46", f(30, "Mono"), GOOD, ap(t, 11.4), CARD, dy=0)
     lines = ["Company entities carry ticker aliases. Filing entities carry year, quarter, form and date.",
-             "Statement entities point at the pages of each filing's income statement, balance sheet and cash flow statement.",
+             "Statement entities hold each filing's statement pages. Section entities hold its parts: MD&A, Item 1, notes.",
              "SelfGraph passage search ranks the rest of the filing's pages, with finance synonyms."]
     y = 690
     for i, ln in enumerate(lines):
@@ -207,11 +208,12 @@ def bars(d, t, t0, rows, x0=640, y0=300, bw=980, step=110, fmt="{:.2f}"):
 
 def s_results(d, t):
     kicker(d, t, "Results"); heading(d, t, "Gold evidence page in the top 10, 150 questions")
-    v, b, s0, s1 = (S[n]["page_hit@10"] for n in ["vector_rag_wordllama", "bm25", "selfgraph_ontology", "selfgraph_ontology_statements"])
+    v, b, s0, s1, s2 = (S[n]["page_hit@10"] for n in ["vector_rag_wordllama", "bm25", "selfgraph_ontology", "selfgraph_ontology_statements", FULL])
     bars(d, t, 1.2, [("Vector RAG", v, SOFT, False), ("BM25", b, (120, 126, 136), False),
-                     ("SelfGraph routing", s0, (147, 180, 247), False), ("+ statement graph", s1, ACCENT, True)])
+                     ("SelfGraph routing", s0, (147, 180, 247), False), ("+ statement graph", s1, (96, 140, 240), False),
+                     ("+ section graph", s2, ACCENT, True)], step=94)
     a = ap(t, 8.0)
-    s = S["selfgraph_ontology_statements"]; vv = S["vector_rag_wordllama"]
+    s = S[FULL]; vv = S["vector_rag_wordllama"]
     msg = (f"Right filing first: {s['doc_hit@1']:.0%} vs {vv['doc_hit@1']:.0%}.   Gold page at rank 1: {s['page_hit@1']:.0%} vs {vv['page_hit@1']:.0%}."
            f"   MRR {s['mrr']:.2f} vs {vv['mrr']:.2f}.")
     text(d, (120, 790), msg, f(32), MUTED, a)
@@ -241,7 +243,7 @@ def s_controls(d, t):
         if g > 0:
             d.rectangle((1250, yy, 1250 + int(400 * HELD[key] * g), yy + 44), fill=col)
             text(d, (1250 + int(400 * HELD[key] * g) + 14, yy + 2), f"{HELD[key] * g:.1%}", f(30, "Bold"), INK, 1, CARD, dy=0)
-    for i, ln in enumerate(wrap(d, "Right filing first, on templated questions written after the rules were frozen.", f(28), 720)):
+    for i, ln in enumerate(wrap(d, "Right filing first, on templated questions with new names, tickers and period wording.", f(28), 720)):
         text(d, (1030, 760 + i * 40), ln, f(28), MUTED, ap(t, 12.0), CARD, dy=0)
 
 
@@ -249,7 +251,7 @@ def s_support(d, t):
     kicker(d, t, "Can an answer be written from it?"); heading(d, t, "Figures the analyst needs, found in the top 5 pages")
     rows = [("Vector RAG", SUP["vector_rag_wordllama"]["figure_recall"], SOFT, False),
             ("BM25", SUP["bm25"]["figure_recall"], (120, 126, 136), False),
-            ("SelfGraph + statements", SUP["selfgraph_ontology_statements"]["figure_recall"], ACCENT, True)]
+            ("SelfGraph", SUP[FULL]["figure_recall"], ACCENT, True)]
     bars(d, t, 1.2, rows, y0=320, step=130, fmt="{:.0%}")
     msg = "Share of the numbers in FinanceBench's gold evidence that appear in each system's top 5 pages. No LLM involved."
     for i, ln in enumerate(wrap(d, msg, f(30), 1680)):
@@ -257,15 +259,15 @@ def s_support(d, t):
 
 
 def s_hydra(d, t):
-    kicker(d, t, "Runs on HydraDB"); heading(d, t, "The routing graph runs on a HydraDB node")
+    kicker(d, t, "Runs on HydraDB"); heading(d, t, "Every graph runs on a HydraDB node")
     card(d, (120, 280, 1800, 560), ap(t, 1.2), fill=(244, 245, 247))
     code = ["bash hydradb/build_from_source.sh && bash hydradb/run_node.sh &",
-            "python selfgraph_rag/evaluate.py --store hydradb --filing-store kuzu",
-            "catalog on HydraDB: 32 companies, 84 filings, 220 statements"]
+            "python selfgraph_rag/evaluate.py --store hydradb",
+            "84 filings, 12,013 pages, one HydraDB tenant scope per filing"]
     for i, ln in enumerate(code):
         text(d, (160, 320 + i * 72), ln, f(30, "Mono"), INK if i < 2 else GOOD, ap(t, 2.0 + i * 1.0), (244, 245, 247), dy=0)
-    pts = ["Same top 10 pages as the Kuzu run on all 150 questions. Held-out routing: 99.7% again.",
-           "Page graphs stay on embedded Kuzu for now. Free, local, no API keys."]
+    pts = ["Same top 10 pages as the Kuzu run on all 150 questions. Held-out routing: 100% again.",
+           "Loaded in 31 minutes on 4 CPU cores. Free, local, no API keys."]
     for i, ln in enumerate(pts):
         a = ap(t, 6.0 + i * 1.2)
         d.ellipse((124, 640 + i * 60 + 14, 136, 640 + i * 60 + 26), fill=mix(ACCENT, a))
@@ -273,7 +275,7 @@ def s_hydra(d, t):
 
 
 def s_end(d, t):
-    s, v = S["selfgraph_ontology_statements"], S["vector_rag_wordllama"]
+    s, v = S[FULL], S["vector_rag_wordllama"]
     text(d, (120, 320), f"Right filing first: {s['doc_hit@1']:.0%} vs {v['doc_hit@1']:.0%}", f(72, "Bold"), INK, ap(t, 0.3, 1.0))
     text(d, (120, 430), f"Gold page in the top 10: {s['page_hit@10']:.2f} vs {v['page_hit@10']:.2f}", f(54), ACCENT, ap(t, 1.4))
     text(d, (120, 600), "github.com/Swastikkkkk/selfgraph-finance", f(40, "Mono"), INK, ap(t, 2.6))
@@ -290,15 +292,15 @@ SCENES = [
     (s_graph, 21, [(0.5, 4.6, "SelfGraph keeps the structure flat search throws away."),
                    (4.6, 9.0, "The question names 3M and FY2018, so the router walks FILED to 3M's filings and picks the 2018 10-K."),
                    (9.0, 14.0, "Capex lives in the cash flow statement, so it follows HAS_STATEMENT to that statement's pages."),
-                   (14.0, 21, "Passage search with finance synonyms ranks the rest of the filing.")]),
+                   (14.0, 21, "Questions about what drove a change follow HAS_SECTION to MD&A. Passage search ranks the rest.")]),
     *[(lambda d, t, e=e: s_example(d, t, e["kicker"], e["q"], e["vec"], e["route"], [tuple(x) for x in e["sg"]], e["gold_rank"]), 14,
        [(0.5, 6, e["cap1"]), (6, 14, e["cap2"])]) for e in EX],
     (s_results, 16, [(0.5, 8, "Across all 150 questions, the gold evidence page lands in the top 10 far more often."),
-                     (8, 16, "The statement graph is the biggest single jump after routing.")]),
+                     (8, 16, "The statement graph is the biggest jump after routing, and the section graph adds a little more.")]),
     (s_controls, 17, [(0.5, 8, "Give the flat baselines the same statement step and they barely move."),
                       (8, 17, "And on new questions the rules never saw, routing still finds the right filing.")]),
     (s_support, 12, [(0.5, 12, "The figures an analyst needs to answer are in SelfGraph's top 5 pages far more often.")]),
-    (s_hydra, 12, [(0.5, 12, "Company, filing and statement routing runs on HydraDB, built from its public source.")]),
+    (s_hydra, 12, [(0.5, 12, "Every graph, all 12,013 pages, runs on a HydraDB node built from its public source.")]),
     (s_end, 10, [(0.5, 10, "Code, results and every baseline are in the repo.")]),
 ]
 

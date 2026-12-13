@@ -10,28 +10,43 @@
   "n": 136
  },
  "bm25_ontology_statements": {
-  "figure_recall": 0.1295,
-  "supported_share": 0.0956,
+  "figure_recall": 0.1475,
+  "supported_share": 0.1176,
   "n": 136
  },
  "bm25_statements": {
-  "figure_recall": 0.1547,
+  "figure_recall": 0.155,
   "supported_share": 0.1324,
   "n": 136
  },
  "selfgraph_no_ontology": {
-  "figure_recall": 0.3858,
-  "supported_share": 0.3015,
+  "figure_recall": 0.397,
+  "supported_share": 0.3162,
   "n": 136
  },
  "selfgraph_ontology": {
-  "figure_recall": 0.4983,
-  "supported_share": 0.3824,
+  "figure_recall": 0.5089,
+  "supported_share": 0.3971,
+  "n": 136
+ },
+ "selfgraph_ontology_dense_wordllama": {
+  "figure_recall": 0.352,
+  "supported_share": 0.25,
   "n": 136
  },
  "selfgraph_ontology_statements": {
-  "figure_recall": 0.7562,
-  "supported_share": 0.6691,
+  "figure_recall": 0.8093,
+  "supported_share": 0.7721,
+  "n": 136
+ },
+ "selfgraph_ontology_statements_sections": {
+  "figure_recall": 0.8463,
+  "supported_share": 0.8088,
+  "n": 136
+ },
+ "selfgraph_ontology_statements_sections_catalog-hydradb_filings-hydradb": {
+  "figure_recall": 0.8463,
+  "supported_share": 0.8088,
   "n": 136
  },
  "vector_rag_wordllama": {
@@ -40,8 +55,8 @@
   "n": 136
  },
  "vector_rag_wordllama_statements": {
-  "figure_recall": 0.1418,
-  "supported_share": 0.0956,
+  "figure_recall": 0.1595,
+  "supported_share": 0.1029,
   "n": 136
  }
 }

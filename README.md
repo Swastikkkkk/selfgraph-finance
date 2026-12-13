@@ -1,6 +1,6 @@
 # selfgraph-finance
 
-**SelfGraph beats vector RAG on FinanceBench by finding the right filing first, then the right statement page.**
+**SelfGraph beats vector RAG on FinanceBench by finding the right filing first, then the right statement or section page. Every graph runs on a HydraDB node.**
 
 Entry for HydraDB's *Prove It* hackathon: build on [SelfGraph](https://github.com/hydra-db/selfgraph), pick an industry, beat vector RAG on a public benchmark.
 
@@ -17,30 +17,33 @@ Retrieval, 150 questions. `doc@k`: the right filing is in the top k. `page@k`: a
 | Vector RAG (WordLlama embeddings) | 0.207 | 0.467 | 0.040 | 0.073 | 0.113 | 0.147 | 0.059 |
 | BM25, no graph | 0.273 | 0.640 | 0.047 | 0.113 | 0.140 | 0.180 | 0.077 |
 | BM25 + finance synonyms, no graph | 0.207 | 0.547 | 0.047 | 0.080 | 0.107 | 0.140 | 0.064 |
-| SelfGraph routing | 0.887 | 0.940 | 0.153 | 0.327 | 0.453 | 0.573 | 0.239 |
-| SelfGraph routing + finance synonyms | 0.887 | 0.940 | 0.153 | 0.433 | 0.607 | 0.740 | 0.285 |
-| **SelfGraph routing + synonyms + statement graph** | **0.887** | **0.940** | **0.467** | **0.673** | **0.733** | **0.820** | **0.564** |
-| SelfGraph full, routing graph on HydraDB | 0.887 | 0.940 | 0.467 | 0.673 | 0.733 | 0.820 | 0.564 |
-| SelfGraph routing + dense page ranking (ablation) | 0.840 | 0.933 | 0.107 | 0.260 | 0.407 | 0.513 | 0.186 |
+| SelfGraph routing | 0.900 | 0.953 | 0.160 | 0.340 | 0.467 | 0.587 | 0.250 |
+| SelfGraph routing + finance synonyms | 0.900 | 0.953 | 0.160 | 0.447 | 0.620 | 0.753 | 0.296 |
+| SelfGraph routing + synonyms + statement graph | 0.900 | 0.953 | 0.547 | 0.713 | 0.767 | 0.853 | 0.623 |
+| **SelfGraph full: + section graph** | **0.900** | **0.947** | **0.573** | **0.747** | **0.780** | **0.853** | **0.654** |
+| SelfGraph full, every graph on HydraDB | 0.900 | 0.947 | 0.573 | 0.747 | 0.780 | 0.853 | 0.654 |
+| SelfGraph routing + dense page ranking (ablation) | 0.853 | 0.947 | 0.107 | 0.273 | 0.420 | 0.533 | 0.192 |
 | Vector RAG (bge-small-en-v1.5) | todo | todo | todo | todo | todo | todo | todo |
 
 page@10 by question type (vector / BM25 / SelfGraph full):
-metrics-generated 0.00 / 0.00 / **0.96**, domain-relevant 0.06 / 0.12 / **0.70**, novel-generated 0.28 / 0.30 / **0.54**.
+metrics-generated 0.00 / 0.00 / **0.96**, domain-relevant 0.06 / 0.12 / **0.78**, novel-generated 0.28 / 0.30 / **0.60**.
 
 What the table says:
-- Flat retrieval loses on **which filing**: a 3M FY2018 question pulls 3M's 2022 10-K, or another company's cash flow page. The graph puts the right filing first for 89% of questions vs 21-27% flat.
-- Once the filing is right, the **statement graph** puts the income statement, balance sheet or cash flow statement the question needs at the top. The gold page is ranked first for 47% of questions (vector RAG: 4%).
+- Flat retrieval loses on **which filing**: a 3M FY2018 question pulls 3M's 2022 10-K, or another company's cash flow page. The graph puts the right filing first for 90% of questions vs 21-27% flat.
+- Once the filing is right, the **statement graph** puts the income statement, balance sheet or cash flow statement the question needs at the top, and the **section graph** points narrative questions at the part of the filing that answers them (MD&A for "what drove the change", Item 1 for "what does the company sell", the cover page for listed securities). The gold page is ranked first for 57% of questions (vector RAG: 4%).
 - The finance synonyms only help **inside** the routed filing. In a flat index they hurt (BM25 0.140 → 0.107), because generic line-item words match every filing.
 
-### Is it really the graph? Three checks
+### Is it really the graph? Four checks
 
 **1. Same statement step, no graph.** The baselines get the exact same "move statement pages to the top" step, applied to whatever filing they retrieved (`--statements`). It barely moves them, because they are looking in the wrong filing:
 
 | page@10 | without | with statement step |
 |---|---|---|
-| Vector RAG | 0.113 | 0.127 |
+| Vector RAG | 0.113 | 0.133 |
 | BM25 | 0.140 | 0.140 |
-| SelfGraph | 0.607 | **0.733** |
+| SelfGraph | 0.620 | **0.767** |
+
+The section step needs a routed filing to look inside, so the flat baselines have no equivalent of it.
 
 **2. Held-out routing.** The routing rules were written while looking at FinanceBench, so they could be overfit. `evaluation/heldout_routing.py` writes 336 new questions from templates (4 per filing, varied company names, tickers and period wording, seed 7) and checks whether each system puts the right filing first:
 
@@ -48,7 +51,7 @@ What the table says:
 |---|---|---|---|---|---|
 | Vector RAG | 0.20 | 0.13 | 0.08 | 0.38 | 0.194 |
 | BM25 | 0.36 | 0.03 | 0.33 | 0.63 | 0.345 |
-| **SelfGraph** | **1.00** | **1.00** | **1.00** | **0.96** | **0.997** |
+| **SelfGraph** | **1.00** | **1.00** | **1.00** | **1.00** | **1.000** |
 
 **3. Can an answer be written from the top 5 pages?** `evaluation/answer_support.py` takes every number in FinanceBench's gold evidence text (years and small numbers left out) and checks how many appear in each system's top 5 pages. No LLM involved, 136 questions with figures:
 
@@ -56,8 +59,19 @@ What the table says:
 |---|---|---|
 | Vector RAG | 11% | 8% |
 | BM25 | 15% | 13% |
-| SelfGraph routing + synonyms | 50% | 38% |
-| **SelfGraph full** | **76%** | **67%** |
+| SelfGraph routing + synonyms | 51% | 40% |
+| SelfGraph + statement graph | 81% | 77% |
+| **SelfGraph full** | **85%** | **81%** |
+
+**4. Tuned on half the companies, tested on the other half.** The section step and the stricter statement titles were written while reading failures from the first 16 companies only (alphabetical, 3M to Costco). The other 16 (Foot Locker to Walmart) were not looked at. `evaluation/company_split.py`:
+
+| | tuned page@1 | tuned page@10 | untouched page@1 | untouched page@10 |
+|---|---|---|---|---|
+| Previous version (statement graph, before this round) | 0.456 | 0.772 | 0.479 | 0.690 |
+| **SelfGraph full** | **0.620** | **0.835** | **0.521** | **0.718** |
+| Vector RAG | 0.000 | 0.051 | 0.085 | 0.183 |
+
+The gain holds on the untouched companies, but it is smaller there (+4 points page@1, +3 points page@10 vs +16 and +6), which is what some fit to the tuning half looks like.
 
 End-to-end answer accuracy needs an LLM. `evaluation/answer_eval.py` runs it with a free local model through Ollama (see below); it was not run on the build machine, which had no model host.
 
@@ -65,16 +79,21 @@ End-to-end answer accuracy needs an LLM. `evaluation/answer_eval.py` runs it wit
 
 ```
 question ──► catalog graph ──► Company ──FILED──► Filing ──HAS_STATEMENT──► Statement ──► statement pages first
-             (names + tickers)                   (year, quarter,            (income, balance,     then SelfGraph passage
-                                                  form, date)                cash flow)            search in the filing
+             (names + tickers)                   (year, quarter,  │          (income, balance,
+                                                  form, date)     │           cash flow)
+                                                                  └─HAS_SECTION──► Section ──► passages inside the
+                                                                                  (MD&A, Item 1,     section lifted, then
+                                                                                   cover, notes…)    SelfGraph passage search
 ```
 
 1. **Catalog graph** (`selfgraph_rag/catalog.py`): `Company` entities with ticker aliases (JPM, J&J, KO…), `Filing` entities with fiscal year, quarter, form and date, linked by versioned `FILED` relations.
-2. **Statement entities** (`selfgraph_rag/statements.py`): every page is checked for a primary statement header (income statement, balance sheet, cash flow statement) with a dense block of numbers. Each one becomes a `Statement` entity holding its pages, linked from its filing by `HAS_STATEMENT`.
-3. **Filing graphs** (`selfgraph_rag/build_graph.py`): every page goes in with `insert.text(source_id="DOC#pN")`, so every hit is a cited page. LLM-free extraction (`level="light"`), embedded Kuzu store, about 9 minutes for all 84 filings on 4 CPU cores.
-4. **Routing** (`selfgraph_rag/evaluate.py`): find the company the question names, walk `FILED` to its filings, and rank them by the year, quarter, form or date asked about. With no period named, the latest filing wins. With no company named, every filing graph competes on passage score.
-5. **Statement step**: the question is mapped to the statements it needs (named ones like "cash flow statement" first, then metric concepts: capex → cash flow, quick ratio → balance sheet, margin → income statement). The router walks `HAS_STATEMENT` from the chosen filing and puts up to 2 pages per needed statement at the top.
-6. **Finance ontology** (`selfgraph_rag/ontology.py`): question wording mapped to filing wording ("capex" → "purchases of property, plant and equipment"), applied when searching the routed filing's passages.
+2. **Statement entities** (`selfgraph_rag/statements.py`): every page is checked for a statement header (income statement, balance sheet, cash flow statement) with a dense block of numbers. Each one becomes a `Statement` entity holding its pages, linked from its filing by `HAS_STATEMENT`. Pages that open with the statement's own title ("Consolidated Statements of Earnings") are marked primary and go before pages that only mention it ("Selected Income Statement Data").
+3. **Section entities** (`selfgraph_rag/sections.py`): where each part of the filing starts and ends, from the SEC forms themselves: Form 10-K / 10-Q items (Business, Risk Factors, Legal Proceedings, Market for Equity, MD&A), notes (segments, acquisitions, restructuring, contingencies), MD&A headings (results of operations, liquidity), 8-K items and the cover page. Each becomes a `Section` entity with its pages, linked by `HAS_SECTION`.
+4. **Filing graphs** (`selfgraph_rag/build_graph.py`): every page goes in with `insert.text(source_id="DOC#pN")`, so every hit is a cited page. LLM-free extraction (`level="light"`). About 9 minutes for all 84 filings on embedded Kuzu, 31 minutes on a HydraDB node, on 4 CPU cores.
+5. **Routing** (`selfgraph_rag/evaluate.py`): find the company the question names, walk `FILED` to its filings, and rank them by the year, quarter, form or date asked about. With no period named, the latest filing wins. Non-GAAP and adjusted figures point to the earnings release. With no company named, every filing graph competes on passage score.
+6. **Statement step**: the question is mapped to the statements it needs (named ones like "cash flow statement" first, then metric concepts: capex → cash flow, quick ratio → balance sheet, margin → income statement). The router walks `HAS_STATEMENT` from the chosen filing and puts up to 2 pages per needed statement at the top, primary pages first.
+7. **Section step**: the question is mapped to the sections it points to ("what drove" → MD&A, "products", "customers" → Item 1, "registered on an exchange" → cover, "acquisitions" → the acquisitions note). The router walks `HAS_SECTION` and lifts passages inside those pages. For "what drove" questions the explanation goes before the statements. FinanceBench's answer instructions ("if margin is not a useful metric, explain why") are stripped first, since they say how to answer, not where to look.
+8. **Finance ontology** (`selfgraph_rag/ontology.py`): question wording mapped to filing wording ("capex" → "purchases of property, plant and equipment"), applied when searching the routed filing's passages.
 
 Everything runs free and locally: no API keys, no LLM calls.
 
@@ -85,9 +104,10 @@ $ python selfgraph_rag/ask.py "What is the FY2018 capital expenditure amount for
 company:   3M
 filing:    3M_2018_10K  (next: 3M_2022_10K)
 needs:     cash flow statement
+sections:  (none named)
 
-1. [3M_2018_10K p.46]  statement page
-2. [3M_2018_10K p.60]  statement page
+1. [3M_2018_10K p.60]  statement page
+2. [3M_2018_10K p.46]  statement page
 3. [3M_2018_10K p.49]
 4. [3M_2018_10K p.65]
 5. [3M_2018_10K p.41]
@@ -113,31 +133,33 @@ It writes `results/answers_*.json` with accuracy per system.
 
 ### On HydraDB
 
-The routing graph (32 companies, 84 filings, 220 statements) runs on a real HydraDB node, built from HydraDB's public source (v0.5.0, `graph-node`), with the per-filing page graphs on embedded Kuzu:
+Every graph runs on a real HydraDB node, built from HydraDB's public source (v0.5.0, `graph-node`): the routing graph (32 companies, 84 filings, 229 statements, 520 sections) and all 84 page graphs (12,013 pages).
 
 ```bash
 bash hydradb/build_from_source.sh        # Ubuntu 24.04: apt deps, LAGraph, cargo build
 bash hydradb/run_node.sh &               # one local node on bolt://127.0.0.1:7687, telemetry off
 export SF_STORE=hydradb HYDRADB_URI=bolt://127.0.0.1:7687 HYDRADB_TOKEN_FILE=hydradb/.hydradb/auth-token
 cd selfgraph_rag
-python build_graph.py --financebench ../financebench --data ../data --graphs ../graphs_hydradb --catalog-only
-python evaluate.py --data ../data --graphs ../graphs --filing-store kuzu
+for w in 0 1 2 3; do python build_graph.py --financebench ../financebench --data ../data --graphs ../graphs_hydradb --worker $w --workers 4 & sleep 5; done; wait
+python evaluate.py --data ../data --graphs ../graphs_hydradb
 ```
 
-| Catalog store | page graphs | doc@1 | page@1 | page@10 | MRR | held-out routing |
-|---|---|---|---|---|---|---|
-| Kuzu | Kuzu | 0.887 | 0.467 | 0.733 | 0.564 | 0.997 |
-| **HydraDB** | Kuzu | **0.887** | **0.467** | **0.733** | **0.564** | **0.997** |
+| Store | doc@1 | page@1 | page@10 | MRR | held-out routing | load | evaluate 150 questions |
+|---|---|---|---|---|---|---|---|
+| Kuzu (embedded) | 0.900 | 0.573 | 0.780 | 0.654 | 1.000 | 9 min | 5 min |
+| **HydraDB node** | **0.900** | **0.573** | **0.780** | **0.654** | **1.000** | 31 min | 9 min |
 
-The top 10 pages are identical on all 150 questions. Results: `results/selfgraph_ontology_statements_catalog-hydradb_filings-kuzu.json` and `results/heldout_routing_catalog-hydradb.json`. The full pipeline also runs with both stores on HydraDB (`--filing-store hydradb`) for the filings loaded there, and `ask.py` returns the same 3M pages.
+The top 10 pages are identical on all 150 questions. Results: `results/selfgraph_ontology_statements_sections_catalog-hydradb_filings-hydradb.json` and `results/heldout_routing_hydradb.json`.
 
-All 84 page graphs on one node were not practical on this machine: HydraDB 0.5's planner fell back to full vertex scans on SelfGraph's per-insert lookups, so each write got slower as the store grew. The first 160-page filing took 4 minutes and the bulk load then stalled. The page graphs stay on Kuzu until that is fixed.
+Two changes made the full load work on HydraDB 0.5 (`selfgraph_rag/stores.py`):
+- **Indexed lookups.** SelfGraph checks existing evidence on every insert with `n.target_id IN [several ids]`. HydraDB 0.5 answers a one-value `IN` from its property index but scans every vertex for a longer list, so each insert got slower as the store grew and the first bulk load stalled. `IndexedHydraDBStore` splits those lookups into one indexed query per value and merges the rows (12x faster).
+- **One tenant scope per graph.** Lookups still grew with the whole store, because evidence for common entities is shared by name across filings. Each graph now opens its own HydraDB tenant scope (Bolt database `default.scope1.<id>._`), so a filing's lookups only see that filing. Inserts went from about 1.8 s to 0.35 s per page on a loaded node, and the 84 filings loaded in 31 minutes on 4 workers.
 
 ## Honest notes
 
 - The dense baseline uses WordLlama (a small 256-dimension static embedder) because the build machine had no Hugging Face access. The bge-small row is the fair dense baseline; `run_all.sh` produces it.
-- The routing rules and the statement mapping were written after reading this set's failures, so they may fit FinanceBench's phrasing. They contain no per-question logic, the synonym list is generic finance vocabulary, and the held-out routing check above is the guard against overfitting.
-- Statement detection is a header pattern plus a number-density test, so a few statement pages are missed and a few schedules are picked up.
+- The routing rules, the statement mapping and the section mapping were written after reading this set's failures, so they may fit FinanceBench's phrasing. They contain no per-question logic, the synonym list is generic finance vocabulary, and the section names come from the SEC forms. The held-out routing check and the company split above are the guards against overfitting; the company split shows the section step gains less on companies it was not tuned on.
+- Statement and section detection are header patterns (plus a number-density test for statements), so some pages are missed and some are picked up wrongly. Section spans are capped at 12 pages for items and 4 for notes.
 - The answer-support check counts figures, not correct answers. `answer_eval.py` is the real answer metric and still has to be run.
 - The graph knows each filing's company and period from FinanceBench's document metadata. That structure is what the graph contributes; flat RAG has no place to keep it.
 

@@ -63,6 +63,7 @@ STATEMENT_CONCEPTS = [
     ("income+balance", r"turnover|days (payable|sales|inventory)|\bdpo\b|\bdso\b|\bdio\b|return on (assets|equity)|\broa\b|\broe\b"),
     ("cashflow+income", r"free cash ?flow|fcf|cash conversion|capital[- ]intensive"),
     ("cashflow", r"capex|capital expenditure|purchases? of (property|pp&e)|cash from operations|operating cash flow"
+                 r"|(operating|investing|financing) activities"
                  r"|dividends? paid|repurchase|buyback|depreciation"),
     ("balance", r"inventor(y|ies)|receivable|payable|working capital|current ratio|quick ratio|total assets|\bdebt\b"
                 r"|liabilities|shareholders'? equity|cash and cash equivalents|goodwill|pp&e|property, plant"),
@@ -81,3 +82,45 @@ def statements_for(q: str):
         if re.search(rx, ql):
             out += [k for k in ks.split("+") if k not in out]
     return out
+
+
+# Which part of a filing a question needs (sections.py finds where each part is). From the SEC forms:
+# MD&A explains changes, Item 1 describes the business, the cover page lists registered securities, and so on.
+SECTION_CONCEPTS = [
+    ("cover", r"registered|securities exchange|trading symbol|listed on"),
+    ("event", r"\b8-?k\b|agenda"),
+    ("mdna+results", r"\bdr[oi]ve\b|\bdrivers?\b|\bdriving\b|\bwhy\b|\breasons?\b|explain|attributable to|performance"
+                     r"|effective tax rate"),
+    ("segments", r"segment|geograph|\bregions?\b|product categor|categories|business lines?|more than \d+ ?% of"),
+    ("business", r"\bproducts?\b|\bservices\b|industry|operates? in|customers|competitors?|cyclical|seasonal"
+                 r"|business model|production rates?|forecast"),
+    ("risk", r"concentration|\brisks?\b"),
+    ("legal", r"legal|litigation|lawsuits?|investigations?|settlements?"),
+    ("equity", r"dividend|repurchase|buyback"),
+    ("acquisitions", r"acquisitions?|acquired|\bm&a\b|mergers?"),
+    ("restructuring", r"restructuring"),
+    ("liquidity", r"liquidity|credit facilit|retain"),
+]
+# Questions answered in the narrative rather than the statements: what drove a change, the effective tax rate
+# (a ratio MD&A states), and the registered securities listed on the cover page.
+EXPLAIN = re.compile(r"\bdr[oi]ve\b|\bdrivers?\b|\bwhy\b|\breasons?\b|explain|effective tax rate"
+                     r"|registered|securities exchange", re.I)
+
+
+# FinanceBench-style instructions ("If X is not a useful metric ..., then state that and explain why") are about
+# how to answer, not where to look, so they are dropped before matching sections.
+INSTRUCTION = re.compile(r"\bif [^.?]*?\bis not (a )?(useful|relevant|appropriate|meaningful)[^.?]*[.?]?", re.I)
+
+
+def sections_for(q: str):
+    """Filing sections a question points to, in order. [] when nothing in the question names one."""
+    ql, out = INSTRUCTION.sub(" ", q).lower(), []
+    for ks, rx in SECTION_CONCEPTS:
+        if re.search(rx, ql):
+            out += [k for k in ks.split("+") if k not in out]
+    return out
+
+
+def explains(q: str) -> bool:
+    """Questions that ask what drove a change want the narrative (MD&A) before the statements."""
+    return bool(EXPLAIN.search(INSTRUCTION.sub(" ", q)))

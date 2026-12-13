@@ -1,23 +1,107 @@
 [
- {"kicker": "Example 1 · 3M", "q": "What is the FY2018 capital expenditure amount for 3M? Use the cash flow statement.",
-  "vec": ["VERIZON_2022_10K p.42", "AMAZON_2019_10K p.22", "BESTBUY_2024Q2_10Q p.21"],
+ {
+  "kicker": "Example 1 · 3M",
+  "q": "What is the FY2018 capital expenditure amount for 3M? Use the cash flow statement.",
+  "vec": [
+   "VERIZON_2022_10K p.42",
+   "AMAZON_2019_10K p.22",
+   "BESTBUY_2024Q2_10Q p.21"
+  ],
   "route": "3M_2018_10K",
-  "sg": [["3M_2018_10K p.46", "statement"], ["3M_2018_10K p.60", "statement"], ["3M_2018_10K p.49", ""], ["3M_2018_10K p.39", ""], ["3M_2018_10K p.65", ""]],
-  "gold_rank": 2,
+  "sg": [
+   [
+    "3M_2018_10K p.60",
+    "statement"
+   ],
+   [
+    "3M_2018_10K p.46",
+    "statement"
+   ],
+   [
+    "3M_2018_10K p.49",
+    ""
+   ],
+   [
+    "3M_2018_10K p.65",
+    ""
+   ],
+   [
+    "3M_2018_10K p.41",
+    ""
+   ]
+  ],
+  "gold_rank": 1,
   "cap1": "Vector RAG returns Verizon, Amazon and Best Buy pages for a 3M question.",
-  "cap2": "The graph routes to 3M's 2018 10-K and puts its cash flow statement near the top."},
- {"kicker": "Example 2 · AMD", "q": "What drove revenue change as of the FY22 for AMD?",
-  "vec": ["AMD_2015_10K p.9", "AMD_2015_10K p.3", "AMD_2015_10K p.4"],
+  "cap2": "The graph routes to 3M's 2018 10-K and puts its cash flow statement first."
+ },
+ {
+  "kicker": "Example 2 · AMD",
+  "q": "What drove revenue change as of the FY22 for AMD?",
+  "vec": [
+   "AMD_2015_10K p.9",
+   "AMD_2015_10K p.3",
+   "AMD_2015_10K p.4"
+  ],
   "route": "AMD_2022_10K",
-  "sg": [["AMD_2022_10K p.54", "statement"], ["AMD_2022_10K p.50", ""], ["AMD_2022_10K p.68", ""], ["AMD_2022_10K p.74", ""], ["AMD_2022_10K p.43", ""]],
-  "gold_rank": 5,
+  "sg": [
+   [
+    "AMD_2022_10K p.50",
+    "MD&A"
+   ],
+   [
+    "AMD_2022_10K p.43",
+    "MD&A"
+   ],
+   [
+    "AMD_2022_10K p.54",
+    "statement"
+   ],
+   [
+    "AMD_2022_10K p.48",
+    "MD&A"
+   ],
+   [
+    "AMD_2022_10K p.46",
+    "MD&A"
+   ]
+  ],
+  "gold_rank": 2,
   "cap1": "Right company, wrong year: vector RAG reads AMD's 2015 annual report.",
-  "cap2": "FY22 routes to the 2022 10-K, and the page explaining the revenue change is in the top 5."},
- {"kicker": "Example 3 · Johnson & Johnson", "q": "Did JnJ's net earnings as a percent of sales increase in Q2 of FY2023 compared to Q2 of FY2022?",
-  "vec": ["Pfizer_2023Q2_10Q p.15", "MGMRESORTS_2022Q4_EARNINGS p.2", "Pfizer_2023Q2_10Q p.51"],
+  "cap2": "FY22 picks the 2022 10-K, and \"what drove\" points to MD&A, where the explanation ranks second."
+ },
+ {
+  "kicker": "Example 3 · Johnson & Johnson",
+  "q": "Did JnJ's net earnings as a percent of sales increase in Q2 of FY2023 compared to Q2 of FY2022?",
+  "vec": [
+   "Pfizer_2023Q2_10Q p.15",
+   "MGMRESORTS_2022Q4_EARNINGS p.2",
+   "Pfizer_2023Q2_10Q p.51"
+  ],
   "route": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
-  "sg": [["JOHNSON_JOHNSON_2023Q2_EARNINGS p.10", "statement"], ["JOHNSON_JOHNSON_2023Q2_EARNINGS p.11", "statement"], ["JOHNSON_JOHNSON_2023Q2_EARNINGS p.1", ""], ["JOHNSON_JOHNSON_2023Q2_EARNINGS p.12", ""], ["JOHNSON_JOHNSON_2023Q2_EARNINGS p.2", ""]],
+  "sg": [
+   [
+    "JOHNSON_JOHNSON_2023Q2_EARNINGS p.10",
+    "statement"
+   ],
+   [
+    "JOHNSON_JOHNSON_2023Q2_EARNINGS p.11",
+    "statement"
+   ],
+   [
+    "JOHNSON_JOHNSON_2023Q2_EARNINGS p.1",
+    ""
+   ],
+   [
+    "JOHNSON_JOHNSON_2022Q4_EARNINGS p.1",
+    ""
+   ],
+   [
+    "JOHNSON_JOHNSON_2023Q2_EARNINGS p.12",
+    ""
+   ]
+  ],
   "gold_rank": 1,
   "cap1": "JnJ is a nickname and Q2 is a quarter. Vector RAG lands on Pfizer and MGM.",
-  "cap2": "The alias finds Johnson & Johnson, the quarter picks its Q2 earnings release, and the income statement comes first."}
+  "cap2": "The alias finds Johnson & Johnson, the quarter picks its Q2 earnings release, and the income statement comes first."
+ }
 ]

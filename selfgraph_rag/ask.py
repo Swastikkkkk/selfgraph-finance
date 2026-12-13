@@ -1,11 +1,12 @@
-"""Demo: ask one question, see the filing the graph routes to, the statements it needs and the cited pages.
+"""Demo: ask one question, see the filing the graph routes to, the statements and sections it needs, and the
+cited pages. Same ranking as evaluate.py.
 Usage: python selfgraph_rag/ask.py "What is the FY2018 capital expenditure amount for 3M?"
 """
 import argparse, asyncio
 from pathlib import Path
 
-from evaluate import Router
-from ontology import expand, statements_for
+from evaluate import Router, graph_steps, passage_hits
+from ontology import sections_for, statements_for
 from statements import KINDS
 from stores import add_store_args
 
@@ -15,17 +16,13 @@ async def main(q: str, graphs: Path, a):
         docs, company = await r.filings_for(q, 2)
         print(f"company:   {company or '(none named, searched all filings)'}")
         print(f"filing:    {docs[0]}" + (f"  (next: {docs[1]})" if len(docs) > 1 else ""))
-        kinds = statements_for(q)
-        print(f"needs:     {', '.join(KINDS[k] for k in kinds) or '(no statement, text search only)'}\n")
-        hits = [(d, p) for d, p, _ in await r.pages(expand(q), docs[0], 10)]
-        order = {h: i for i, h in enumerate(hits)}
-        front = await r.statement_pages(docs[0], kinds, order=order)
-        ranked = []
-        for h in front + hits:
-            if h not in ranked:
-                ranked.append(h)
+        kinds, secs = statements_for(q), sections_for(q)
+        print(f"needs:     {', '.join(KINDS[k] for k in kinds) or '(no statement)'}")
+        print(f"sections:  {', '.join(secs) or '(none named)'}\n")
+        ranked, why = await graph_steps(r, q, docs, await passage_hits(r, q, docs, 20, a), a)
         for i, (d, p) in enumerate(ranked[:5], 1):
-            tag = "  statement page" if (d, p) in front else ""
+            w = why.get((d, p))
+            tag = "  statement page" if w == "statement" else (f"  in {w}" if w else "")
             print(f"{i}. [{d} p.{p + 1}]{tag}")
 
 

@@ -1,6 +1,6 @@
 {
  "summary": {
-  "selfgraph": 0.997,
+  "selfgraph": 1.0,
   "10k/selfgraph": 1.0,
   "vector": 0.1935,
   "10k/vector": 0.1953,
@@ -12,7 +12,7 @@
   "8k/selfgraph": 1.0,
   "8k/vector": 0.0833,
   "8k/bm25": 0.3333,
-  "Earnings/selfgraph": 0.9583,
+  "Earnings/selfgraph": 1.0,
   "Earnings/vector": 0.375,
   "Earnings/bm25": 0.625,
   "n_questions": 336
@@ -526,7 +526,7 @@
    "question": "What were AMCR's operating expenses in its the fourth quarter of 2023 earnings release?",
    "doc": "AMCOR_2023Q4_EARNINGS",
    "doc_type": "Earnings",
-   "selfgraph": false,
+   "selfgraph": true,
    "vector": false,
    "bm25": false
   },

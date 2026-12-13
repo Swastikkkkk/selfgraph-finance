@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ontology import expand, statements_for
+from ontology import explains, expand, sections_for, statements_for
 from statements import filing_id
 from stores import add_store_args, open_graph
 
@@ -48,6 +48,8 @@ def form_hint(q: str):
         return {"10q", "Earnings"}
     if "earnings" in ql or "press release" in ql:
         return {"Earnings"}
+    if re.search(r"non[- ]?gaap|\badjusted\b", ql):  # non-GAAP figures are reported in earnings releases
+        return {"Earnings", "10k"}
     if "10-k" in ql or "10k" in ql or "annual report" in ql:
         return {"10k"}
     return None
@@ -79,6 +81,7 @@ def score_filing(props, ys, form, quarter, date, latest_year):
         s -= (latest_year - props["fiscal_year"]) * 0.5
     if form:
         s += 3 if props["doc_type"] in form else 0
+        s += 0.5 if props["doc_type"] == "Earnings" and "Earnings" in form else 0
     elif props["doc_type"] == "10k":
         s += 1
     if quarter and props.get("quarter") == quarter:
@@ -130,11 +133,18 @@ class Router:
         nb = await self.cat.neighbors(filing_id(doc), depth=1, types=["HAS_STATEMENT"], limit=10)
         by_kind = {e.entity.properties["kind"]: e.entity.properties["pages"] for e in nb.neighbors if e.entity.type == "Statement"}
         order = order or {}
+        primary = {e.entity.properties["kind"]: set(e.entity.properties.get("primary") or [])
+                   for e in nb.neighbors if e.entity.type == "Statement"}
         out = []
-        for k in kinds:
-            pg = sorted(by_kind.get(k, []), key=lambda p: order.get((doc, p), 10_000 + p))[:per_kind]
+        for k in kinds:  # the statement's own pages first, then pages that only quote it
+            pg = sorted(by_kind.get(k, []), key=lambda p: (p not in primary.get(k, ()), order.get((doc, p), 10_000 + p)))[:per_kind]
             out += [(doc, p) for p in pg if (doc, p) not in out]
         return out
+
+    async def sections(self, doc: str):
+        """{kind: pages} of a filing's sections, read off the catalog graph."""
+        nb = await self.cat.neighbors(filing_id(doc), depth=1, types=["HAS_SECTION"], limit=50)
+        return {e.entity.properties["kind"]: e.entity.properties["pages"] for e in nb.neighbors if e.entity.type == "Section"}
 
     async def global_route(self, q: str, n: int):
         docs = sorted(p.name[len("filing_"):-len(".done")] for p in self.graphs.glob("filing_*.done"))
@@ -166,6 +176,56 @@ class Router:
         return out
 
 
+async def passage_hits(r, question: str, docs, k: int, a):
+    """SelfGraph passage search inside the routed filings, scores normalised per filing."""
+    hits = []
+    for rank, d in enumerate(docs):
+        ph = await r.pages(question if getattr(a, "no_ontology", False) else expand(question), d, k)
+        top = max((h[2] for h in ph), default=1.0) or 1.0
+        hits += [(dd, p, s / top - rank * 0.25) for dd, p, s in ph]
+    hits.sort(key=lambda h: -h[2])
+    return hits
+
+
+async def graph_steps(r, question: str, docs, hits, a):
+    """Section step, then statement step, on top of passage hits. Returns (ranked pages, {page: why})."""
+    why = {}
+    no_sections, no_statements = getattr(a, "no_sections", False), getattr(a, "no_statements", False)
+    boost = getattr(a, "section_boost", 0.5)
+    secs = sections_for(question) if docs and not no_sections else []
+    if secs:  # Filing -[HAS_SECTION]-> Section: lift passages inside the parts the question points to
+        spans = await r.sections(docs[0])
+        inside = {}
+        for i, k in enumerate(secs):
+            for p in spans.get(k, []):
+                inside.setdefault(p, boost * (1 - 0.1 * i))
+                why.setdefault((docs[0], p), k)
+        hits = [(d, p, s + (inside.get(p, 0) if d == docs[0] else 0)) for d, p, s in hits]
+        have = {(d, p) for d, p, _ in hits}
+        for k in secs[:2]:  # a section's opening page, even if the passage search missed it
+            if spans.get(k) and (docs[0], spans[k][0]) not in have:
+                hits.append((docs[0], spans[k][0], inside[spans[k][0]] + 0.2))
+        hits.sort(key=lambda h: -h[2])
+    first_pass = []
+    for d, p, _ in hits:
+        if (d, p) not in first_pass:
+            first_pass.append((d, p))
+    if docs and not no_statements:
+        order = {h: i for i, h in enumerate(first_pass)}
+        st = [(d, p, 0) for d, p in await r.statement_pages(docs[0], statements_for(question), order=order)]
+        for d, p, _ in st:
+            why[(d, p)] = "statement"
+        if secs and explains(question):  # "what drove X": the explanation first, then the figures
+            hits = hits[:2] + st + hits[2:]
+        else:
+            hits = st + hits
+    seen, ranked = set(), []
+    for d, p, *_ in hits:  # one entry per page
+        if (d, p) not in seen:
+            seen.add((d, p)); ranked.append((d, p))
+    return ranked, why
+
+
 async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
@@ -173,6 +233,8 @@ async def main():
     ap.add_argument("--filings", type=int, default=2, help="how many routed filings to search")
     ap.add_argument("--no-ontology", action="store_true", help="ablation: skip finance synonym expansion")
     ap.add_argument("--no-statements", action="store_true", help="ablation: skip the statement-page step")
+    ap.add_argument("--no-sections", action="store_true", help="ablation: skip the filing-section step")
+    ap.add_argument("--section-boost", type=float, default=0.5)
     ap.add_argument("--dense", default=None, help="embedder spec to re-rank routed pages (ablation)")
     ap.add_argument("--ks", default="1,5,10,20")
     ap.add_argument("--out", default="results")
@@ -211,22 +273,8 @@ async def main():
                     hits += [(chunks[idx[j]]["doc"], chunks[idx[j]]["page"], float(s[j])) for j in range(len(idx))]
                 hits.sort(key=lambda h: -h[2])
             else:
-                for rank, d in enumerate(docs):
-                    ph = await r.pages(q["question"] if a.no_ontology else expand(q["question"]), d, kmax)
-                    top = max((h[2] for h in ph), default=1.0) or 1.0
-                    hits += [(dd, p, s / top - rank * 0.25) for dd, p, s in ph]
-                hits.sort(key=lambda h: -h[2])
-            first_pass = []
-            for d, p, _ in hits:
-                if (d, p) not in first_pass:
-                    first_pass.append((d, p))
-            if docs and not a.no_statements:
-                order = {h: i for i, h in enumerate(first_pass)}
-                hits = [(d, p, 0) for d, p in await r.statement_pages(docs[0], statements_for(q["question"]), order=order)] + hits
-            seen, ranked = set(), []
-            for d, p, *_ in hits:  # one entry per page
-                if (d, p) not in seen:
-                    seen.add((d, p)); ranked.append((d, p))
+                hits = await passage_hits(r, q["question"], docs, kmax, a)
+            ranked, _ = await graph_steps(r, q["question"], docs, hits, a)
             gold = {(d, p) for d, p in q["gold"]}
             first = next((i for i, h in enumerate(ranked[:kmax], 1) if h in gold), None)
             row = {"id": q["id"], "type": q["type"], "routed": docs, "company": company,
@@ -241,10 +289,11 @@ async def main():
 
     summary = {m: round(float(np.mean(v)), 4) for m, v in agg.items()}
     summary.update({"system": "selfgraph" + ("" if a.no_ontology else "+ontology") + ("" if a.no_statements else "+statements")
+                    + ("" if a.no_sections else "+sections")
                     + (f"+dense_{a.dense}" if a.dense else ""),
                     "route_top1_correct": round(routed_ok / len(qs), 4), "n_questions": len(qs)})
     out = Path(a.out); out.mkdir(exist_ok=True)
-    name = "selfgraph" + ("_no_ontology" if a.no_ontology else "_ontology") + ("" if a.no_statements else "_statements") + (f"_dense_{a.dense.replace(':', '_').replace('/', '_')}" if a.dense else "")
+    name = "selfgraph" + ("_no_ontology" if a.no_ontology else "_ontology") + ("" if a.no_statements else "_statements") + ("" if a.no_sections else "_sections") + (f"_dense_{a.dense.replace(':', '_').replace('/', '_')}" if a.dense else "")
     stores = (a.store, a.filing_store or a.store)
     if stores != ("kuzu", "kuzu"):
         name += f"_catalog-{stores[0]}_filings-{stores[1]}"

@@ -1,0 +1,208 @@
+{
+ "tuned_companies": [
+  "3M",
+  "AES Corporation",
+  "AMD",
+  "Activision Blizzard",
+  "Adobe",
+  "Amazon",
+  "Amcor",
+  "American Express",
+  "American Water Works",
+  "Best Buy",
+  "Block",
+  "Boeing",
+  "CVS Health",
+  "Coca-Cola",
+  "Corning",
+  "Costco"
+ ],
+ "untouched_companies": [
+  "Foot Locker",
+  "General Mills",
+  "JPMorgan",
+  "Johnson & Johnson",
+  "Kraft Heinz",
+  "Lockheed Martin",
+  "MGM Resorts",
+  "Microsoft",
+  "Netflix",
+  "Nike",
+  "Paypal",
+  "PepsiCo",
+  "Pfizer",
+  "Ulta Beauty",
+  "Verizon",
+  "Walmart"
+ ],
+ "systems": {
+  "bm25": {
+   "tuned": {
+    "page_hit@1": 0.0127,
+    "page_hit@10": 0.1013,
+    "mrr": 0.0384,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.0845,
+    "page_hit@10": 0.1831,
+    "mrr": 0.1197,
+    "n": 71
+   }
+  },
+  "bm25_ontology": {
+   "tuned": {
+    "page_hit@1": 0.0127,
+    "page_hit@10": 0.0886,
+    "mrr": 0.0317,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.0845,
+    "page_hit@10": 0.1268,
+    "mrr": 0.0989,
+    "n": 71
+   }
+  },
+  "bm25_ontology_statements": {
+   "tuned": {
+    "page_hit@1": 0.0506,
+    "page_hit@10": 0.1392,
+    "mrr": 0.0758,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.0845,
+    "page_hit@10": 0.1408,
+    "mrr": 0.1052,
+    "n": 71
+   }
+  },
+  "bm25_statements": {
+   "tuned": {
+    "page_hit@1": 0.0127,
+    "page_hit@10": 0.1013,
+    "mrr": 0.0384,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.0845,
+    "page_hit@10": 0.1831,
+    "mrr": 0.1197,
+    "n": 71
+   }
+  },
+  "selfgraph_no_ontology": {
+   "tuned": {
+    "page_hit@1": 0.1013,
+    "page_hit@10": 0.3924,
+    "mrr": 0.1846,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.2254,
+    "page_hit@10": 0.5493,
+    "mrr": 0.322,
+    "n": 71
+   }
+  },
+  "selfgraph_ontology": {
+   "tuned": {
+    "page_hit@1": 0.0759,
+    "page_hit@10": 0.6456,
+    "mrr": 0.2357,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.2535,
+    "page_hit@10": 0.5915,
+    "mrr": 0.3636,
+    "n": 71
+   }
+  },
+  "selfgraph_ontology_dense_wordllama": {
+   "tuned": {
+    "page_hit@1": 0.0506,
+    "page_hit@10": 0.3924,
+    "mrr": 0.1342,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.169,
+    "page_hit@10": 0.4507,
+    "mrr": 0.2561,
+    "n": 71
+   }
+  },
+  "selfgraph_ontology_statements": {
+   "tuned": {
+    "page_hit@1": 0.5949,
+    "page_hit@10": 0.8228,
+    "mrr": 0.6629,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.493,
+    "page_hit@10": 0.7042,
+    "mrr": 0.5776,
+    "n": 71
+   }
+  },
+  "selfgraph_ontology_statements_sections": {
+   "tuned": {
+    "page_hit@1": 0.6203,
+    "page_hit@10": 0.8354,
+    "mrr": 0.7066,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.5211,
+    "page_hit@10": 0.7183,
+    "mrr": 0.5955,
+    "n": 71
+   }
+  },
+  "selfgraph_ontology_statements_sections_catalog-hydradb_filings-hydradb": {
+   "tuned": {
+    "page_hit@1": 0.6203,
+    "page_hit@10": 0.8354,
+    "mrr": 0.7066,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.5211,
+    "page_hit@10": 0.7183,
+    "mrr": 0.5955,
+    "n": 71
+   }
+  },
+  "vector_rag_wordllama": {
+   "tuned": {
+    "page_hit@1": 0.0,
+    "page_hit@10": 0.0506,
+    "mrr": 0.0131,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.0845,
+    "page_hit@10": 0.1831,
+    "mrr": 0.111,
+    "n": 71
+   }
+  },
+  "vector_rag_wordllama_statements": {
+   "tuned": {
+    "page_hit@1": 0.0127,
+    "page_hit@10": 0.0759,
+    "mrr": 0.0294,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.0704,
+    "page_hit@10": 0.1972,
+    "mrr": 0.1113,
+    "n": 71
+   }
+  }
+ }
+}

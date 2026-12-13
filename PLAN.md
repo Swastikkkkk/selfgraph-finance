@@ -30,4 +30,5 @@ Baseline to beat: plain vector RAG with BAAI/bge-small-en-v1.5 (and bge-base if 
 ## Status (Sun 13 Dec night)
 Done: all 84 filings in SelfGraph, statement graph (HAS_STATEMENT), evaluation, ablations and no-graph controls, held-out routing check, figure-support check, README, `--store hydradb` option, license, SUBMISSION.md, demo video (`demo/make_video.py`).
 Done (Dec 13 late): routing graph on a HydraDB node built from source, same numbers as Kuzu.
-Open: the bge-small baseline row (needs Hugging Face access), answer accuracy with Ollama (`evaluation/answer_eval.py`), page graphs on HydraDB (bulk load stalls on full scans), uploading the video, submitting.
+Done (Dec 14): every graph on HydraDB (indexed lookups plus one tenant scope per graph, 31 min load, same top 10 as Kuzu); section graph (HAS_SECTION) and primary statement pages, page@1 0.467 → 0.573, page@10 0.733 → 0.780; company split check.
+Open: the bge-small baseline row (needs Hugging Face access), answer accuracy with Ollama (`evaluation/answer_eval.py`), uploading the video, submitting.

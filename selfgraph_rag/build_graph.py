@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 from catalog import catalog_facts, load_filings
+from sections import section_facts
 from statements import statement_facts
 from stores import add_store_args, open_graph
 
@@ -23,6 +24,7 @@ async def build_catalog(filings, pages, graphs: Path, a):
     async with open_graph("catalog", graphs, a) as g:
         await g.insert.facts(catalog_facts(filings))
         await g.insert.facts(statement_facts(pages))  # Filing -[HAS_STATEMENT]-> Statement
+        await g.insert.facts(section_facts(filings, pages))  # Filing -[HAS_SECTION]-> Section
 
 
 async def build_filing(doc, pages, graphs: Path, a):
