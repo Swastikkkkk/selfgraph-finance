@@ -1,0 +1,7 @@
+selfgraph[kuzu]==0.3.0
+pymupdf
+numpy
+rank_bm25
+wordllama
+# for the dense baseline on a machine with Hugging Face access:
+sentence-transformers

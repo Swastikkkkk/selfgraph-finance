@@ -26,3 +26,6 @@ Baseline to beat: plain vector RAG with BAAI/bge-small-en-v1.5 (and bge-base if 
 - Mon afternoon: filing anchoring + finance ontology, ablations per question type.
 - Mon night: results table, README, short demo.
 - Tue 7 AM: submit, 2 h buffer.
+
+## Status (Sun 13 Dec night)
+Done: all 84 filings in SelfGraph, evaluation, ablations, README. Open: the bge-small baseline row (needs Hugging Face access), optional answer-accuracy eval, demo video, submission.
