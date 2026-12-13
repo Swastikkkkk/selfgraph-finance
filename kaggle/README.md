@@ -10,3 +10,7 @@ the bge-small vector baseline, a cross-encoder reranker (bge-reranker-v2-m3) and
 4. The notebook prints the tables and writes `selfgraph_kaggle_results.json`; put it in `results/`.
 
 `python kaggle/build_notebook.py` regenerates the notebook from its cell sources and `answer_stage.py`.
+
+## Answer accuracy, version 2
+
+`answer_v2.py` is one cell to paste into a new Kaggle notebook (GPU T4 x2, Internet on, bundle added as input). It answers with Qwen2.5-14B-Instruct (AWQ) from whole pages, uses a step-by-step finance prompt, grades with a different model (Phi-3.5-mini) plus a model-free number check, and logs prompt tokens and seconds per answer. It runs only gold pages, bge-small, SelfGraph and SelfGraph + reranker, and writes `/kaggle/working/answers_v2.json`.
