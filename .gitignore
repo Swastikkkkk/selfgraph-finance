@@ -9,3 +9,4 @@ demo/build/
 hydradb/hydradb-src/
 hydradb/lagraph/
 hydradb/.hydradb/
+kaggle/*.zip
