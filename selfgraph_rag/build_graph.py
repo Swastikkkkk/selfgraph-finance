@@ -6,9 +6,9 @@ Usage: python selfgraph_rag/build_graph.py --financebench PATH --data data --gra
 import argparse, asyncio, json, logging, time, warnings
 from pathlib import Path
 
-from selfgraph import KuzuStore, SelfGraph
 
 from catalog import catalog_facts, load_filings
+from stores import add_store_args, open_graph
 
 warnings.filterwarnings("ignore")
 logging.disable(logging.WARNING)
@@ -18,16 +18,15 @@ def safe(t: str) -> str:
     return t.replace("\x00", " ").encode("utf-8", "ignore").decode("utf-8")
 
 
-async def build_catalog(filings, graphs: Path):
-    async with SelfGraph(store=KuzuStore(str(graphs / "catalog")), level="light") as g:
+async def build_catalog(filings, graphs: Path, a):
+    async with open_graph("catalog", graphs, a) as g:
         await g.insert.facts(catalog_facts(filings))
 
 
-async def build_filing(doc, pages, graphs: Path, level: str):
-    path = graphs / f"filing_{doc}"
+async def build_filing(doc, pages, graphs: Path, a):
     if (graphs / f"filing_{doc}.done").exists():
         return 0
-    async with SelfGraph(store=KuzuStore(str(path)), level=level) as g:
+    async with open_graph(f"filing_{doc}", graphs, a, a.level) as g:
         for p in pages:
             if p["text"]:
                 await g.insert.text(safe(p["text"]), source_id=f"{doc}#p{p['page']}",
@@ -44,6 +43,7 @@ async def main():
     ap.add_argument("--level", default="light")
     ap.add_argument("--worker", type=int, default=0)
     ap.add_argument("--workers", type=int, default=1)
+    add_store_args(ap)
     a = ap.parse_args()
 
     data, graphs = Path(a.data), Path(a.graphs)
@@ -54,12 +54,12 @@ async def main():
         by_doc.setdefault(p["doc"], []).append(p)
     docs = sorted(by_doc)
     if a.worker == 0 and not (graphs / "catalog").exists():
-        await build_catalog(load_filings(Path(a.financebench), set(docs)), graphs)
+        await build_catalog(load_filings(Path(a.financebench), set(docs)), graphs, a)
         print("catalog built", flush=True)
     mine = docs[a.worker::a.workers]
     t0 = time.time()
     for i, d in enumerate(mine, 1):
-        n = await build_filing(d, by_doc[d], graphs, a.level)
+        n = await build_filing(d, by_doc[d], graphs, a)
         print(f"[w{a.worker}] {i}/{len(mine)} {d} {n} pages {time.time() - t0:.0f}s", flush=True)
 
 

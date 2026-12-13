@@ -51,11 +51,30 @@ python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 ./run_all.sh
 python selfgraph_rag/ask.py "What is the FY2018 capital expenditure amount for 3M?"
+python3 demo/make_video.py   # renders demo/build/selfgraph-finance-demo.mp4 (Pillow + ffmpeg)
 ```
+
+### On HydraDB
+
+The graphs default to embedded Kuzu so the whole thing runs with no server. Every script also takes `--store hydradb`, which puts the catalog and each filing in its own namespace on one HydraDB node through SelfGraph's `HydraDBStore`:
+
+```bash
+# start a HydraDB node (see https://github.com/hydra-db/hydradb), then:
+export SF_STORE=hydradb HYDRADB_URI=bolt://127.0.0.1:7687 HYDRADB_TOKEN_FILE=.hydradb/auth-token
+python selfgraph_rag/build_graph.py --data data --financebench path/to/financebench --graphs graphs
+python selfgraph_rag/evaluate.py --data data --graphs graphs
+```
+
+The HydraDB path is wired but was not run on the build machine (its container registry was unreachable there), so the published numbers are from Kuzu.
 
 ## Honest notes
 
 - The dense baseline in the table uses WordLlama (a small 256-dimension static embedder) because the build machine had no Hugging Face access. The bge-small row is the fair dense baseline; `run_all.sh` produces it.
 - The routing rules (period, quarter, date, latest-filing default) were written after reading this set's routing failures, so they may fit FinanceBench's phrasing. They contain no per-question logic. The synonym list is generic finance vocabulary.
+- The HydraDB store option is wired but untested here; the numbers above come from the Kuzu store.
 - These are retrieval metrics. End-to-end answer accuracy (an LLM answering from the retrieved pages) is not measured yet.
 - The graph knows each filing's company and period from FinanceBench's document metadata. That structure is what the graph contributes; flat RAG has no place to keep it.
+
+## License
+
+Apache-2.0, same as SelfGraph.

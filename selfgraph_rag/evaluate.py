@@ -14,9 +14,9 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-from selfgraph import KuzuStore, SelfGraph
 
 from ontology import expand
+from stores import add_store_args, open_graph
 
 warnings.filterwarnings("ignore")
 logging.disable(logging.WARNING)
@@ -93,9 +93,9 @@ def mentions(q: str, entity) -> bool:
 
 
 class Router:
-    def __init__(self, graphs: Path):
-        self.graphs = graphs
-        self.cat = SelfGraph(store=KuzuStore(str(graphs / "catalog"), max_db_size=1 << 32), level="light")
+    def __init__(self, graphs: Path, a):
+        self.graphs, self.a = graphs, a
+        self.cat = open_graph("catalog", graphs, a)
         self.cache = {}
 
     async def __aenter__(self):
@@ -134,7 +134,7 @@ class Router:
             if len(self.cache) >= 6:  # Kuzu maps memory per open database; keep a few open
                 old = next(iter(self.cache))
                 await self.cache.pop(old).__aexit__(None, None, None)
-            g = SelfGraph(store=KuzuStore(str(self.graphs / f"filing_{doc}"), max_db_size=1 << 32), level="light")
+            g = open_graph(f"filing_{doc}", self.graphs, self.a)
             await g.__aenter__()
             self.cache[doc] = g
         return self.cache[doc]
@@ -159,6 +159,7 @@ async def main():
     ap.add_argument("--dense", default=None, help="embedder spec to re-rank routed pages (ablation)")
     ap.add_argument("--ks", default="1,5,10,20")
     ap.add_argument("--out", default="results")
+    add_store_args(ap)
     a = ap.parse_args()
 
     data = Path(a.data)
@@ -179,7 +180,7 @@ async def main():
         dense = (emb, chunks, C, by_doc)
 
     per_q, agg, routed_ok = [], defaultdict(list), 0
-    async with Router(Path(a.graphs)) as r:
+    async with Router(Path(a.graphs), a) as r:
         for q in qs:
             docs, company = await r.filings_for(q["question"], a.filings)
             routed_ok += bool(docs) and docs[0] == q["doc"]

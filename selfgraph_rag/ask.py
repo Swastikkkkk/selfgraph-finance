@@ -1,15 +1,16 @@
 """Demo: ask one question, see the filing the graph routes to and the cited pages it returns.
 Usage: python selfgraph_rag/ask.py "What is the FY2018 capital expenditure amount for 3M?"
 """
-import asyncio, sys
+import argparse, asyncio
 from pathlib import Path
 
 from evaluate import Router
 from ontology import expand
+from stores import add_store_args
 
 
-async def main(q: str, graphs: Path):
-    async with Router(graphs) as r:
+async def main(q: str, graphs: Path, a):
+    async with Router(graphs, a) as r:
         docs, company = await r.filings_for(q, 2)
         print(f"company: {company or '(none named, searched all filings)'}")
         print(f"routed filings: {', '.join(docs)}\n")
@@ -18,4 +19,9 @@ async def main(q: str, graphs: Path):
 
 
 if __name__ == "__main__":
-    asyncio.run(main(" ".join(sys.argv[1:]), Path(__file__).resolve().parent.parent / "graphs"))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("question", nargs="+")
+    ap.add_argument("--graphs", default=str(Path(__file__).resolve().parent.parent / "graphs"))
+    add_store_args(ap)
+    a = ap.parse_args()
+    asyncio.run(main(" ".join(a.question), Path(a.graphs), a))

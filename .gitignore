@@ -5,3 +5,4 @@ graphs/
 *.npy
 __pycache__/
 .venv/
+demo/build/

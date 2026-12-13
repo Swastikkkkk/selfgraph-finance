@@ -28,4 +28,5 @@ Baseline to beat: plain vector RAG with BAAI/bge-small-en-v1.5 (and bge-base if 
 - Tue 7 AM: submit, 2 h buffer.
 
 ## Status (Sun 13 Dec night)
-Done: all 84 filings in SelfGraph, evaluation, ablations, README. Open: the bge-small baseline row (needs Hugging Face access), optional answer-accuracy eval, demo video, submission.
+Done: all 84 filings in SelfGraph, evaluation, ablations, README, `--store hydradb` option, license, SUBMISSION.md, demo video script (`demo/make_video.py`).
+Open: the bge-small baseline row (needs Hugging Face access), a run on a real HydraDB node, optional answer-accuracy eval, uploading the video, submitting.
