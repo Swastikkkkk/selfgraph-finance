@@ -13,4 +13,4 @@ the bge-small vector baseline, a cross-encoder reranker (bge-reranker-v2-m3) and
 
 ## Answer accuracy, version 2
 
-`answer_v2.py` is one cell to paste into a new Kaggle notebook (GPU T4 x2, Internet on, bundle added as input). It answers with Qwen2.5-14B-Instruct (AWQ) from whole pages, uses a step-by-step finance prompt, grades with a different model (Phi-3.5-mini) plus a model-free number check, and logs prompt tokens and seconds per answer. It runs only gold pages, bge-small, SelfGraph and SelfGraph + reranker, and writes `/kaggle/working/answers_v2.json`.
+`answer_v2.py` runs on Google Colab's free T4 (`answer_v2_colab.ipynb`: upload the bundle zip, Run all) or as one cell on Kaggle (GPU T4 x2). It answers with Qwen2.5-7B-Instruct (AWQ) on one T4, or the 14B on two, from whole pages, uses a step-by-step finance prompt, grades with a different model (Phi-3.5-mini) plus a model-free number check, and logs prompt tokens and seconds per answer. It runs only gold pages, bge-small, SelfGraph and SelfGraph + reranker, and writes `answers_v2.json`.

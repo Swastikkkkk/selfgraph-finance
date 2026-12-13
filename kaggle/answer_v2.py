@@ -1,7 +1,9 @@
-"""SelfGraph Finance: answer accuracy, version 2. Paste this whole file into ONE cell of a new Kaggle notebook and run it.
+"""SelfGraph Finance: answer accuracy, version 2. Runs on Kaggle (GPU T4 x2) or Google Colab (free T4).
 
-Settings: Accelerator GPU T4 x2, Internet on, and the selfgraph-finance-bundle dataset added as input
-(Add Input > Your Datasets). Takes about 1.5 to 2 hours. Output: a table, and /kaggle/working/answers_v2.json.
+Kaggle: paste this whole file into ONE cell, with Internet on and the selfgraph-finance-bundle dataset added as input.
+Colab: open kaggle/answer_v2_colab.ipynb, or upload selfgraph-finance-bundle.zip to /content and paste this file into a cell.
+On two GPUs it answers with Qwen2.5-14B (AWQ); on one T4 with Qwen2.5-7B (AWQ), which fits with room for long pages
+(set SG_BIG=1 to try the 14B on one T4: it fits, but runs about 4x slower). Output: a table and answers_v2.json.
 
 What changed from v1:
 - Answer model Qwen2.5-14B-Instruct (AWQ 4-bit, fits two T4s) instead of the 7B.
@@ -16,20 +18,31 @@ What changed from v1:
 import glob, json, os, re, subprocess, sys, time, zipfile
 from collections import defaultdict
 
-W = '/kaggle/working'
+KAGGLE = os.path.exists('/kaggle/input')
+W = '/kaggle/working' if KAGGLE else '/content/work'
+try:
+    N_GPU = len([l for l in subprocess.run(['nvidia-smi', '-L'], capture_output=True, text=True).stdout.splitlines() if l.startswith('GPU')])
+except FileNotFoundError:
+    N_GPU = 0
 SETUPS = ['gold pages', 'vector_bge_small', 'selfgraph', 'selfgraph+rerank_fused']
-ANSWER_MODEL, FALLBACK_MODEL = 'Qwen/Qwen2.5-14B-Instruct-AWQ', 'Qwen/Qwen2.5-7B-Instruct'
+TWO = N_GPU >= 2
+ANSWER_MODEL = 'Qwen/Qwen2.5-14B-Instruct-AWQ' if TWO or os.environ.get('SG_BIG') == '1' else 'Qwen/Qwen2.5-7B-Instruct-AWQ'
+FALLBACK_MODEL = 'Qwen/Qwen2.5-7B-Instruct' if TWO else 'Qwen/Qwen2.5-3B-Instruct'  # transformers path, only if vLLM can't be set up
 JUDGE_MODEL = 'microsoft/Phi-3.5-mini-instruct'
 TOP_K, CTX_TOKENS = 5, 9000
 DRY = os.environ.get('SG_DRY') == '1'  # local test of the plumbing with canned model output
 
 
 def find_bundle():
-    hits = glob.glob('/kaggle/input/**/candidates.json', recursive=True)
+    if not KAGGLE and os.path.exists(f'{W}/bundle/candidates.json'):
+        return f'{W}/bundle'
+    roots = ['/kaggle/input'] if KAGGLE else ['/content']
+    hits = [h for r in roots for h in glob.glob(f'{r}/**/candidates.json', recursive=True) if '/vv/' not in h]
     if hits:
         return os.path.dirname(hits[0])
-    zips = glob.glob('/kaggle/input/**/selfgraph-finance-bundle*.zip', recursive=True)
-    assert zips, 'Add the selfgraph-finance-bundle dataset as input (Add Input > Your Datasets).'
+    zips = [z for r in roots for z in glob.glob(f'{r}/**/selfgraph-finance-bundle*.zip', recursive=True)]
+    assert zips, ('Add the selfgraph-finance-bundle dataset as input (Add Input > Your Datasets).' if KAGGLE else
+                  'Upload selfgraph-finance-bundle.zip to /content first (the Files panel, or the upload cell).')
     zipfile.ZipFile(zips[0]).extractall(f'{W}/bundle')
     return f'{W}/bundle'
 
@@ -152,8 +165,9 @@ def main():
     t0 = time.time()
     if engine == 'vllm':
         from vllm import LLM, SamplingParams
-        llm = LLM(model, dtype='half', tensor_parallel_size=J['tp'], max_model_len=J['max_len'], gpu_memory_utilization=0.9,
-                  quantization='awq' if 'AWQ' in model else None, disable_custom_all_reduce=True, seed=0)
+        llm = LLM(model, dtype='half', tensor_parallel_size=J['tp'], max_model_len=J['max_len'], gpu_memory_utilization=0.92,
+                  quantization='awq' if 'AWQ' in model else None, disable_custom_all_reduce=True, seed=0,
+                  enforce_eager=J['tp'] == 1)
         t0 = time.time()
         res = llm.generate(texts, SamplingParams(temperature=0, max_tokens=max_new))
         outs = [r.outputs[0].text.strip() for r in res]
@@ -210,7 +224,9 @@ def run(job, name):
 # ---------- 3. Answer every setup with one model load, then grade with another model ----------
 order = [(s, q) for s in SETUPS for q in qs]
 t0 = time.time()
-A = run({'model': ANSWER_MODEL if engine != 'transformers' else FALLBACK_MODEL, 'mode': 'answer', 'tp': 2, 'max_len': 12288,
+print(f'{N_GPU} GPU(s), answer model {ANSWER_MODEL}, engine {engine}')
+A = run({'model': ANSWER_MODEL if engine != 'transformers' else FALLBACK_MODEL, 'mode': 'answer', 'tp': 2 if TWO else 1,
+         'max_len': 12288 if TWO else 11264,
          'ctx_tokens': CTX_TOKENS,
          'items': [{'q': q['question'], 'pages': [[h, pages.get(h, '')] for h in lists[s][q['id']][:TOP_K]]} for s, q in order]}, 'answers_v2')
 print(f"answered {len(order)} in {time.time() - t0:.0f}s with {A['model']} on {A['engine']}")
@@ -271,3 +287,9 @@ for s in SETUPS:
           f"{bt.get('domain-relevant', 0):7.3f} {bt.get('novel-generated', 0):6.3f} {sp['tuned']:6.3f} {sp['untouched']:9.3f} {a['mean_prompt_tokens']:7d}")
 print(f"\nnumber check over {res['answers']['gold pages']['number_check_n']} questions whose gold answer is a short figure")
 print(f'wrote {W}/answers_v2.json: send this file')
+if not KAGGLE:
+    try:
+        from google.colab import files
+        files.download(f'{W}/answers_v2.json')
+    except Exception:
+        pass
