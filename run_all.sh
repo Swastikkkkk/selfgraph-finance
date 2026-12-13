@@ -3,12 +3,29 @@
 set -euo pipefail
 [ -d financebench ] || git clone --depth 1 https://github.com/patronus-ai/financebench.git
 python baseline/ingest.py --financebench financebench --out data
+
+# Baselines, plus the same statement-page step with no graph (control)
 python baseline/vector_rag.py --data data --embedder st:BAAI/bge-small-en-v1.5   # needs Hugging Face access
 python baseline/vector_rag.py --data data --embedder wordllama                    # offline fallback
+python baseline/vector_rag.py --data data --embedder wordllama --statements
 python baseline/bm25_rag.py --data data
+python baseline/bm25_rag.py --data data --statements
 python baseline/bm25_rag.py --data data --ontology
+python baseline/bm25_rag.py --data data --ontology --statements
+
+# Graphs: catalog (companies, filings, statements) and one graph per filing
 for w in 0 1 2 3; do (cd selfgraph_rag && python build_graph.py --financebench ../financebench --data ../data --graphs ../graphs --worker $w --workers 4) & sleep 5; done; wait
-cd selfgraph_rag
-python evaluate.py --data ../data --graphs ../graphs --out ../results --no-ontology
-python evaluate.py --data ../data --graphs ../graphs --out ../results
-python evaluate.py --data ../data --graphs ../graphs --out ../results --dense st:BAAI/bge-small-en-v1.5
+
+# SelfGraph and ablations
+(cd selfgraph_rag
+ python evaluate.py --data ../data --graphs ../graphs --out ../results
+ python evaluate.py --data ../data --graphs ../graphs --out ../results --no-statements
+ python evaluate.py --data ../data --graphs ../graphs --out ../results --no-statements --no-ontology
+ python evaluate.py --data ../data --graphs ../graphs --out ../results --no-statements --dense wordllama)
+
+# Checks: held-out routing and figures in the top 5 pages
+python evaluation/heldout_routing.py --financebench financebench --data data --graphs graphs --out results
+python evaluation/answer_support.py --financebench financebench --data data --results results
+
+# Optional: answer accuracy with a free local model (needs Ollama running)
+# python evaluation/answer_eval.py --model qwen2.5:7b

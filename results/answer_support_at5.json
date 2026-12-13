@@ -1,0 +1,47 @@
+{
+ "bm25": {
+  "figure_recall": 0.1491,
+  "supported_share": 0.1324,
+  "n": 136
+ },
+ "bm25_ontology": {
+  "figure_recall": 0.1079,
+  "supported_share": 0.0882,
+  "n": 136
+ },
+ "bm25_ontology_statements": {
+  "figure_recall": 0.1295,
+  "supported_share": 0.0956,
+  "n": 136
+ },
+ "bm25_statements": {
+  "figure_recall": 0.1547,
+  "supported_share": 0.1324,
+  "n": 136
+ },
+ "selfgraph_no_ontology": {
+  "figure_recall": 0.3858,
+  "supported_share": 0.3015,
+  "n": 136
+ },
+ "selfgraph_ontology": {
+  "figure_recall": 0.4983,
+  "supported_share": 0.3824,
+  "n": 136
+ },
+ "selfgraph_ontology_statements": {
+  "figure_recall": 0.7562,
+  "supported_share": 0.6691,
+  "n": 136
+ },
+ "vector_rag_wordllama": {
+  "figure_recall": 0.114,
+  "supported_share": 0.0809,
+  "n": 136
+ },
+ "vector_rag_wordllama_statements": {
+  "figure_recall": 0.1418,
+  "supported_share": 0.0956,
+  "n": 136
+ }
+}

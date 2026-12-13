@@ -1,0 +1,2710 @@
+{
+ "summary": {
+  "selfgraph": 0.997,
+  "10k/selfgraph": 1.0,
+  "vector": 0.1935,
+  "10k/vector": 0.1953,
+  "bm25": 0.3452,
+  "10k/bm25": 0.3594,
+  "10q/selfgraph": 1.0,
+  "10q/vector": 0.125,
+  "10q/bm25": 0.0312,
+  "8k/selfgraph": 1.0,
+  "8k/vector": 0.0833,
+  "8k/bm25": 0.3333,
+  "Earnings/selfgraph": 0.9583,
+  "Earnings/vector": 0.375,
+  "Earnings/bm25": 0.625,
+  "n_questions": 336
+ },
+ "questions": [
+  {
+   "question": "How much did MMM spend on capital expenditures in FY18?",
+   "doc": "3M_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was 3M Company's total revenue in FY2018?",
+   "doc": "3M_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was 3M Company's total revenue in fiscal year 2018?",
+   "doc": "3M_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was 3M Company's total revenue in 2018?",
+   "doc": "3M_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was 3M's total revenue in FY2022?",
+   "doc": "3M_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was MMM's operating income for FY2022?",
+   "doc": "3M_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was 3M's total revenue in 2022?",
+   "doc": "3M_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was MMM's total revenue in 2022?",
+   "doc": "3M_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was 3M's revenue in Q2 of FY2023?",
+   "doc": "3M_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was 3M Company's revenue in Q2 FY23?",
+   "doc": "3M_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How did 3M's gross margin change in Q2 2023?",
+   "doc": "3M_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How did MMM's gross margin change in Q2 FY23?",
+   "doc": "3M_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Activision's total revenue in 2019?",
+   "doc": "ACTIVISIONBLIZZARD_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did ATVI carry at the end of fiscal 2019?",
+   "doc": "ACTIVISIONBLIZZARD_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Activision Blizzard carry at the end of 2019?",
+   "doc": "ACTIVISIONBLIZZARD_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did Activision spend on capital expenditures in fiscal year 2019?",
+   "doc": "ACTIVISIONBLIZZARD_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Adobe carry at the end of FY2015?",
+   "doc": "ADOBE_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Adobe carry at the end of fiscal 2015?",
+   "doc": "ADOBE_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did ADBE report as net income in 2015?",
+   "doc": "ADOBE_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors ADBE described for FY15?",
+   "doc": "ADOBE_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors ADBE described for fiscal year 2016?",
+   "doc": "ADOBE_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did Adobe spend on capital expenditures in fiscal 2016?",
+   "doc": "ADOBE_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Adobe carry at the end of fiscal year 2016?",
+   "doc": "ADOBE_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors ADBE described for FY16?",
+   "doc": "ADOBE_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did ADBE carry at the end of FY2017?",
+   "doc": "ADOBE_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Adobe carry at the end of FY17?",
+   "doc": "ADOBE_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Adobe described for fiscal 2017?",
+   "doc": "ADOBE_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was ADBE's operating income for FY2017?",
+   "doc": "ADOBE_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Adobe carry at the end of 2022?",
+   "doc": "ADOBE_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors ADBE described for fiscal year 2022?",
+   "doc": "ADOBE_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did ADBE carry at the end of FY22?",
+   "doc": "ADOBE_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Adobe's total revenue in fiscal year 2022?",
+   "doc": "ADOBE_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did AES report as net income in FY2022?",
+   "doc": "AES_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What did AES Corporation report as net income in fiscal year 2022?",
+   "doc": "AES_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors AES described for FY22?",
+   "doc": "AES_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was AES's total revenue in FY22?",
+   "doc": "AES_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did AMZN spend on capital expenditures in 2017?",
+   "doc": "AMAZON_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Amazon's operating income for FY2017?",
+   "doc": "AMAZON_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors Amazon described for fiscal 2017?",
+   "doc": "AMAZON_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Amazon's operating income for FY17?",
+   "doc": "AMAZON_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was AMZN's total revenue in fiscal 2019?",
+   "doc": "AMAZON_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was AMZN's operating income for 2019?",
+   "doc": "AMAZON_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did AMZN spend on capital expenditures in FY19?",
+   "doc": "AMAZON_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did AMZN report as net income in FY19?",
+   "doc": "AMAZON_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did AMCR report as net income in FY20?",
+   "doc": "AMCOR_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Amcor spend on capital expenditures in FY2020?",
+   "doc": "AMCOR_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Amcor spend on capital expenditures in fiscal 2020?",
+   "doc": "AMCOR_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Amcor's total revenue in FY20?",
+   "doc": "AMCOR_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did Amcor report in its July 1, 2022 8-K filing?",
+   "doc": "AMCOR_2022_8K_dated-2022-07-01",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did AMCR announce in the 8-K filed on July 1, 2022?",
+   "doc": "AMCOR_2022_8K_dated-2022-07-01",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did Amcor report in its July 1, 2022 8-K filing?",
+   "doc": "AMCOR_2022_8K_dated-2022-07-01",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did AMCR report in its July 1, 2022 8-K filing?",
+   "doc": "AMCOR_2022_8K_dated-2022-07-01",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did Amcor report as net income in 2023?",
+   "doc": "AMCOR_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Amcor's operating income for 2023?",
+   "doc": "AMCOR_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was AMCR's operating income for FY23?",
+   "doc": "AMCOR_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was AMCR's total revenue in FY23?",
+   "doc": "AMCOR_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How did AMCR's gross margin change in Q2 2023?",
+   "doc": "AMCOR_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were Amcor's operating expenses in Q2 of FY2023?",
+   "doc": "AMCOR_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Amcor report as diluted EPS for Q2 2023?",
+   "doc": "AMCOR_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Amcor's revenue in Q2 2023?",
+   "doc": "AMCOR_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Amcor report as diluted EPS in its Q4 2023 earnings release?",
+   "doc": "AMCOR_2023Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How did Amcor's gross margin change in its Q4 2023 earnings release?",
+   "doc": "AMCOR_2023Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did AMCR report as diluted EPS in its Q4 of FY2023 earnings release?",
+   "doc": "AMCOR_2023Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What were AMCR's operating expenses in its the fourth quarter of 2023 earnings release?",
+   "doc": "AMCOR_2023Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": false,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was AMD's total revenue in FY15?",
+   "doc": "AMD_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was Advanced Micro Devices's operating income for FY15?",
+   "doc": "AMD_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was Advanced Micro Devices's total revenue in fiscal 2015?",
+   "doc": "AMD_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did AMD report as net income in fiscal year 2015?",
+   "doc": "AMD_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Advanced Micro Devices's operating income for fiscal 2022?",
+   "doc": "AMD_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did AMD spend on capital expenditures in 2022?",
+   "doc": "AMD_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Advanced Micro Devices spend on capital expenditures in 2022?",
+   "doc": "AMD_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did AMD carry at the end of fiscal year 2022?",
+   "doc": "AMD_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Amex's total revenue in fiscal year 2022?",
+   "doc": "AMERICANEXPRESS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors Amex described for fiscal 2022?",
+   "doc": "AMERICANEXPRESS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did AXP spend on capital expenditures in 2022?",
+   "doc": "AMERICANEXPRESS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Amex carry at the end of fiscal year 2022?",
+   "doc": "AMERICANEXPRESS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did American Water spend on capital expenditures in 2020?",
+   "doc": "AMERICANWATERWORKS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did American Water Works spend on capital expenditures in FY20?",
+   "doc": "AMERICANWATERWORKS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did American Water spend on capital expenditures in fiscal 2020?",
+   "doc": "AMERICANWATERWORKS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was American Water's operating income for fiscal year 2020?",
+   "doc": "AMERICANWATERWORKS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was American Water's total revenue in FY2021?",
+   "doc": "AMERICANWATERWORKS_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was AWK's operating income for fiscal year 2021?",
+   "doc": "AMERICANWATERWORKS_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did American Water Works report as net income in 2021?",
+   "doc": "AMERICANWATERWORKS_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was AWK's operating income for fiscal year 2021?",
+   "doc": "AMERICANWATERWORKS_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was AWK's total revenue in fiscal 2022?",
+   "doc": "AMERICANWATERWORKS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did American Water Works spend on capital expenditures in FY22?",
+   "doc": "AMERICANWATERWORKS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors American Water Works described for fiscal 2022?",
+   "doc": "AMERICANWATERWORKS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did AWK carry at the end of 2022?",
+   "doc": "AMERICANWATERWORKS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Best Buy's operating income for fiscal year 2017?",
+   "doc": "BESTBUY_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was BestBuy's total revenue in FY2017?",
+   "doc": "BESTBUY_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did BBY report as net income in fiscal 2017?",
+   "doc": "BESTBUY_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did BBY spend on capital expenditures in FY17?",
+   "doc": "BESTBUY_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors BestBuy described for FY2019?",
+   "doc": "BESTBUY_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was BestBuy's operating income for FY19?",
+   "doc": "BESTBUY_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did BBY report as net income in FY2019?",
+   "doc": "BESTBUY_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did BestBuy spend on capital expenditures in fiscal 2019?",
+   "doc": "BESTBUY_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Best Buy's total revenue in fiscal 2023?",
+   "doc": "BESTBUY_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was BestBuy's operating income for fiscal 2023?",
+   "doc": "BESTBUY_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did BestBuy carry at the end of FY23?",
+   "doc": "BESTBUY_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors BestBuy described for fiscal 2023?",
+   "doc": "BESTBUY_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was BestBuy's revenue in Q2 of FY2024?",
+   "doc": "BESTBUY_2024Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How did Best Buy's gross margin change in Q2 2024?",
+   "doc": "BESTBUY_2024Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How did BBY's gross margin change in Q2 of FY2024?",
+   "doc": "BESTBUY_2024Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How did Best Buy's gross margin change in the second quarter of 2024?",
+   "doc": "BESTBUY_2024Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did SQ carry at the end of fiscal 2016?",
+   "doc": "BLOCK_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Square described for fiscal year 2016?",
+   "doc": "BLOCK_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Square's operating income for fiscal 2016?",
+   "doc": "BLOCK_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Block report as net income in fiscal year 2016?",
+   "doc": "BLOCK_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did SQ report as net income in 2020?",
+   "doc": "BLOCK_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Square's operating income for 2020?",
+   "doc": "BLOCK_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Block carry at the end of fiscal 2020?",
+   "doc": "BLOCK_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Square carry at the end of FY2020?",
+   "doc": "BLOCK_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did BA spend on capital expenditures in 2018?",
+   "doc": "BOEING_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Boeing spend on capital expenditures in fiscal 2018?",
+   "doc": "BOEING_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Boeing's operating income for 2018?",
+   "doc": "BOEING_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did Boeing carry at the end of FY2018?",
+   "doc": "BOEING_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did BA report as net income in 2022?",
+   "doc": "BOEING_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was BA's total revenue in 2022?",
+   "doc": "BOEING_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Boeing spend on capital expenditures in fiscal 2022?",
+   "doc": "BOEING_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was BA's total revenue in FY2022?",
+   "doc": "BOEING_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did CocaCola carry at the end of FY2017?",
+   "doc": "COCACOLA_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was Coca-Cola's operating income for fiscal year 2017?",
+   "doc": "COCACOLA_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What did KO report as net income in fiscal year 2017?",
+   "doc": "COCACOLA_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did CocaCola carry at the end of 2017?",
+   "doc": "COCACOLA_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did CocaCola carry at the end of fiscal 2021?",
+   "doc": "COCACOLA_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Coca Cola carry at the end of fiscal 2021?",
+   "doc": "COCACOLA_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did CocaCola spend on capital expenditures in FY21?",
+   "doc": "COCACOLA_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Coca-Cola's operating income for FY21?",
+   "doc": "COCACOLA_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Coca Cola's total revenue in fiscal 2022?",
+   "doc": "COCACOLA_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was CocaCola's total revenue in fiscal 2022?",
+   "doc": "COCACOLA_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was Coca Cola's total revenue in fiscal 2022?",
+   "doc": "COCACOLA_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "How much did Coca Cola spend on capital expenditures in fiscal year 2022?",
+   "doc": "COCACOLA_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Corning's operating income for fiscal 2020?",
+   "doc": "CORNING_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Corning's operating income for FY20?",
+   "doc": "CORNING_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did Corning report as net income in fiscal 2020?",
+   "doc": "CORNING_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Corning report as net income in FY20?",
+   "doc": "CORNING_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors GLW described for FY21?",
+   "doc": "CORNING_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Corning described for fiscal year 2021?",
+   "doc": "CORNING_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Corning report as net income in fiscal year 2021?",
+   "doc": "CORNING_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Corning described for 2021?",
+   "doc": "CORNING_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was GLW's operating income for FY2022?",
+   "doc": "CORNING_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors GLW described for 2022?",
+   "doc": "CORNING_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did GLW carry at the end of FY2022?",
+   "doc": "CORNING_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Corning spend on capital expenditures in FY2022?",
+   "doc": "CORNING_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Costco described for fiscal year 2021?",
+   "doc": "COSTCO_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did Costco spend on capital expenditures in fiscal year 2021?",
+   "doc": "COSTCO_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Costco's operating income for fiscal year 2021?",
+   "doc": "COSTCO_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did COST spend on capital expenditures in 2021?",
+   "doc": "COSTCO_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did CVS report as net income in fiscal year 2018?",
+   "doc": "CVSHEALTH_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors CVS Health described for FY2018?",
+   "doc": "CVSHEALTH_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was CVS Health's operating income for FY2018?",
+   "doc": "CVSHEALTH_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was CVS's total revenue in FY2018?",
+   "doc": "CVSHEALTH_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was CVS's total revenue in 2022?",
+   "doc": "CVSHEALTH_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was CVS Health's total revenue in fiscal year 2022?",
+   "doc": "CVSHEALTH_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was CVS Health's operating income for FY2022?",
+   "doc": "CVSHEALTH_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did CVS carry at the end of FY22?",
+   "doc": "CVSHEALTH_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did FL announce in the 8-K filed on August 19, 2022?",
+   "doc": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Foot Locker announce in the 8-K filed on August 19, 2022?",
+   "doc": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What did Foot Locker announce in the 8-K filed on August 19, 2022?",
+   "doc": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What did FL announce in the 8-K filed on August 19, 2022?",
+   "doc": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Foot Locker announce in the 8-K filed on May 20, 2022?",
+   "doc": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did FL report in its May 20, 2022 8-K filing?",
+   "doc": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did FootLocker announce in the 8-K filed on May 20, 2022?",
+   "doc": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did FL report in its May 20, 2022 8-K filing?",
+   "doc": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors General Mills described for fiscal year 2019?",
+   "doc": "GENERALMILLS_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors General Mills described for FY2019?",
+   "doc": "GENERALMILLS_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was General Mills's total revenue in 2019?",
+   "doc": "GENERALMILLS_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did General Mills carry at the end of FY19?",
+   "doc": "GENERALMILLS_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was General Mills's operating income for FY2020?",
+   "doc": "GENERALMILLS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did GIS report as net income in FY20?",
+   "doc": "GENERALMILLS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did GIS carry at the end of fiscal year 2020?",
+   "doc": "GENERALMILLS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did General Mills spend on capital expenditures in fiscal year 2020?",
+   "doc": "GENERALMILLS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did General Mills report as net income in fiscal 2022?",
+   "doc": "GENERALMILLS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors GIS described for FY2022?",
+   "doc": "GENERALMILLS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was General Mills's total revenue in FY2022?",
+   "doc": "GENERALMILLS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was GIS's operating income for fiscal 2022?",
+   "doc": "GENERALMILLS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Johnson & Johnson's total revenue in FY22?",
+   "doc": "JOHNSON_JOHNSON_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did J&J carry at the end of fiscal 2022?",
+   "doc": "JOHNSON_JOHNSON_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was J&J's total revenue in FY22?",
+   "doc": "JOHNSON_JOHNSON_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "How much did JNJ spend on capital expenditures in fiscal year 2022?",
+   "doc": "JOHNSON_JOHNSON_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did JnJ report as diluted EPS in its Q4 2022 earnings release?",
+   "doc": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did J&J report as diluted EPS in its the fourth quarter of 2022 earnings release?",
+   "doc": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did JNJ report as diluted EPS in its Q4 2022 earnings release?",
+   "doc": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How did JNJ's gross margin change in its the fourth quarter of 2022 earnings release?",
+   "doc": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What event did Johnson & Johnson report in its August 30, 2023 8-K filing?",
+   "doc": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did JnJ announce in the 8-K filed on August 30, 2023?",
+   "doc": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did JnJ report in its August 30, 2023 8-K filing?",
+   "doc": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did JNJ announce in the 8-K filed on August 30, 2023?",
+   "doc": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Johnson & Johnson report as diluted EPS in its Q2 2023 earnings release?",
+   "doc": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were Johnson & Johnson's operating expenses in its Q2 of FY2023 earnings release?",
+   "doc": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Johnson & Johnson's revenue in its Q2 FY23 earnings release?",
+   "doc": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How did J&J's gross margin change in its the second quarter of 2023 earnings release?",
+   "doc": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were JPMorgan's operating expenses in Q1 of FY2021?",
+   "doc": "JPMORGAN_2021Q1_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "How did JP Morgan's gross margin change in Q1 FY21?",
+   "doc": "JPMORGAN_2021Q1_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was JP Morgan's revenue in Q1 of FY2021?",
+   "doc": "JPMORGAN_2021Q1_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was JPMorgan Chase's revenue in Q1 of FY2021?",
+   "doc": "JPMORGAN_2021Q1_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was JPM's total revenue in FY2022?",
+   "doc": "JPMORGAN_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "How much did JPMorgan spend on capital expenditures in fiscal year 2022?",
+   "doc": "JPMORGAN_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was JPMorgan's operating income for FY22?",
+   "doc": "JPMORGAN_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What did JPMorgan report as net income in FY2022?",
+   "doc": "JPMORGAN_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What did JPM report as diluted EPS for Q2 FY22?",
+   "doc": "JPMORGAN_2022Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was JPMorgan's revenue in Q2 FY22?",
+   "doc": "JPMORGAN_2022Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were JPMorgan's operating expenses in Q2 2022?",
+   "doc": "JPMORGAN_2022Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did JP Morgan report as diluted EPS for Q2 2022?",
+   "doc": "JPMORGAN_2022Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How did JPM's gross margin change in Q2 of FY2023?",
+   "doc": "JPMORGAN_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What were JPMorgan Chase's operating expenses in Q2 FY23?",
+   "doc": "JPMORGAN_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did JPMorgan report as diluted EPS for Q2 FY23?",
+   "doc": "JPMORGAN_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was JPMorgan's revenue in Q2 of FY2023?",
+   "doc": "JPMORGAN_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "How much did Kraft spend on capital expenditures in fiscal year 2019?",
+   "doc": "KRAFTHEINZ_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did KHC report as net income in fiscal year 2019?",
+   "doc": "KRAFTHEINZ_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Kraft carry at the end of fiscal 2019?",
+   "doc": "KRAFTHEINZ_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Kraft Heinz's operating income for FY2019?",
+   "doc": "KRAFTHEINZ_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors LMT described for FY2020?",
+   "doc": "LOCKHEEDMARTIN_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Lockheed spend on capital expenditures in FY20?",
+   "doc": "LOCKHEEDMARTIN_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did LMT report as net income in 2020?",
+   "doc": "LOCKHEEDMARTIN_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was LMT's operating income for FY20?",
+   "doc": "LOCKHEEDMARTIN_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was LMT's total revenue in 2021?",
+   "doc": "LOCKHEEDMARTIN_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Lockheed Martin described for FY2021?",
+   "doc": "LOCKHEEDMARTIN_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was LMT's total revenue in fiscal year 2021?",
+   "doc": "LOCKHEEDMARTIN_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was LMT's total revenue in 2021?",
+   "doc": "LOCKHEEDMARTIN_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors LMT described for FY22?",
+   "doc": "LOCKHEEDMARTIN_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did Lockheed Martin spend on capital expenditures in FY2022?",
+   "doc": "LOCKHEEDMARTIN_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was Lockheed's total revenue in fiscal 2022?",
+   "doc": "LOCKHEEDMARTIN_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Lockheed carry at the end of fiscal year 2022?",
+   "doc": "LOCKHEEDMARTIN_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did MGM spend on capital expenditures in 2018?",
+   "doc": "MGMRESORTS_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was MGM's total revenue in fiscal year 2018?",
+   "doc": "MGMRESORTS_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was MGM Resorts's operating income for FY18?",
+   "doc": "MGMRESORTS_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was MGM's total revenue in fiscal 2018?",
+   "doc": "MGMRESORTS_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was MGM Resorts's operating income for FY20?",
+   "doc": "MGMRESORTS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors MGM described for fiscal 2020?",
+   "doc": "MGMRESORTS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors MGM described for FY20?",
+   "doc": "MGMRESORTS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was MGM's total revenue in fiscal year 2020?",
+   "doc": "MGMRESORTS_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors MGM Resorts described for fiscal year 2022?",
+   "doc": "MGMRESORTS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was MGM's total revenue in fiscal 2022?",
+   "doc": "MGMRESORTS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did MGM Resorts report as net income in fiscal year 2022?",
+   "doc": "MGMRESORTS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors MGM described for FY2022?",
+   "doc": "MGMRESORTS_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was MGM's revenue in its Q4 FY22 earnings release?",
+   "doc": "MGMRESORTS_2022Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What did MGM report as diluted EPS in its Q4 FY22 earnings release?",
+   "doc": "MGMRESORTS_2022Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was MGM Resorts's revenue in its the fourth quarter of 2022 earnings release?",
+   "doc": "MGMRESORTS_2022Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "How did MGM Resorts's gross margin change in its the fourth quarter of 2022 earnings release?",
+   "doc": "MGMRESORTS_2022Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What were MGM Resorts's operating expenses in the second quarter of 2023?",
+   "doc": "MGMRESORTS_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did MGM report as diluted EPS for Q2 of FY2023?",
+   "doc": "MGMRESORTS_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were MGM's operating expenses in Q2 2023?",
+   "doc": "MGMRESORTS_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was MGM Resorts's revenue in Q2 2023?",
+   "doc": "MGMRESORTS_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was MSFT's operating income for 2016?",
+   "doc": "MICROSOFT_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Microsoft report as net income in fiscal year 2016?",
+   "doc": "MICROSOFT_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was MSFT's total revenue in 2016?",
+   "doc": "MICROSOFT_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Microsoft spend on capital expenditures in FY16?",
+   "doc": "MICROSOFT_2016_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors MSFT described for fiscal year 2023?",
+   "doc": "MICROSOFT_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors MSFT described for fiscal year 2023?",
+   "doc": "MICROSOFT_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did MSFT report as net income in fiscal 2023?",
+   "doc": "MICROSOFT_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was MSFT's operating income for 2023?",
+   "doc": "MICROSOFT_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was NFLX's total revenue in fiscal 2015?",
+   "doc": "NETFLIX_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Netflix's total revenue in fiscal 2015?",
+   "doc": "NETFLIX_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did NFLX carry at the end of fiscal 2015?",
+   "doc": "NETFLIX_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors NFLX described for FY15?",
+   "doc": "NETFLIX_2015_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did NFLX spend on capital expenditures in 2017?",
+   "doc": "NETFLIX_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Netflix spend on capital expenditures in FY2017?",
+   "doc": "NETFLIX_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Netflix described for 2017?",
+   "doc": "NETFLIX_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors Netflix described for fiscal 2017?",
+   "doc": "NETFLIX_2017_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors NKE described for 2018?",
+   "doc": "NIKE_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Nike's total revenue in FY18?",
+   "doc": "NIKE_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was NKE's operating income for 2018?",
+   "doc": "NIKE_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was Nike's operating income for fiscal year 2018?",
+   "doc": "NIKE_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was NKE's total revenue in FY19?",
+   "doc": "NIKE_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did NKE carry at the end of fiscal year 2019?",
+   "doc": "NIKE_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Nike report as net income in 2019?",
+   "doc": "NIKE_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Nike's total revenue in fiscal year 2019?",
+   "doc": "NIKE_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Nike's operating income for FY21?",
+   "doc": "NIKE_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was NKE's operating income for fiscal year 2021?",
+   "doc": "NIKE_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did Nike spend on capital expenditures in FY2021?",
+   "doc": "NIKE_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did NKE report as net income in FY21?",
+   "doc": "NIKE_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was NKE's total revenue in FY2023?",
+   "doc": "NIKE_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did NKE carry at the end of FY23?",
+   "doc": "NIKE_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did NKE spend on capital expenditures in FY2023?",
+   "doc": "NIKE_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did Nike spend on capital expenditures in fiscal 2023?",
+   "doc": "NIKE_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did PayPal report as net income in FY2022?",
+   "doc": "PAYPAL_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What did PayPal report as net income in FY22?",
+   "doc": "PAYPAL_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did Paypal carry at the end of FY2022?",
+   "doc": "PAYPAL_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did Paypal spend on capital expenditures in fiscal 2022?",
+   "doc": "PAYPAL_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did PepsiCo report as net income in fiscal year 2021?",
+   "doc": "PEPSICO_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did PEP report as net income in fiscal year 2021?",
+   "doc": "PEPSICO_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Pepsi report as net income in FY2021?",
+   "doc": "PEPSICO_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was PepsiCo's total revenue in fiscal year 2021?",
+   "doc": "PEPSICO_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was PEP's operating income for fiscal year 2022?",
+   "doc": "PEPSICO_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did PEP carry at the end of FY2022?",
+   "doc": "PEPSICO_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much long-term debt did PepsiCo carry at the end of fiscal year 2022?",
+   "doc": "PEPSICO_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Pepsi described for fiscal year 2022?",
+   "doc": "PEPSICO_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What event did PEP report in its May 5, 2023 8-K filing?",
+   "doc": "PEPSICO_2023_8K_dated-2023-05-05",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did PEP announce in the 8-K filed on May 5, 2023?",
+   "doc": "PEPSICO_2023_8K_dated-2023-05-05",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did PepsiCo report in its May 5, 2023 8-K filing?",
+   "doc": "PEPSICO_2023_8K_dated-2023-05-05",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did Pepsico announce in the 8-K filed on May 5, 2023?",
+   "doc": "PEPSICO_2023_8K_dated-2023-05-05",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did PepsiCo announce in the 8-K filed on May 30, 2023?",
+   "doc": "PEPSICO_2023_8K_dated-2023-05-30",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did Pepsi report in its May 30, 2023 8-K filing?",
+   "doc": "PEPSICO_2023_8K_dated-2023-05-30",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did PepsiCo report in its May 30, 2023 8-K filing?",
+   "doc": "PEPSICO_2023_8K_dated-2023-05-30",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What event did PEP report in its May 30, 2023 8-K filing?",
+   "doc": "PEPSICO_2023_8K_dated-2023-05-30",
+   "doc_type": "8k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were Pepsico's operating expenses in its Q1 of FY2023 earnings release?",
+   "doc": "PEPSICO_2023Q1_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What were PepsiCo's operating expenses in its the first quarter of 2023 earnings release?",
+   "doc": "PEPSICO_2023Q1_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "How did Pepsico's gross margin change in its Q1 FY23 earnings release?",
+   "doc": "PEPSICO_2023Q1_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was PepsiCo's revenue in its the first quarter of 2023 earnings release?",
+   "doc": "PEPSICO_2023Q1_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was Pfizer's operating income for fiscal 2021?",
+   "doc": "PFIZER_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "How much did PFE spend on capital expenditures in fiscal 2021?",
+   "doc": "PFIZER_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did PFE spend on capital expenditures in fiscal year 2021?",
+   "doc": "PFIZER_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was PFE's total revenue in 2021?",
+   "doc": "PFIZER_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How did PFE's gross margin change in Q2 of FY2023?",
+   "doc": "Pfizer_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was PFE's revenue in Q2 FY23?",
+   "doc": "Pfizer_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Pfizer's revenue in Q2 FY23?",
+   "doc": "Pfizer_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How did Pfizer's gross margin change in Q2 2023?",
+   "doc": "Pfizer_2023Q2_10Q",
+   "doc_type": "10q",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was ULTA's total revenue in FY2023?",
+   "doc": "ULTABEAUTY_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Ulta Beauty's operating income for FY23?",
+   "doc": "ULTABEAUTY_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors Ulta described for FY2023?",
+   "doc": "ULTABEAUTY_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "How much did Ulta Beauty spend on capital expenditures in fiscal year 2023?",
+   "doc": "ULTABEAUTY_2023_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What were Ulta Beauty's operating expenses in its Q4 of FY2023 earnings release?",
+   "doc": "ULTABEAUTY_2023Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were Ulta Beauty's operating expenses in its the fourth quarter of 2023 earnings release?",
+   "doc": "ULTABEAUTY_2023Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What were ULTA's operating expenses in its the fourth quarter of 2023 earnings release?",
+   "doc": "ULTABEAUTY_2023Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What was Ulta Beauty's revenue in its Q4 2023 earnings release?",
+   "doc": "ULTABEAUTY_2023Q4_EARNINGS",
+   "doc_type": "Earnings",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What were the main risk factors Verizon described for FY2021?",
+   "doc": "VERIZON_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": true
+  },
+  {
+   "question": "What was VZ's operating income for FY2021?",
+   "doc": "VERIZON_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Verizon's operating income for fiscal year 2021?",
+   "doc": "VERIZON_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was VZ's operating income for FY2021?",
+   "doc": "VERIZON_2021_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Verizon report as net income in FY22?",
+   "doc": "VERIZON_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Verizon described for 2022?",
+   "doc": "VERIZON_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much did VZ spend on capital expenditures in fiscal year 2022?",
+   "doc": "VERIZON_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did VZ report as net income in FY22?",
+   "doc": "VERIZON_2022_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "What did Walmart report as net income in FY18?",
+   "doc": "WALMART_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What did Walmart report as net income in FY18?",
+   "doc": "WALMART_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What was Walmart's operating income for FY2018?",
+   "doc": "WALMART_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What was WMT's total revenue in FY2018?",
+   "doc": "WALMART_2018_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did WMT spend on capital expenditures in FY2019?",
+   "doc": "WALMART_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Wal-Mart described for fiscal year 2019?",
+   "doc": "WALMART_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors WMT described for 2019?",
+   "doc": "WALMART_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors Walmart described for fiscal year 2019?",
+   "doc": "WALMART_2019_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "What were the main risk factors WMT described for FY2020?",
+   "doc": "WALMART_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": true
+  },
+  {
+   "question": "How much long-term debt did Wal-Mart carry at the end of FY2020?",
+   "doc": "WALMART_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  },
+  {
+   "question": "How much did Walmart spend on capital expenditures in FY2020?",
+   "doc": "WALMART_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": true,
+   "bm25": false
+  },
+  {
+   "question": "What did WMT report as net income in FY20?",
+   "doc": "WALMART_2020_10K",
+   "doc_type": "10k",
+   "selfgraph": true,
+   "vector": false,
+   "bm25": false
+  }
+ ]
+}

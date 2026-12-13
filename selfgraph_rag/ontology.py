@@ -53,3 +53,31 @@ _PAT = re.compile("|".join(re.escape(k) for k in sorted(SYNONYMS, key=len, rever
 def expand(q: str) -> str:
     extra = {SYNONYMS[m.group(0).lower()] for m in _PAT.finditer(q)}
     return q + (" " + " ".join(sorted(extra)) if extra else "")
+
+
+# Which primary statement a question needs, from textbook definitions of each metric.
+STATEMENT_NAMED = [("cashflow", r"cash ?flows? statement|statements? of cash flows?"),
+                   ("income", r"income statement|statements? of (income|operations|earnings)|p&l|profit and loss"),
+                   ("balance", r"balance sheet|statements? of financial (position|condition)")]
+STATEMENT_CONCEPTS = [
+    ("income+balance", r"turnover|days (payable|sales|inventory)|\bdpo\b|\bdso\b|\bdio\b|return on (assets|equity)|\broa\b|\broe\b"),
+    ("cashflow+income", r"free cash ?flow|fcf|cash conversion|capital[- ]intensive"),
+    ("cashflow", r"capex|capital expenditure|purchases? of (property|pp&e)|cash from operations|operating cash flow"
+                 r"|dividends? paid|repurchase|buyback|depreciation"),
+    ("balance", r"inventor(y|ies)|receivable|payable|working capital|current ratio|quick ratio|total assets|\bdebt\b"
+                r"|liabilities|shareholders'? equity|cash and cash equivalents|goodwill|pp&e|property, plant"),
+    ("income", r"revenue|net sales|\bsales\b|cogs|cost of (goods|sales|revenue)|gross (margin|profit)|operating (income|margin|profit)"
+               r"|net (income|earnings|profit)|ebitda?|\beps\b|earnings per share|effective tax|interest expense|sg&a"),
+]
+
+
+def statements_for(q: str):
+    """Statements a question needs, named ones first. [] for questions that are not about figures."""
+    ql, out = q.lower(), []
+    for k, rx in STATEMENT_NAMED:
+        if re.search(rx, ql) and k not in out:
+            out.append(k)
+    for ks, rx in STATEMENT_CONCEPTS:
+        if re.search(rx, ql):
+            out += [k for k in ks.split("+") if k not in out]
+    return out

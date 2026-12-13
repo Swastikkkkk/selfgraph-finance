@@ -1,231 +1,344 @@
-"""Render the demo video (about 2.5 minutes) from slides. Needs Pillow and ffmpeg.
+"""Render the demo video (1920x1080, 30 fps, about 2.5 minutes) with Pillow + ffmpeg.
 
-All numbers and retrieval outputs below are copied from results/*.json and selfgraph_rag/ask.py runs.
-Page numbers are shown 1-indexed, as in a PDF viewer.
+Every number comes from results/*.json; the example rankings are real outputs of selfgraph_rag/ask.py and the
+baselines. Scenes animate in steps, and the narration captions live in their own band at the bottom, so they
+never cover anything on screen.
+Usage: python demo/make_video.py [outdir]
 """
-import subprocess, sys
+import json, math, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-W, H = 1920, 1080
-BG, INK, MUTED, LINE = "#FAFAF8", "#1F2328", "#6B7280", "#E5E7EB"
-ACCENT, BAD, GOOD = "#2563EB", "#B91C1C", "#15803D"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "demo/build"
+W, H, FPS = 1920, 1080, 30
+BG, CARD, INK, MUTED, LINE = (250, 250, 248), (255, 255, 255), (31, 35, 40), (107, 114, 128), (229, 231, 235)
+ACCENT, BAD, GOOD, SOFT = (37, 99, 235), (185, 28, 28), (21, 128, 61), (156, 163, 175)
+BAND_Y = 930  # caption band: y 930..1080, content stays above 900
 FD = "/usr/share/fonts/opentype/inter/"
 MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
-OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "demo/build")
+_fc = {}
 
 
 def f(size, w="Regular"):
-    return ImageFont.truetype(f"{FD}Inter-{w}.otf", size)
+    key = (size, w)
+    if key not in _fc:
+        _fc[key] = ImageFont.truetype(MONO, size) if w == "Mono" else ImageFont.truetype(f"{FD}Inter-{w}.otf", size)
+    return _fc[key]
 
 
-def mono(size):
-    return ImageFont.truetype(MONO, size)
+def R(name):
+    return json.loads((ROOT / "results" / f"{name}.json").read_text())
 
 
-def canvas(kicker=None):
-    im = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(im)
-    if kicker:
-        d.text((120, 90), kicker.upper(), font=f(26, "SemiBold"), fill=ACCENT)
-    d.text((W - 120, H - 70), "SelfGraph Finance  ·  HydraDB Prove It", font=f(22), fill=MUTED, anchor="rs")
-    return im, d
+S = {n: R(n)["summary"] for n in ["vector_rag_wordllama", "bm25", "selfgraph_ontology", "selfgraph_ontology_statements",
+                                  "vector_rag_wordllama_statements", "bm25_statements"]}
+HELD = R("heldout_routing")["summary"]
+SUP = json.loads((ROOT / "results/answer_support_at5.json").read_text())
 
 
-def wrap(d, text, font, width):
+def mix(c, a, bg=BG):
+    a = max(0.0, min(1.0, a))
+    return tuple(int(bg[i] + (c[i] - bg[i]) * a) for i in range(3))
+
+
+def ease(x):
+    x = max(0.0, min(1.0, x))
+    return 1 - (1 - x) ** 3
+
+
+def ap(t, t0, d=0.7):
+    return ease((t - t0) / d)
+
+
+def text(d, xy, s, font, color, a=1.0, bg=BG, anchor="la", dy=18):
+    if a <= 0:
+        return
+    x, y = xy
+    d.text((x, y + (1 - a) * dy), s, font=font, fill=mix(color, a, bg), anchor=anchor)
+
+
+def wrap(d, s, font, width):
     out, line = [], ""
-    for w in text.split():
+    for w in s.split():
         t = (line + " " + w).strip()
         if d.textlength(t, font=font) <= width:
             line = t
         else:
             out.append(line); line = w
-    out.append(line)
-    return out
+    return out + [line]
 
 
-def para(d, xy, text, font, fill=INK, width=1680, gap=1.35):
+def kicker(d, t, s):
+    text(d, (120, 80), s.upper(), f(26, "SemiBold"), ACCENT, ap(t, 0.1))
+
+
+def heading(d, t, s, t0=0.3, size=58):
+    text(d, (120, 140), s, f(size, "Bold"), INK, ap(t, t0))
+
+
+def card(d, box, a, outline=LINE, fill=CARD, width=2, r=18):
+    if a <= 0:
+        return
+    d.rounded_rectangle(box, r, fill=mix(fill, a), outline=mix(outline, a), width=width)
+
+
+def count(v, t, t0, d=1.2, fmt="{:.2f}"):
+    return fmt.format(v * ease((t - t0) / d))
+
+
+# ---------------------------------------------------------------- scenes
+def s_title(d, t):
+    text(d, (120, 330), "SelfGraph Finance", f(104, "Bold"), INK, ap(t, 0.3, 1.0), dy=30)
+    for i, ln in enumerate(["Find the filing first, then the page.", "Beating vector RAG on FinanceBench with a company → filing → statement graph."]):
+        text(d, (120, 480 + i * 70), ln, f(44 if i == 0 else 36), INK if i == 0 else MUTED, ap(t, 1.4 + i * 0.8))
+    text(d, (120, 720), "HydraDB Prove It  ·  built on SelfGraph  ·  free, local, no API keys", f(30), MUTED, ap(t, 3.2))
+
+
+def s_problem(d, t):
+    kicker(d, t, "The problem"); heading(d, t, "Finance questions are pinned to one company and one period")
+    a = ap(t, 1.2)
+    card(d, (120, 270, 1800, 380), a)
+    q = "“What is the FY2018 capital expenditure amount for 3M?”"
+    n = int(len(q) * max(0, min(1, (t - 1.6) / 2.2)))
+    text(d, (160, 300), q[:n], f(44), INK, a, CARD, dy=0)
+    # 84 filings as a grid of tiles, the right one lit late
+    a2 = ap(t, 5.0)
+    text(d, (120, 430), "One shared index: 84 filings, 12,013 pages", f(34, "SemiBold"), INK, a2)
+    for i in range(84):
+        r, c = divmod(i, 21)
+        x, y = 120 + c * 50, 500 + r * 50
+        tile_a = ap(t, 5.2 + i * 0.02, 0.4)
+        right = i == 37
+        col = GOOD if right and t > 10.5 else LINE
+        d.rounded_rectangle((x, y, x + 40, y + 40), 6, fill=mix(col if right and t > 10.5 else (238, 238, 235), tile_a))
+    a3 = ap(t, 9.0)
+    text(d, (1240, 520), count(S["vector_rag_wordllama"]["doc_hit@1"] * 100, t, 9.0, 1.4, "{:.0f}%"), f(140, "Bold"), BAD, a3)
+    for i, ln in enumerate(wrap(d, "of questions: vector RAG puts the right filing first", f(34), 520)):
+        text(d, (1240, 690 + i * 46), ln, f(34), INK, ap(t, 9.6))
+
+
+def node(d, xy, label, sub, a, hot=False):
     x, y = xy
-    for ln in wrap(d, text, font, width):
-        d.text((x, y), ln, font=font, fill=fill)
-        y += int(font.size * gap)
-    return y
+    card(d, (x, y, x + 300, y + 120), a, ACCENT if hot else LINE, width=3 if hot else 2)
+    text(d, (x + 24, y + 22), label, f(32, "Bold"), INK, a, CARD, dy=0)
+    text(d, (x + 24, y + 70), sub, f(24), MUTED, a, CARD, dy=0)
 
 
-def title():
-    im, d = canvas()
-    d.text((120, 380), "SelfGraph Finance", font=f(96, "Bold"), fill=INK)
-    para(d, (120, 520), "Beating vector RAG on FinanceBench by routing every question through a company → filing graph first.", f(44), MUTED, 1500)
-    d.text((120, 760), "Built on SelfGraph  ·  Benchmark: FinanceBench (150 questions, 84 SEC filings)", font=f(30), fill=MUTED)
-    return im
+def arrow(d, p0, p1, a, lab=None, lab_at=None):
+    if a <= 0:
+        return
+    x0, y0 = p0; x1, y1 = p1
+    xe, ye = x0 + (x1 - x0) * a, y0 + (y1 - y0) * a
+    d.line((x0, y0, xe, ye), fill=MUTED, width=4)
+    if a > 0.95:
+        ang = math.atan2(y1 - y0, x1 - x0)
+        pts = [(x1, y1), (x1 - 16 * math.cos(ang - 0.45), y1 - 16 * math.sin(ang - 0.45)), (x1 - 16 * math.cos(ang + 0.45), y1 - 16 * math.sin(ang + 0.45))]
+        d.polygon(pts, fill=MUTED)
+        if lab:
+            text(d, lab_at or ((x0 + x1) / 2, (y0 + y1) / 2 - 40), lab, f(22, "SemiBold"), ACCENT, 1, anchor="ma", dy=0)
 
 
-def problem():
-    im, d = canvas("The problem")
-    d.text((120, 170), "Finance questions are pinned to one company and one period", font=f(56, "Bold"), fill=INK)
-    d.rounded_rectangle((120, 320, 1800, 440), 16, fill="#FFFFFF", outline=LINE, width=2)
-    d.text((160, 352), "“What is the FY2018 capital expenditure amount for 3M?”", font=f(42), fill=INK)
-    y = para(d, (120, 510), "A flat vector index over 12,013 filing pages does not know which filing a question is about. "
-             "It finds the right line item in the wrong year, or the wrong company.", f(38))
-    d.text((120, y + 50), "21%", font=f(120, "Bold"), fill=BAD)
-    para(d, (420, y + 80), "of questions: vector RAG puts the right filing first.", f(40), INK, 1300)
-    return im
+def s_graph(d, t):
+    kicker(d, t, "How it works"); heading(d, t, "Three hops through the graph, then the page")
+    node(d, (120, 330), "Question", "3M, FY2018, capex", ap(t, 1.0))
+    arrow(d, (420, 390), (520, 390), ap(t, 2.4))
+    node(d, (520, 330), "Company", "3M  (ticker MMM)", ap(t, 2.8), hot=t > 2.8)
+    arrow(d, (820, 390), (940, 390), ap(t, 4.6), "FILED")
+    fl = [("2018 10-K", True), ("2022 10-K", False), ("2023 Q2 10-Q", False)]
+    for i, (lab, right) in enumerate(fl):
+        a = ap(t, 5.0 + i * 0.4)
+        y = 250 + i * 95
+        on = right and t > 7.2
+        card(d, (940, y, 1240, y + 76), a, GOOD if on else LINE, width=3 if on else 2)
+        text(d, (964, y + 20), lab, f(28, "SemiBold"), GOOD if on else INK, a, CARD, dy=0)
+    arrow(d, (1240, 288), (1360, 390), ap(t, 9.0), "HAS_STATEMENT", lab_at=(1510, 286))
+    node(d, (1360, 330), "Statement", "cash flow statement", ap(t, 9.4), hot=t > 9.4)
+    arrow(d, (1510, 450), (1510, 540), ap(t, 11.0))
+    card(d, (1360, 540, 1800, 640), ap(t, 11.4), GOOD, width=3)
+    text(d, (1384, 572), "p.46, p.60  (gold)", f(30, "Mono"), GOOD, ap(t, 11.4), CARD, dy=0)
+    lines = ["Company entities carry ticker aliases. Filing entities carry year, quarter, form and date.",
+             "Statement entities point at the pages of each filing's income statement, balance sheet and cash flow statement.",
+             "SelfGraph passage search ranks the rest of the filing's pages, with finance synonyms."]
+    y = 690
+    for i, ln in enumerate(lines):
+        a = ap(t, 13.0 + i * 1.2)
+        d.ellipse((124, y + 14, 136, y + 26), fill=mix(ACCENT, a))
+        text(d, (160, y), ln, f(28), INK, a)
+        y += 52
 
 
-def example(kicker, q, miss, route, hits, gold):
-    im, d = canvas(kicker)
-    y = para(d, (120, 170), f"“{q}”", f(46, "SemiBold"), INK, 1680, 1.3)
-    y += 40
-    col = [(120, "Vector RAG, top 3", BAD), (860, "SelfGraph, top 5", GOOD)]
-    for x, h, c in col:
-        d.text((x, y), h, font=f(34, "Bold"), fill=c)
-    y0 = y + 70
-    for i, m in enumerate(miss):
-        d.text((120, y0 + i * 62), f"{i+1}.  {m}", font=mono(30), fill=INK)
-    d.text((120, y0 + 3 * 62 + 20), "Wrong filing every time.", font=f(32), fill=BAD)
-    d.text((860, y0), f"routed to  {route}", font=mono(28), fill=MUTED)
-    for i, h in enumerate(hits):
-        yy = y0 + 60 + i * 56
-        isgold = h.endswith(gold)
-        if isgold:
-            d.rounded_rectangle((850, yy - 8, 1800, yy + 46), 10, fill="#ECFDF3")
-        d.text((860, yy), f"{i+1}.  {h}", font=mono(28), fill=GOOD if isgold else INK)
-        if isgold:
-            d.text((1790, yy + 2), "gold page", font=f(26, "SemiBold"), fill=GOOD, anchor="ra")
-    return im
+def s_example(d, t, k, q, vec, route, sg, gold_rank):
+    kicker(d, t, k)
+    lines = wrap(d, f"“{q}”", f(44, "SemiBold"), 1680)
+    for i, ln in enumerate(lines):
+        text(d, (120, 140 + i * 58), ln, f(44, "SemiBold"), INK, ap(t, 0.4))
+    y0 = 160 + len(lines) * 58 + 50
+    text(d, (120, y0), "Vector RAG, top 3", f(32, "Bold"), BAD, ap(t, 2.0))
+    for i, v in enumerate(vec):
+        text(d, (120, y0 + 64 + i * 58), f"{i + 1}.  {v}", f(28, "Mono"), INK, ap(t, 2.6 + i * 0.6))
+    text(d, (120, y0 + 64 + 3 * 58 + 16), "Wrong filing every time.", f(30), BAD, ap(t, 4.8))
+    text(d, (860, y0), "SelfGraph, top 5", f(32, "Bold"), GOOD, ap(t, 6.0))
+    text(d, (860, y0 + 64), f"filing  {route}", f(26, "Mono"), MUTED, ap(t, 6.6))
+    for i, (v, tag) in enumerate(sg):
+        yy = y0 + 118 + i * 54
+        a = ap(t, 7.4 + i * 0.5)
+        hit = i + 1 == gold_rank
+        if hit and t > 10.2:
+            card(d, (848, yy - 8, 1800, yy + 44), ap(t, 10.2), (220, 252, 231), (236, 253, 243), r=10)
+        bg = (236, 253, 243) if hit and t > 10.2 else BG
+        text(d, (860, yy), f"{i + 1}.  {v}", f(26, "Mono"), GOOD if hit and t > 10.2 else INK, a, bg)
+        if tag:
+            text(d, (1640, yy + 2), tag, f(22, "SemiBold"), ACCENT, a, bg, anchor="ra")
+        if hit and t > 10.2:
+            text(d, (1790, yy + 2), "gold", f(24, "Bold"), GOOD, ap(t, 10.2), bg, anchor="ra")
 
 
-def how():
-    im, d = canvas("How it works")
-    d.text((120, 170), "Find the filing first, then the page", font=f(56, "Bold"), fill=INK)
-    boxes = [("Question", "names a company\nand a period"), ("Catalog graph", "Company → Filing\nlinked by FILED"),
-             ("Filing graph", "one SelfGraph graph\nper filing"), ("Cited pages", "DOC#page, ranked\nwith synonyms")]
-    bw, gap, top = 370, 66, 340
-    for i, (h, s) in enumerate(boxes):
-        x = 120 + i * (bw + gap)
-        d.rounded_rectangle((x, top, x + bw, top + 230), 18, fill="#FFFFFF", outline=ACCENT if i in (1, 2) else LINE, width=3)
-        d.text((x + 30, top + 30), h, font=f(36, "Bold"), fill=INK)
-        d.multiline_text((x + 30, top + 100), s, font=f(28), fill=MUTED, spacing=12)
-        if i < 3:
-            ax = x + bw + 8
-            d.line((ax, top + 115, ax + gap - 16, top + 115), fill=MUTED, width=4)
-            d.polygon([(ax + gap - 16, top + 105), (ax + gap - 4, top + 115), (ax + gap - 16, top + 125)], fill=MUTED)
-    pts = ["Company entities carry ticker aliases (JNJ, J&J, KO…). Filing entities carry fiscal year, quarter, form and date.",
-           "The router walks FILED to the company's filings and ranks them by the period asked about. No period named: the latest filing.",
-           "LLM-free extraction, no API keys. Embedded Kuzu by default, or one HydraDB node with --store hydradb."]
-    y = 640
-    for p in pts:
-        d.ellipse((124, y + 16, 138, y + 30), fill=ACCENT)
-        y = para(d, (165, y), p, f(32), INK, 1630) + 24
-    return im
+def bars(d, t, t0, rows, x0=640, y0=300, bw=980, step=110, fmt="{:.2f}"):
+    for i, (lab, v, col, bold) in enumerate(rows):
+        y = y0 + i * step
+        a = ap(t, t0 + i * 0.5)
+        text(d, (120, y + 8), lab, f(32, "Bold" if bold else "Regular"), INK, a)
+        g = ease((t - t0 - i * 0.5 - 0.3) / 1.4)
+        if g > 0:
+            d.rectangle((x0, y, x0 + max(4, int(bw * v * g)), y + 56), fill=col)
+            text(d, (x0 + max(4, int(bw * v * g)) + 18, y + 8), fmt.format(v * g), f(34, "Bold" if bold else "Regular"), INK, 1, dy=0)
 
 
-def results():
-    im, d = canvas("Results")
-    d.text((120, 170), "150 questions, one shared index of 12,013 pages", font=f(52, "Bold"), fill=INK)
-    hdr = ["System", "right filing @1", "gold page @5", "gold page @10", "MRR"]
-    rows = [("Vector RAG", ".21", ".07", ".10", ".06", False), ("BM25", ".27", ".11", ".14", ".08", False),
-            ("BM25 + finance synonyms", ".21", ".08", ".11", ".06", False), ("SelfGraph routing", ".89", ".33", ".45", ".24", False),
-            ("SelfGraph routing + synonyms", ".89", ".43", ".61", ".29", True)]
-    xs = [120, 900, 1180, 1440, 1700]
-    y = 320
-    for x, h in zip(xs, hdr):
-        d.text((x, y), h, font=f(28, "SemiBold"), fill=MUTED)
-    y += 60
-    d.line((120, y, 1800, y), fill=LINE, width=2)
-    for r in rows:
-        y += 22
-        if r[-1]:
-            d.rounded_rectangle((105, y - 10, 1815, y + 62), 12, fill="#EEF4FF")
-        for i, (x, v) in enumerate(zip(xs, r[:5])):
-            d.text((x, y), v, font=f(38, "Bold" if r[-1] else "Regular"), fill=ACCENT if r[-1] and i else INK)
-        y += 62
-        d.line((120, y + 8, 1800, y + 8), fill=LINE, width=1)
-    para(d, (120, y + 60), "Gold page in the top 10: 0.61 vs 0.10 for vector RAG. The synonyms only help inside the routed filing; in a flat index they hurt.", f(32), MUTED, 1680)
-    return im
+def s_results(d, t):
+    kicker(d, t, "Results"); heading(d, t, "Gold evidence page in the top 10, 150 questions")
+    v, b, s0, s1 = (S[n]["page_hit@10"] for n in ["vector_rag_wordllama", "bm25", "selfgraph_ontology", "selfgraph_ontology_statements"])
+    bars(d, t, 1.2, [("Vector RAG", v, SOFT, False), ("BM25", b, (120, 126, 136), False),
+                     ("SelfGraph routing", s0, (147, 180, 247), False), ("+ statement graph", s1, ACCENT, True)])
+    a = ap(t, 8.0)
+    s = S["selfgraph_ontology_statements"]; vv = S["vector_rag_wordllama"]
+    msg = (f"Right filing first: {s['doc_hit@1']:.0%} vs {vv['doc_hit@1']:.0%}.   Gold page at rank 1: {s['page_hit@1']:.0%} vs {vv['page_hit@1']:.0%}."
+           f"   MRR {s['mrr']:.2f} vs {vv['mrr']:.2f}.")
+    text(d, (120, 790), msg, f(32), MUTED, a)
 
 
-def bytype():
-    im, d = canvas("Where the gap is")
-    d.text((120, 170), "Gold page in the top 10, by question type", font=f(52, "Bold"), fill=INK)
-    groups = [("Metrics questions", [0, 0, .74]), ("Domain questions", [.04, .12, .56]), ("Novel questions", [.26, .30, .52])]
-    names, cols = ["Vector RAG", "BM25", "SelfGraph"], ["#9CA3AF", "#6B7280", ACCENT]
-    x0, bw = 560, 1100
-    y = 310
-    for g, vals in groups:
-        d.text((120, y + 40), g, font=f(36, "SemiBold"), fill=INK)
-        for i, v in enumerate(vals):
-            yy = y + i * 52
-            d.rectangle((x0, yy, x0 + max(4, int(bw * v)), yy + 38), fill=cols[i])
-            d.text((x0 + max(4, int(bw * v)) + 16, yy + 2), f"{v:.2f}", font=f(30, "Bold" if i == 2 else "Regular"), fill=INK)
-        y += 210
-    lx = 560
-    for n, c in zip(names, cols):
-        d.rectangle((lx, 955, lx + 28, 983), fill=c)
-        d.text((lx + 40, 952), n, font=f(28), fill=MUTED)
-        lx += 300
-    return im
+def s_controls(d, t):
+    kicker(d, t, "Is it really the graph?"); heading(d, t, "Two checks")
+    card(d, (120, 270, 930, 860), ap(t, 1.0))
+    text(d, (160, 300), "Same statement step, no graph", f(34, "Bold"), INK, ap(t, 1.0), CARD, dy=0)
+    rows = [("Vector RAG", S["vector_rag_wordllama"]["page_hit@10"], S["vector_rag_wordllama_statements"]["page_hit@10"]),
+            ("BM25", S["bm25"]["page_hit@10"], S["bm25_statements"]["page_hit@10"]),
+            ("SelfGraph", S["selfgraph_ontology"]["page_hit@10"], S["selfgraph_ontology_statements"]["page_hit@10"])]
+    for i, (lab, x, y) in enumerate(rows):
+        a = ap(t, 2.4 + i * 0.9)
+        yy = 400 + i * 120
+        text(d, (160, yy), lab, f(32), INK, a, CARD, dy=0)
+        text(d, (520, yy), f"{x:.2f}  →  {y:.2f}", f(34, "Bold" if lab == "SelfGraph" else "Regular"), GOOD if lab == "SelfGraph" else MUTED, a, CARD, dy=0)
+    for i, ln in enumerate(wrap(d, "Statement pages only help once the graph has found the right filing.", f(28), 720)):
+        text(d, (160, 760 + i * 40), ln, f(28), MUTED, ap(t, 5.4), CARD, dy=0)
+    card(d, (990, 270, 1800, 860), ap(t, 8.0))
+    text(d, (1030, 300), f"Held-out routing, {HELD['n_questions']} new questions", f(34, "Bold"), INK, ap(t, 8.0), CARD, dy=0)
+    for i, (lab, key, col) in enumerate([("Vector RAG", "vector", SOFT), ("BM25", "bm25", (120, 126, 136)), ("SelfGraph", "selfgraph", ACCENT)]):
+        yy = 400 + i * 120
+        a = ap(t, 9.2 + i * 0.6)
+        text(d, (1030, yy), lab, f(32), INK, a, CARD, dy=0)
+        g = ease((t - 9.5 - i * 0.6) / 1.3)
+        if g > 0:
+            d.rectangle((1250, yy, 1250 + int(400 * HELD[key] * g), yy + 44), fill=col)
+            text(d, (1250 + int(400 * HELD[key] * g) + 14, yy + 2), f"{HELD[key] * g:.1%}", f(30, "Bold"), INK, 1, CARD, dy=0)
+    for i, ln in enumerate(wrap(d, "Right filing first, on templated questions written after the rules were frozen.", f(28), 720)):
+        text(d, (1030, 760 + i * 40), ln, f(28), MUTED, ap(t, 12.0), CARD, dy=0)
 
 
-def notes():
-    im, d = canvas("Honest notes")
-    d.text((120, 170), "What this does and does not show", font=f(56, "Bold"), fill=INK)
-    pts = ["These are retrieval metrics. Answer accuracy with an LLM on top is not measured yet.",
-           "The dense baseline here is a small offline embedder (WordLlama). The bge-small baseline script is in the repo.",
-           "Routing rules were tuned on this set's misses, with no per-question logic.",
-           "Everything runs free on a laptop CPU: no API keys, no LLM calls. The graph builds in about 9 minutes."]
-    y = 330
-    for p in pts:
-        d.ellipse((124, y + 18, 138, y + 32), fill=ACCENT)
-        y = para(d, (165, y), p, f(36), INK, 1630) + 40
-    return im
+def s_support(d, t):
+    kicker(d, t, "Can an answer be written from it?"); heading(d, t, "Figures the analyst needs, found in the top 5 pages")
+    rows = [("Vector RAG", SUP["vector_rag_wordllama"]["figure_recall"], SOFT, False),
+            ("BM25", SUP["bm25"]["figure_recall"], (120, 126, 136), False),
+            ("SelfGraph + statements", SUP["selfgraph_ontology_statements"]["figure_recall"], ACCENT, True)]
+    bars(d, t, 1.2, rows, y0=320, step=130, fmt="{:.0%}")
+    msg = "Share of the numbers in FinanceBench's gold evidence that appear in each system's top 5 pages. No LLM involved."
+    for i, ln in enumerate(wrap(d, msg, f(30), 1680)):
+        text(d, (120, 760 + i * 44), ln, f(30), MUTED, ap(t, 6.0))
 
 
-def end():
-    im, d = canvas()
-    d.text((120, 400), "Right filing first: 89% vs 21%", font=f(72, "Bold"), fill=INK)
-    d.text((120, 510), "Gold page in the top 10: 0.61 vs 0.10", font=f(52), fill=ACCENT)
-    d.text((120, 680), "github.com/Swastikkkkk/selfgraph-finance", font=mono(38), fill=INK)
-    d.text((120, 750), "Apache-2.0  ·  built on SelfGraph", font=f(30), fill=MUTED)
-    return im
+def s_hydra(d, t):
+    kicker(d, t, "Runs on HydraDB"); heading(d, t, "One flag moves every graph onto a HydraDB node")
+    card(d, (120, 280, 1800, 560), ap(t, 1.2), fill=(244, 245, 247))
+    code = ["export SF_STORE=hydradb HYDRADB_URI=bolt://127.0.0.1:7687",
+            "python selfgraph_rag/build_graph.py --financebench financebench",
+            "python selfgraph_rag/ask.py \"What is the FY2018 capex for 3M?\""]
+    for i, ln in enumerate(code):
+        text(d, (160, 320 + i * 72), ln, f(30, "Mono"), INK, ap(t, 2.0 + i * 1.0), (244, 245, 247), dy=0)
+    pts = ["Default store is embedded Kuzu, so it also runs with no server.",
+           "LLM-free graph build: about 9 minutes for 84 filings on a laptop CPU. No API keys."]
+    for i, ln in enumerate(pts):
+        a = ap(t, 6.0 + i * 1.2)
+        d.ellipse((124, 640 + i * 60 + 14, 136, 640 + i * 60 + 26), fill=mix(ACCENT, a))
+        text(d, (160, 640 + i * 60), ln, f(30), INK, a)
 
 
-SLIDES = [
-    (title, 8),
-    (problem, 15),
-    (lambda: example("Example 1 · AMD", "What drove revenue change as of the FY22 for AMD?",
-                     ["AMD_2015_10K p.9", "AMD_2015_10K p.3", "AMD_2015_10K p.3"], "AMD_2022_10K",
-                     ["AMD_2022_10K p.50", "AMD_2022_10K p.68", "AMD_2022_10K p.74", "AMD_2022_10K p.43", "AMD_2022_10K p.48"], "p.43"), 16),
-    (lambda: example("Example 2 · Corning", "How much has the effective tax rate of Corning changed between FY2021 and FY2022?",
-                     ["AES_2022_10K p.193", "CVSHEALTH_2022_10K p.162", "AMCOR_2023_10K p.93"], "CORNING_2022_10K",
-                     ["CORNING_2022_10K p.26", "CORNING_2022_10K p.24", "CORNING_2022_10K p.26", "CORNING_2022_10K p.32", "CORNING_2022_10K p.77"], "p.24"), 15),
-    (lambda: example("Example 3 · Johnson & Johnson", "Did JnJ's net earnings as a percent of sales increase in Q2 of FY2023 compared to Q2 of FY2022?",
-                     ["Pfizer_2023Q2_10Q p.15", "MGMRESORTS_2022Q4_EARNINGS p.2", "Pfizer_2023Q2_10Q p.51"], "JOHNSON_JOHNSON_2023Q2_EARNINGS",
-                     ["JOHNSON_JOHNSON_2023Q2_EARNINGS p.1", "JOHNSON_JOHNSON_2023Q2_EARNINGS p.10", "JOHNSON_JOHNSON_2023Q2_EARNINGS p.11", "JOHNSON_JOHNSON_2023Q2_EARNINGS p.12", "JOHNSON_JOHNSON_2023Q2_EARNINGS p.2"], "p.10"), 15),
-    (how, 20),
-    (results, 20),
-    (bytype, 15),
-    (notes, 16),
-    (end, 9),
+def s_end(d, t):
+    s, v = S["selfgraph_ontology_statements"], S["vector_rag_wordllama"]
+    text(d, (120, 320), f"Right filing first: {s['doc_hit@1']:.0%} vs {v['doc_hit@1']:.0%}", f(72, "Bold"), INK, ap(t, 0.3, 1.0))
+    text(d, (120, 430), f"Gold page in the top 10: {s['page_hit@10']:.2f} vs {v['page_hit@10']:.2f}", f(54), ACCENT, ap(t, 1.4))
+    text(d, (120, 600), "github.com/Swastikkkkk/selfgraph-finance", f(40, "Mono"), INK, ap(t, 2.6))
+    text(d, (120, 670), "Apache-2.0  ·  built on SelfGraph  ·  runs on HydraDB", f(30), MUTED, ap(t, 3.4))
+
+
+EX = json.loads((ROOT / "demo/examples.json").read_text())
+SCENES = [
+    (s_title, 10, [(0.5, 5, "SelfGraph Finance, our entry for HydraDB's Prove It hackathon."),
+                   (5, 10, "We beat vector RAG on FinanceBench by finding the right filing before the right page.")]),
+    (s_problem, 17, [(0.5, 5, "Finance questions name one company and one period."),
+                     (5, 11, "Vector RAG searches one shared index of 84 filings and has no idea which one is meant."),
+                     (11, 17, "So it puts the right filing first for only about one question in five.")]),
+    (s_graph, 21, [(0.5, 4.6, "SelfGraph keeps the structure flat search throws away."),
+                   (4.6, 9.0, "The question names 3M and FY2018, so the router walks FILED to 3M's filings and picks the 2018 10-K."),
+                   (9.0, 14.0, "Capex lives in the cash flow statement, so it follows HAS_STATEMENT to that statement's pages."),
+                   (14.0, 21, "Passage search with finance synonyms ranks the rest of the filing.")]),
+    *[(lambda d, t, e=e: s_example(d, t, e["kicker"], e["q"], e["vec"], e["route"], [tuple(x) for x in e["sg"]], e["gold_rank"]), 14,
+       [(0.5, 6, e["cap1"]), (6, 14, e["cap2"])]) for e in EX],
+    (s_results, 16, [(0.5, 8, "Across all 150 questions, the gold evidence page lands in the top 10 far more often."),
+                     (8, 16, "The statement graph is the biggest single jump after routing.")]),
+    (s_controls, 17, [(0.5, 8, "Give the flat baselines the same statement step and they barely move."),
+                      (8, 17, "And on new questions the rules never saw, routing still finds the right filing.")]),
+    (s_support, 12, [(0.5, 12, "The figures an analyst needs to answer are in SelfGraph's top 5 pages far more often.")]),
+    (s_hydra, 12, [(0.5, 12, "Every graph can live on a HydraDB node with one flag. Everything is free and local.")]),
+    (s_end, 10, [(0.5, 10, "Code, results and every baseline are in the repo.")]),
 ]
+
+
+def caption(im, d, t, caps, scene_a):
+    d.rectangle((0, BAND_Y, W, H), fill=(240, 240, 237))
+    d.line((0, BAND_Y, W, BAND_Y), fill=LINE, width=2)
+    for t0, t1, s in caps:
+        if t0 <= t < t1:
+            a = min(ap(t, t0, 0.4), 1 - ease((t - (t1 - 0.35)) / 0.35)) * scene_a
+            lines = wrap(d, s, f(34, "Medium"), 1640)
+            y = BAND_Y + (H - BAND_Y) / 2 - len(lines) * 23
+            for i, ln in enumerate(lines):
+                d.text((W / 2, y + i * 46), ln, font=f(34, "Medium"), fill=mix(INK, a, (240, 240, 237)), anchor="ma")
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    clips = []
-    for i, (fn, dur) in enumerate(SLIDES):
-        png = OUT / f"slide_{i:02d}.png"
-        fn().save(png)
-        clip = OUT / f"clip_{i:02d}.mp4"
-        vf = f"fade=t=in:st=0:d=0.6:color=0xFAFAF8,fade=t=out:st={dur-0.6}:d=0.6:color=0xFAFAF8,format=yuv420p"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-t", str(dur), "-i", str(png), "-vf", vf,
-                        "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "20", str(clip)], check=True)
-        clips.append(clip)
-    lst = OUT / "clips.txt"
-    lst.write_text("".join(f"file '{c.resolve()}'\n" for c in clips))
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy",
-                    "-movflags", "+faststart", str(OUT / "selfgraph-finance-demo.mp4")], check=True)
-    print(OUT / "selfgraph-finance-demo.mp4", sum(d for _, d in SLIDES), "s")
+    total = sum(s[1] for s in SCENES)
+    mp4 = OUT / "selfgraph-finance-demo.mp4"
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                           "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(mp4)], stdin=subprocess.PIPE)
+    for si, (fn, dur, caps) in enumerate(SCENES):
+        for fi in range(int(dur * FPS)):
+            t = fi / FPS
+            im = Image.new("RGB", (W, H), BG)
+            d = ImageDraw.Draw(im)
+            fn(d, t)
+            d.text((W - 120, BAND_Y - 26), "SelfGraph Finance  ·  HydraDB Prove It", font=f(20), fill=SOFT, anchor="rs")
+            fade = min(1.0, t / 0.5, (dur - t) / 0.5)
+            if fade < 1:
+                im = Image.blend(Image.new("RGB", (W, H), BG), im, max(0.0, fade))
+                d = ImageDraw.Draw(im)
+            caption(im, d, t, caps, max(0.0, min(1.0, fade * 1.5)))
+            ff.stdin.write(im.tobytes())
+            if fi == int(dur * FPS * 0.8):
+                im.save(OUT / f"scene_{si:02d}.png")
+    ff.stdin.close(); ff.wait()
+    print(mp4, total, "s")
 
 
 if __name__ == "__main__":

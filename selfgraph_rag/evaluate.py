@@ -4,6 +4,8 @@ Pipeline per question:
   1. Catalog graph: search Company entities (names + ticker aliases) from the question.
   2. Walk Company -[FILED]-> Filing and rank filings by the fiscal year / period / form the question asks about.
   3. Search cited page passages inside the top filings' graphs (SelfGraph passage search).
+  4. If the question is about figures, walk Filing -[HAS_STATEMENT]-> Statement and put the statement pages it
+     needs (income statement, balance sheet, cash flow statement) first.
 Optional --dense re-ranks the pages of the routed filings with the same embedder as the baseline
 (an ablation showing how much of the gain comes from graph routing).
 
@@ -15,7 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
-from ontology import expand
+from ontology import expand, statements_for
+from statements import filing_id
 from stores import add_store_args, open_graph
 
 warnings.filterwarnings("ignore")
@@ -120,6 +123,19 @@ class Router:
         ranked = sorted(filings, key=lambda e: -score_filing(e.properties, ys, form, qtr, date, latest))
         return [e.properties["doc"] for e in ranked[:n]], company.name
 
+    async def statement_pages(self, doc: str, kinds, per_kind: int = 2, order=None):
+        """Pages of the statements a question needs, read off the catalog graph."""
+        if not kinds:
+            return []
+        nb = await self.cat.neighbors(filing_id(doc), depth=1, types=["HAS_STATEMENT"], limit=10)
+        by_kind = {e.entity.properties["kind"]: e.entity.properties["pages"] for e in nb.neighbors if e.entity.type == "Statement"}
+        order = order or {}
+        out = []
+        for k in kinds:
+            pg = sorted(by_kind.get(k, []), key=lambda p: order.get((doc, p), 10_000 + p))[:per_kind]
+            out += [(doc, p) for p in pg if (doc, p) not in out]
+        return out
+
     async def global_route(self, q: str, n: int):
         docs = sorted(p.name[len("filing_"):-len(".done")] for p in self.graphs.glob("filing_*.done"))
         best = []
@@ -156,6 +172,7 @@ async def main():
     ap.add_argument("--graphs", default="graphs")
     ap.add_argument("--filings", type=int, default=2, help="how many routed filings to search")
     ap.add_argument("--no-ontology", action="store_true", help="ablation: skip finance synonym expansion")
+    ap.add_argument("--no-statements", action="store_true", help="ablation: skip the statement-page step")
     ap.add_argument("--dense", default=None, help="embedder spec to re-rank routed pages (ablation)")
     ap.add_argument("--ks", default="1,5,10,20")
     ap.add_argument("--out", default="results")
@@ -199,14 +216,21 @@ async def main():
                     top = max((h[2] for h in ph), default=1.0) or 1.0
                     hits += [(dd, p, s / top - rank * 0.25) for dd, p, s in ph]
                 hits.sort(key=lambda h: -h[2])
+            first_pass = []
+            for d, p, _ in hits:
+                if (d, p) not in first_pass:
+                    first_pass.append((d, p))
+            if docs and not a.no_statements:
+                order = {h: i for i, h in enumerate(first_pass)}
+                hits = [(d, p, 0) for d, p in await r.statement_pages(docs[0], statements_for(q["question"]), order=order)] + hits
             seen, ranked = set(), []
-            for d, p, _ in hits:  # one entry per page
+            for d, p, *_ in hits:  # one entry per page
                 if (d, p) not in seen:
                     seen.add((d, p)); ranked.append((d, p))
             gold = {(d, p) for d, p in q["gold"]}
             first = next((i for i, h in enumerate(ranked[:kmax], 1) if h in gold), None)
             row = {"id": q["id"], "type": q["type"], "routed": docs, "company": company,
-                   "mrr": 1 / first if first else 0.0}
+                   "mrr": 1 / first if first else 0.0, "top10": [f"{d}#p{p}" for d, p in ranked[:10]]}
             for k in ks:
                 row[f"doc_hit@{k}"] = float(any(d == q["doc"] for d, _ in ranked[:k]))
                 row[f"page_hit@{k}"] = float(any(h in gold for h in ranked[:k]))
@@ -216,10 +240,11 @@ async def main():
                     agg[m].append(v); agg[f"{q['type']}/{m}"].append(v)
 
     summary = {m: round(float(np.mean(v)), 4) for m, v in agg.items()}
-    summary.update({"system": "selfgraph" + ("" if a.no_ontology else "+ontology") + (f"+dense_{a.dense}" if a.dense else ""),
+    summary.update({"system": "selfgraph" + ("" if a.no_ontology else "+ontology") + ("" if a.no_statements else "+statements")
+                    + (f"+dense_{a.dense}" if a.dense else ""),
                     "route_top1_correct": round(routed_ok / len(qs), 4), "n_questions": len(qs)})
     out = Path(a.out); out.mkdir(exist_ok=True)
-    name = "selfgraph" + ("_no_ontology" if a.no_ontology else "_ontology") + (f"_dense_{a.dense.replace(':', '_').replace('/', '_')}" if a.dense else "")
+    name = "selfgraph" + ("_no_ontology" if a.no_ontology else "_ontology") + ("" if a.no_statements else "_statements") + (f"_dense_{a.dense.replace(':', '_').replace('/', '_')}" if a.dense else "")
     (out / f"{name}.json").write_text(json.dumps({"summary": summary, "per_question": per_q}, indent=1))
     print(json.dumps({k: v for k, v in summary.items() if "/" not in k}, indent=1))
 
