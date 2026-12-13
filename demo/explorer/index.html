@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SelfGraph Finance explorer</title>
+<meta name="claude:search" content="An interactive explorer of SelfGraph Finance results on the 150 FinanceBench questions. Pick a question to see how the knowledge graph routes it to a company, a filing and a statement or section, and compare SelfGraph's top five pages with vector RAG's, with the gold evidence page marked. Clean white page with a question list on the left and a side-by-side comparison on the right.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1013);--soft:light-dark(#f5f6f8,#171a1f);--line:light-dark(#e4e7ec,#262a31);--ink:light-dark(#14161a,#eceef1);--mut:light-dark(#5f6672,#9aa1ad);--acc:light-dark(#2563eb,#6b9bff);--accs:light-dark(#e8efff,#18233d);--good:light-dark(#15803d,#4ade80);--goods:light-dark(#e9f7ee,#12261a);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Poppins,"Segoe UI",sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 10px;font-weight:600;letter-spacing:-.02em}
+h2{font-size:21px;line-height:1.3;margin:0 0 6px;font-weight:600}
+header{max-width:1240px;margin:0 auto;padding:40px 20px 24px}
+header p{color:var(--mut);margin:0;max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.fig{background:var(--soft);border-radius:14px;padding:16px 18px}
+.fig b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-size:14px;margin-top:8px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--line)}
+.bar i s{display:block;height:100%;border-radius:5px;background:var(--mut)}
+.bar.sg i s{background:var(--acc)}.bar.sg span:last-child{font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:0 20px 60px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+aside{position:sticky;top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ctl{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input:focus,select:focus,button:focus-visible,li:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+ul{list-style:none;margin:0;padding:0;max-height:68vh;overflow-y:auto}
+li{padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+li:hover{background:var(--soft)}li[aria-selected=true]{background:var(--accs)}
+li small{color:var(--mut);display:block}
+.rk{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;align-self:start;white-space:nowrap}
+.rk.r1{background:var(--goods);color:var(--good)}.rk.rn{background:var(--soft);color:var(--mut)}.rk.rx{color:var(--bad);background:var(--soft)}
+.count{font-size:13px;color:var(--mut)}
+.q{font-size:clamp(19px,2.2vw,24px);line-height:1.35;font-weight:500;margin:0 0 10px}
+.meta{color:var(--mut);font-size:14px;margin-bottom:18px}.meta b{color:var(--ink);font-weight:500}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 22px}
+.node{border:1.5px solid var(--acc);border-radius:10px;padding:7px 12px;font-size:14px;background:var(--bg)}
+.node small{display:block;color:var(--mut);font-size:12px}
+.node.ok{border-color:var(--good)}.node.no{border-color:var(--bad)}
+.arrow{color:var(--mut);font-size:12px;padding:0 2px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.col h2{font-size:17px}.col.sgc h2{color:var(--acc)}
+.pg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.pg.g{border-color:var(--good);background:var(--goods)}
+.pg header{all:unset;display:flex;justify-content:space-between;gap:8px;font-size:14px;align-items:baseline}
+.pg code{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.tag{font-size:12px;color:var(--acc);white-space:nowrap}.pg.g .tag::after{content:" \00b7 gold";color:var(--good);font-weight:600}
+.pg p{margin:6px 0 0;font-size:13px;color:var(--mut);display:none}.pg.open p{display:block}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:13px}
+a{color:var(--acc)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}ul{max-height:40vh}.cols{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>SelfGraph finds the right filing page; vector RAG mostly doesn't</h1>
+<p>150 FinanceBench questions over 84 SEC filings. Pick any question to see the graph path it took and both systems' top five pages, with the gold evidence page marked in green.</p>
+<div class="figs" id="figs"></div>
+</header>
+<main>
+<aside>
+<div class="ctl">
+<input id="s" type="search" placeholder="Search questions or companies" aria-label="Search questions">
+<select id="f" aria-label="Filter">
+<option value="all">All questions</option>
+<option value="r1">SelfGraph gold at rank 1</option>
+<option value="r10">SelfGraph gold in ranks 2 to 10</option>
+<option value="miss">SelfGraph misses the top 10</option>
+<option value="vec">Vector RAG finds it in the top 10</option>
+</select>
+<div class="count" id="n"></div>
+</div>
+<ul id="list" role="listbox" aria-label="Questions"></ul>
+</aside>
+<section id="detail" aria-live="polite"><p class="note">Loading results…</p></section>
+</main>
+<footer>Results as saved in the repo's <code>results/</code> folder: SelfGraph with the statement and section graph, against WordLlama vector RAG over one shared chunk index. Page numbers start at 1.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pg = id => { const [d, p] = id.split('#p'); return `${d} p.${+p + 1}`; };
+let D, Q = [], cur = 0;
+const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches && window.gsap;
+
+function figs(S) {
+  const v = S.vector_rag_wordllama, s = S.selfgraph_ontology_statements_sections;
+  const rows = [['Right filing first', 'doc_hit@1'], ['Gold page at rank 1', 'page_hit@1'], ['Gold page in the top 10', 'page_hit@10']];
+  document.getElementById('figs').innerHTML = rows.map(([t, k]) => `<div class="fig"><b>${t}</b>
+    <div class="bar"><span>Vector RAG</span><i><s style="width:${v[k] * 100}%"></s></i><span>${Math.round(v[k] * 100)}%</span></div>
+    <div class="bar sg"><span>SelfGraph</span><i><s style="width:${s[k] * 100}%"></s></i><span>${Math.round(s[k] * 100)}%</span></div></div>`).join('');
+  if (motion) gsap.from('.fig s', {width: 0, duration: 1.1, ease: 'power2.out', stagger: .08});
+}
+
+function badge(q) {
+  const r = q.rank;
+  return r === 1 ? '<span class="rk r1">rank 1</span>' : r ? `<span class="rk rn">rank ${r}</span>` : '<span class="rk rx">miss</span>';
+}
+
+function list() {
+  const s = document.getElementById('s').value.toLowerCase().trim(), f = document.getElementById('f').value;
+  Q = D.questions.filter(q => (!s || (q.q + ' ' + q.company + ' ' + q.doc).toLowerCase().includes(s)) &&
+    (f === 'all' || (f === 'r1' && q.rank === 1) || (f === 'r10' && q.rank > 1) || (f === 'miss' && !q.rank) || (f === 'vec' && q.vrank)));
+  document.getElementById('n').textContent = `${Q.length} of ${D.questions.length} questions`;
+  document.getElementById('list').innerHTML = Q.map((q, i) => `<li role="option" tabindex="0" data-i="${i}" aria-selected="${q.id === cur}">
+    <span>${esc(q.q.length > 110 ? q.q.slice(0, 108) + '…' : q.q)}<small>${esc(q.company)}</small></span>${badge(q)}</li>`).join('');
+}
+
+function card(r) {
+  return `<div class="pg${r.gold ? ' g' : ''}"><header><code>${esc(pg(r.id))}</code><span class="tag">${esc(r.tag)}</span></header><p>${esc(r.text)}…</p></div>`;
+}
+
+function show(id) {
+  const q = D.questions.find(x => x.id === id); if (!q) return;
+  cur = id;
+  const routedOk = q.routed[0] === q.doc;
+  const steps = [...q.needs.map(n => ['Statement', n]), ...q.sections.map(n => ['Section', n])];
+  document.getElementById('detail').innerHTML = `
+    <p class="q">${esc(q.q)}</p>
+    <div class="meta">Gold answer: <b>${esc(q.a.length > 260 ? q.a.slice(0, 258) + '…' : q.a)}</b> · gold page ${q.gold.map(r => esc(pg(r.id))).join(', ')}</div>
+    <div class="path">
+      <span class="node"><small>Company</small>${esc(q.company)}</span><span class="arrow">FILED</span>
+      <span class="node ${routedOk ? 'ok' : 'no'}"><small>Filing${routedOk ? '' : ' (gold is ' + esc(q.doc) + ')'}</small>${esc(q.routed[0] || 'none named')}</span>
+      ${steps.map(([k, n]) => `<span class="arrow">${k === 'Statement' ? 'HAS_STATEMENT' : 'HAS_SECTION'}</span><span class="node"><small>${k}</small>${esc(n)}</span>`).join('')}
+    </div>
+    <div class="cols">
+      <div class="col sgc"><h2>SelfGraph, top 5 ${q.rank ? `(gold at rank ${q.rank})` : '(gold not in top 10)'}</h2>${q.sg.map(card).join('')}</div>
+      <div class="col"><h2>Vector RAG, top 5 ${q.vrank ? `(gold at rank ${q.vrank})` : '(gold not in top 10)'}</h2>${q.vec.map(card).join('')}</div>
+    </div>
+    <p class="note">Tap a page to read its opening lines.</p>`;
+  document.querySelectorAll('#list li').forEach(li => li.setAttribute('aria-selected', Q[+li.dataset.i].id === id));
+  if (motion) gsap.from('#detail .pg', {opacity: 0, y: 8, duration: .35, stagger: .03});
+  if (location.hash !== '#' + id.replace(/_/g, '-')) history.replaceState(null, '', '#' + id.replace(/_/g, '-'));
+}
+
+document.getElementById('list').addEventListener('click', e => { const li = e.target.closest('li'); if (li) show(Q[+li.dataset.i].id); });
+document.getElementById('list').addEventListener('keydown', e => {
+  const li = e.target.closest('li'); if (!li) return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(Q[+li.dataset.i].id); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = li[e.key === 'ArrowDown' ? 'nextElementSibling' : 'previousElementSibling']; if (n) { n.focus(); show(Q[+n.dataset.i].id); } }
+});
+document.getElementById('detail').addEventListener('click', e => { const p = e.target.closest('.pg'); if (p) p.classList.toggle('open'); });
+document.getElementById('s').addEventListener('input', list);
+document.getElementById('f').addEventListener('change', list);
+
+fetch('data.json').then(r => r.json()).then(d => {
+  D = d;
+  figs(D.summary);
+  list();
+  const h = location.hash.slice(1).replace(/-/g, '_');
+  show(D.questions.some(q => q.id === h) ? h : D.questions[0].id);
+}).catch(() => { document.getElementById('detail').innerHTML = '<p class="note">The results file could not be loaded.</p>'; });
+}
+</script>
+</body>
+</html>

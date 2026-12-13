@@ -120,6 +120,8 @@ python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 ./run_all.sh                 # every number in this README
 python3 demo/make_video.py   # renders demo/build/selfgraph-finance-demo.mp4 (Pillow + ffmpeg)
+python3 demo/explorer/make_data.py && python3 -m http.server -d demo/explorer 8000
+                             # results explorer: every question, its graph path, SelfGraph vs vector RAG top 5
 ```
 
 ### Answer accuracy with a free local model
