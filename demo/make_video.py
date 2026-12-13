@@ -36,6 +36,7 @@ S = {n: R(n)["summary"] for n in ["vector_rag_wordllama", "bm25", "selfgraph_ont
 FULL = "selfgraph_ontology_statements_sections"
 HELD = R("heldout_routing")["summary"]
 SUP = json.loads((ROOT / "results/answer_support_at5.json").read_text())
+K = json.loads((ROOT / "results/kaggle_retrieval.json").read_text())["retrieval"]
 
 
 def mix(c, a, bg=BG):
@@ -114,8 +115,8 @@ def s_problem(d, t):
         col = GOOD if right and t > 10.5 else LINE
         d.rounded_rectangle((x, y, x + 40, y + 40), 6, fill=mix(col if right and t > 10.5 else (238, 238, 235), tile_a))
     a3 = ap(t, 9.0)
-    text(d, (1240, 520), count(S["vector_rag_wordllama"]["doc_hit@1"] * 100, t, 9.0, 1.4, "{:.0f}%"), f(140, "Bold"), BAD, a3)
-    for i, ln in enumerate(wrap(d, "of questions: vector RAG puts the right filing first", f(34), 520)):
+    text(d, (1240, 520), count(K["vector_bge_small"]["filing@1"] * 100, t, 9.0, 1.4, "{:.0f}%"), f(140, "Bold"), BAD, a3)
+    for i, ln in enumerate(wrap(d, "of questions: vector RAG with bge-small embeddings puts the right filing first", f(34), 520)):
         text(d, (1240, 690 + i * 46), ln, f(34), INK, ap(t, 9.6))
 
 
@@ -175,7 +176,7 @@ def s_example(d, t, k, q, vec, route, sg, gold_rank):
     for i, ln in enumerate(lines):
         text(d, (120, 140 + i * 58), ln, f(44, "SemiBold"), INK, ap(t, 0.4))
     y0 = 160 + len(lines) * 58 + 50
-    text(d, (120, y0), "Vector RAG, top 3", f(32, "Bold"), BAD, ap(t, 2.0))
+    text(d, (120, y0), "Vector RAG (WordLlama), top 3", f(32, "Bold"), BAD, ap(t, 2.0))
     for i, v in enumerate(vec):
         text(d, (120, y0 + 64 + i * 58), f"{i + 1}.  {v}", f(28, "Mono"), INK, ap(t, 2.6 + i * 0.6))
     text(d, (120, y0 + 64 + 3 * 58 + 16), "Wrong filing every time.", f(30), BAD, ap(t, 4.8))
@@ -209,7 +210,7 @@ def bars(d, t, t0, rows, x0=640, y0=300, bw=980, step=110, fmt="{:.2f}"):
 def s_results(d, t):
     kicker(d, t, "Results"); heading(d, t, "Gold evidence page in the top 10, 150 questions")
     v, b, s0, s1, s2 = (S[n]["page_hit@10"] for n in ["vector_rag_wordllama", "bm25", "selfgraph_ontology", "selfgraph_ontology_statements", FULL])
-    bars(d, t, 1.2, [("Vector RAG", v, SOFT, False), ("BM25", b, (120, 126, 136), False),
+    bars(d, t, 1.2, [("Vector RAG (WordLlama)", v, SOFT, False), ("BM25", b, (120, 126, 136), False),
                      ("SelfGraph routing", s0, (147, 180, 247), False), ("+ statement graph", s1, (96, 140, 240), False),
                      ("+ section graph", s2, ACCENT, True)], step=94)
     a = ap(t, 8.0)
@@ -217,6 +218,21 @@ def s_results(d, t):
     msg = (f"Right filing first: {s['doc_hit@1']:.0%} vs {vv['doc_hit@1']:.0%}.   Gold page at rank 1: {s['page_hit@1']:.0%} vs {vv['page_hit@1']:.0%}."
            f"   MRR {s['mrr']:.2f} vs {vv['mrr']:.2f}.")
     text(d, (120, 790), msg, f(32), MUTED, a)
+
+
+def s_strong(d, t):
+    kicker(d, t, "A stronger baseline"); heading(d, t, "bge-small embeddings and a cross-encoder reranker")
+    rows = [("bge-small", K["vector_bge_small"]["page@10"], SOFT, False),
+            ("bge-small + reranker", K["vector_bge_small+rerank"]["page@10"], (120, 126, 136), False),
+            ("SelfGraph", K["selfgraph"]["page@10"], ACCENT, True),
+            ("SelfGraph + reranker", K["selfgraph+rerank_fused"]["page@10"], (96, 140, 240), False)]
+    text(d, (120, 250), "Gold evidence page in the top 10", f(30), MUTED, ap(t, 0.8))
+    bars(d, t, 1.2, rows, y0=320, step=110)
+    g, b, r = K["selfgraph"], K["vector_bge_small+rerank"], K["selfgraph+rerank_fused"]
+    msg = (f"Gold page at rank 1: SelfGraph {g['page@1']:.0%}, bge-small + reranker {b['page@1']:.0%}. "
+           f"The reranker on SelfGraph lifts the top 10 but drops rank 1 to {r['page@1']:.0%}, so the headline stays without it.")
+    for i, ln in enumerate(wrap(d, msg, f(30), 1680)):
+        text(d, (120, 790 + i * 44), ln, f(30), MUTED, ap(t, 8.0))
 
 
 def s_controls(d, t):
@@ -249,7 +265,7 @@ def s_controls(d, t):
 
 def s_support(d, t):
     kicker(d, t, "Can an answer be written from it?"); heading(d, t, "Figures the analyst needs, found in the top 5 pages")
-    rows = [("Vector RAG", SUP["vector_rag_wordllama"]["figure_recall"], SOFT, False),
+    rows = [("Vector RAG (WordLlama)", SUP["vector_rag_wordllama"]["figure_recall"], SOFT, False),
             ("BM25", SUP["bm25"]["figure_recall"], (120, 126, 136), False),
             ("SelfGraph", SUP[FULL]["figure_recall"], ACCENT, True)]
     bars(d, t, 1.2, rows, y0=320, step=130, fmt="{:.0%}")
@@ -275,9 +291,10 @@ def s_hydra(d, t):
 
 
 def s_end(d, t):
-    s, v = S[FULL], S["vector_rag_wordllama"]
-    text(d, (120, 320), f"Right filing first: {s['doc_hit@1']:.0%} vs {v['doc_hit@1']:.0%}", f(72, "Bold"), INK, ap(t, 0.3, 1.0))
-    text(d, (120, 430), f"Gold page in the top 10: {s['page_hit@10']:.2f} vs {v['page_hit@10']:.2f}", f(54), ACCENT, ap(t, 1.4))
+    s, v = S[FULL], K["vector_bge_small"]
+    text(d, (120, 280), f"Right filing first: {s['doc_hit@1']:.0%} vs {v['filing@1']:.0%}", f(72, "Bold"), INK, ap(t, 0.3, 1.0))
+    text(d, (120, 390), f"Gold page in the top 10: {s['page_hit@10']:.2f} vs {v['page@10']:.2f}", f(54), ACCENT, ap(t, 1.4))
+    text(d, (120, 480), "against vector RAG with bge-small embeddings", f(30), MUTED, ap(t, 2.0))
     text(d, (120, 600), "github.com/Swastikkkkk/selfgraph-finance", f(40, "Mono"), INK, ap(t, 2.6))
     text(d, (120, 670), "Apache-2.0  ·  built on SelfGraph  ·  runs on HydraDB", f(30), MUTED, ap(t, 3.4))
 
@@ -288,7 +305,7 @@ SCENES = [
                    (5, 10, "We beat vector RAG on FinanceBench by finding the right filing before the right page.")]),
     (s_problem, 17, [(0.5, 5, "Finance questions name one company and one period."),
                      (5, 11, "Vector RAG searches one shared index of 84 filings and has no idea which one is meant."),
-                     (11, 17, "So it puts the right filing first for only about one question in five.")]),
+                     (11, 17, "Even with a good embedding model, it puts the right filing first for fewer than half the questions.")]),
     (s_graph, 21, [(0.5, 4.6, "SelfGraph keeps the structure flat search throws away."),
                    (4.6, 9.0, "The question names 3M and FY2018, so the router walks FILED to 3M's filings and picks the 2018 10-K."),
                    (9.0, 14.0, "Capex lives in the cash flow statement, so it follows HAS_STATEMENT to that statement's pages."),
@@ -297,6 +314,8 @@ SCENES = [
        [(0.5, 6, e["cap1"]), (6, 14, e["cap2"])]) for e in EX],
     (s_results, 16, [(0.5, 8, "Across all 150 questions, the gold evidence page lands in the top 10 far more often."),
                      (8, 16, "The statement graph is the biggest jump after routing, and the section graph adds a little more.")]),
+    (s_strong, 17, [(0.5, 8, "Against bge-small embeddings with a cross-encoder reranker on top, the graph still finds the gold page far more often."),
+                    (8, 17, "A reranker on top of SelfGraph lifts the top 10 to 83%, but it costs rank 1, so we report the graph without it.")]),
     (s_controls, 17, [(0.5, 8, "Give the flat baselines the same statement step and they barely move."),
                       (8, 17, "And on new questions the rules never saw, routing still finds the right filing.")]),
     (s_support, 12, [(0.5, 12, "The figures an analyst needs to answer are in SelfGraph's top 5 pages far more often.")]),

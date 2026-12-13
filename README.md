@@ -23,12 +23,18 @@ Retrieval, 150 questions. `doc@k`: the right filing is in the top k. `page@k`: a
 | **SelfGraph full: + section graph** | **0.900** | **0.947** | **0.573** | **0.747** | **0.780** | **0.853** | **0.654** |
 | SelfGraph full, every graph on HydraDB | 0.900 | 0.947 | 0.573 | 0.747 | 0.780 | 0.853 | 0.654 |
 | SelfGraph routing + dense page ranking (ablation) | 0.853 | 0.947 | 0.107 | 0.273 | 0.420 | 0.533 | 0.192 |
-| Vector RAG (bge-small-en-v1.5) | todo | todo | todo | todo | todo | todo | todo |
+| Hybrid: BM25 + synonyms + WordLlama, fused | 0.240 | - | 0.067 | 0.107 | 0.127 | - | 0.088 |
+| Vector RAG (bge-small-en-v1.5)* | 0.453 | - | 0.153 | 0.373 | 0.487 | - | 0.251 |
+| Vector RAG (bge-small) + reranker* | 0.707 | - | 0.253 | 0.507 | 0.573 | - | 0.364 |
+| SelfGraph full + reranker, fused* | 0.887 | - | 0.513 | 0.747 | 0.827 | - | 0.614 |
+
+\* From the Kaggle run (`kaggle/selfgraph_kaggle.ipynb`, free GPU, `results/kaggle_retrieval.json`). Reranker: BAAI/bge-reranker-v2-m3 over each system's top 30 pages. "Fused" combines the system's order and the reranker's order by reciprocal rank fusion; the reranker order alone is in the next section.
 
 page@10 by question type (vector / BM25 / SelfGraph full):
 metrics-generated 0.00 / 0.00 / **0.96**, domain-relevant 0.06 / 0.12 / **0.78**, novel-generated 0.28 / 0.30 / **0.60**.
 
 What the table says:
+- Against a real dense baseline (bge-small) with a cross-encoder reranker on top, SelfGraph still finds the gold page first 2.3x as often (0.573 vs 0.253) and in the top 10 for 78% vs 57%. The graph needs no GPU and no model.
 - Flat retrieval loses on **which filing**: a 3M FY2018 question pulls 3M's 2022 10-K, or another company's cash flow page. The graph puts the right filing first for 90% of questions vs 21-27% flat.
 - Once the filing is right, the **statement graph** puts the income statement, balance sheet or cash flow statement the question needs at the top, and the **section graph** points narrative questions at the part of the filing that answers them (MD&A for "what drove the change", Item 1 for "what does the company sell", the cover page for listed securities). The gold page is ranked first for 57% of questions (vector RAG: 4%).
 - The finance synonyms only help **inside** the routed filing. In a flat index they hurt (BM25 0.140 → 0.107), because generic line-item words match every filing.
@@ -70,8 +76,24 @@ The section step needs a routed filing to look inside, so the flat baselines hav
 | Previous version (statement graph, before this round) | 0.456 | 0.772 | 0.479 | 0.690 |
 | **SelfGraph full** | **0.620** | **0.835** | **0.521** | **0.718** |
 | Vector RAG | 0.000 | 0.051 | 0.085 | 0.183 |
+| Vector RAG (bge-small)* | 0.152 | 0.468 | 0.155 | 0.507 |
+| SelfGraph full + reranker, fused* | 0.506 | 0.886 | 0.521 | 0.761 |
 
 The gain holds on the untouched companies, but it is smaller there (+4 points page@1, +3 points page@10 vs +16 and +6), which is what some fit to the tuning half looks like.
+
+### Does a reranker help?
+
+A cross-encoder reranker (bge-reranker-v2-m3) has no FinanceBench tuning, so it is a fair test of whether a general model can do what the hand-written statement and section steps do.
+
+| | page@1 | page@10 | MRR | untouched page@1 | untouched page@10 |
+|---|---|---|---|---|---|
+| bge-small | 0.153 | 0.487 | 0.251 | 0.155 | 0.507 |
+| bge-small + reranker | 0.253 | 0.573 | 0.364 | 0.239 | 0.634 |
+| **SelfGraph full** | **0.573** | 0.780 | **0.654** | **0.521** | 0.718 |
+| SelfGraph + reranker only | 0.353 | 0.787 | 0.493 | 0.324 | 0.775 |
+| SelfGraph + reranker, fused | 0.513 | **0.827** | 0.614 | **0.521** | 0.761 |
+
+The headline stays SelfGraph full, without the reranker. We had planned to report the fused version as the main row. We don't, because it trades rank 1 for top 10: it gains 4.7 points page@10 and loses 6 points page@1, and an answer model reads the first pages hardest. The reranker alone does worse at rank 1 than the graph's own statement and section steps (0.353 vs 0.573), which says those steps carry structure a general reranker misses. The fused reranker is still worth having when recall matters: its top-10 gain holds on the untouched companies (+4 points), where the hand-written steps gained only +3.
 
 End-to-end answer accuracy needs an LLM. `evaluation/answer_eval.py` runs it with a free local model through Ollama (see below); it was not run on the build machine, which had no model host.
 
@@ -159,7 +181,7 @@ Two changes made the full load work on HydraDB 0.5 (`selfgraph_rag/stores.py`):
 
 ## Honest notes
 
-- The dense baseline uses WordLlama (a small 256-dimension static embedder) because the build machine had no Hugging Face access. The bge-small row is the fair dense baseline; `run_all.sh` produces it.
+- The main build machine had no Hugging Face access, so the CPU baselines use WordLlama, a small static embedder. bge-small and the reranker were run on a free Kaggle GPU with the same candidate lists and metrics (`kaggle/`). bge-small is the fair dense baseline: SelfGraph leads it by 29 points page@10 (0.780 vs 0.487), and by 21 points even after reranking bge-small.
 - The routing rules, the statement mapping and the section mapping were written after reading this set's failures, so they may fit FinanceBench's phrasing. They contain no per-question logic, the synonym list is generic finance vocabulary, and the section names come from the SEC forms. The held-out routing check and the company split above are the guards against overfitting; the company split shows the section step gains less on companies it was not tuned on.
 - Statement and section detection are header patterns (plus a number-density test for statements), so some pages are missed and some are picked up wrongly. Section spans are capped at 12 pages for items and 4 for notes.
 - The answer-support check counts figures, not correct answers. `answer_eval.py` is the real answer metric and still has to be run.

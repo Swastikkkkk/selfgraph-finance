@@ -1,0 +1,144 @@
+{
+ "source": "kaggle/selfgraph_kaggle.ipynb, run on Kaggle (free GPU), printed tables",
+ "setup": {
+  "dense": "BAAI/bge-small-en-v1.5 over all 33,998 chunks, top 30 pages",
+  "reranker": "BAAI/bge-reranker-v2-m3, best 1400-char window per page, over each system's top 30 pages",
+  "rerank": "reranker order only",
+  "rerank_fused": "reciprocal rank fusion (k=60) of the system's order and the reranker's order",
+  "split": "tuned = first 16 companies alphabetically (79 questions), untouched = other 16 (71)"
+ },
+ "retrieval": {
+  "vector_wordllama": {
+   "filing@1": 0.2067,
+   "page@1": 0.04,
+   "page@5": 0.0733,
+   "page@10": 0.1133,
+   "mrr": 0.0594
+  },
+  "bm25": {
+   "filing@1": 0.2733,
+   "page@1": 0.0467,
+   "page@5": 0.1133,
+   "page@10": 0.14,
+   "mrr": 0.0769
+  },
+  "bm25+rerank_fused": {
+   "filing@1": 0.3733,
+   "page@1": 0.0867,
+   "page@5": 0.1467,
+   "page@10": 0.18,
+   "mrr": 0.117
+  },
+  "bm25+rerank": {
+   "filing@1": 0.48,
+   "page@1": 0.1267,
+   "page@5": 0.1867,
+   "page@10": 0.2067,
+   "mrr": 0.1499
+  },
+  "vector_bge_small": {
+   "filing@1": 0.4533,
+   "page@1": 0.1533,
+   "page@5": 0.3733,
+   "page@10": 0.4867,
+   "mrr": 0.2511
+  },
+  "vector_bge_small+rerank_fused": {
+   "filing@1": 0.6133,
+   "page@1": 0.2267,
+   "page@5": 0.4867,
+   "page@10": 0.5667,
+   "mrr": 0.3331
+  },
+  "vector_bge_small+rerank": {
+   "filing@1": 0.7067,
+   "page@1": 0.2533,
+   "page@5": 0.5067,
+   "page@10": 0.5733,
+   "mrr": 0.364
+  },
+  "selfgraph": {
+   "filing@1": 0.9,
+   "page@1": 0.5733,
+   "page@5": 0.7467,
+   "page@10": 0.78,
+   "mrr": 0.6545
+  },
+  "selfgraph+rerank": {
+   "filing@1": 0.8133,
+   "page@1": 0.3533,
+   "page@5": 0.68,
+   "page@10": 0.7867,
+   "mrr": 0.4932
+  },
+  "selfgraph+rerank_fused": {
+   "filing@1": 0.8867,
+   "page@1": 0.5133,
+   "page@5": 0.7467,
+   "page@10": 0.8267,
+   "mrr": 0.6142
+  }
+ },
+ "retrieval_split": {
+  "selfgraph": {
+   "tuned/page@1": 0.6203,
+   "tuned/page@10": 0.8354,
+   "untouched/page@1": 0.5211,
+   "untouched/page@10": 0.7183
+  },
+  "vector_wordllama": {
+   "tuned/page@1": 0.0,
+   "tuned/page@10": 0.0506,
+   "untouched/page@1": 0.0845,
+   "untouched/page@10": 0.1831
+  },
+  "bm25": {
+   "tuned/page@1": 0.0127,
+   "tuned/page@10": 0.1013,
+   "untouched/page@1": 0.0845,
+   "untouched/page@10": 0.1831
+  },
+  "vector_bge_small": {
+   "tuned/page@1": 0.1519,
+   "tuned/page@10": 0.4684,
+   "untouched/page@1": 0.1549,
+   "untouched/page@10": 0.507
+  },
+  "selfgraph+rerank": {
+   "tuned/page@1": 0.3797,
+   "tuned/page@10": 0.7975,
+   "untouched/page@1": 0.3239,
+   "untouched/page@10": 0.7746
+  },
+  "selfgraph+rerank_fused": {
+   "tuned/page@1": 0.5063,
+   "tuned/page@10": 0.8861,
+   "untouched/page@1": 0.5211,
+   "untouched/page@10": 0.7606
+  },
+  "vector_bge_small+rerank": {
+   "tuned/page@1": 0.2658,
+   "tuned/page@10": 0.519,
+   "untouched/page@1": 0.2394,
+   "untouched/page@10": 0.6338
+  },
+  "vector_bge_small+rerank_fused": {
+   "tuned/page@1": 0.2152,
+   "tuned/page@10": 0.519,
+   "untouched/page@1": 0.2394,
+   "untouched/page@10": 0.6197
+  },
+  "bm25+rerank": {
+   "tuned/page@1": 0.0886,
+   "tuned/page@10": 0.1772,
+   "untouched/page@1": 0.169,
+   "untouched/page@10": 0.2394
+  },
+  "bm25+rerank_fused": {
+   "tuned/page@1": 0.0506,
+   "tuned/page@10": 0.1392,
+   "untouched/page@1": 0.1268,
+   "untouched/page@10": 0.2254
+  }
+ }
+}
