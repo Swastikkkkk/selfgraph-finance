@@ -1,0 +1,71 @@
+{
+ "selfgraph_ontology_statements_sections.json": {
+  "label": "SelfGraph (full)",
+  "doc_hit@1": 0.9,
+  "page_hit@1": 0.5733,
+  "page_hit@5": 0.7467,
+  "page_hit@10": 0.78,
+  "mrr": 0.654
+ },
+ "selfgraph_ontology_statements.json": {
+  "label": "SelfGraph, no section step",
+  "doc_hit@1": 0.9,
+  "page_hit@1": 0.5467,
+  "page_hit@5": 0.7133,
+  "page_hit@10": 0.7667,
+  "mrr": 0.6225
+ },
+ "selfgraph_ontology.json": {
+  "label": "SelfGraph, no statement step",
+  "doc_hit@1": 0.9,
+  "page_hit@1": 0.16,
+  "page_hit@5": 0.4467,
+  "page_hit@10": 0.62,
+  "mrr": 0.2963
+ },
+ "vector_rag_wordllama.json": {
+  "label": "Vector RAG (WordLlama)",
+  "doc_hit@1": 0.2067,
+  "page_hit@1": 0.04,
+  "page_hit@5": 0.0733,
+  "page_hit@10": 0.1133,
+  "mrr": 0.0594
+ },
+ "vector_rag_wordllama_statements.json": {
+  "label": "Vector RAG + statement step, no graph",
+  "doc_hit@1": 0.1667,
+  "page_hit@1": 0.04,
+  "page_hit@5": 0.1,
+  "page_hit@10": 0.1333,
+  "mrr": 0.0682
+ },
+ "bm25.json": {
+  "label": "BM25",
+  "doc_hit@1": 0.2733,
+  "page_hit@1": 0.0467,
+  "page_hit@5": 0.1133,
+  "page_hit@10": 0.14,
+  "mrr": 0.0769
+ },
+ "bm25_ontology_statements.json": {
+  "label": "BM25 + synonyms + statement step, no graph",
+  "doc_hit@1": 0.1667,
+  "page_hit@1": 0.0667,
+  "page_hit@5": 0.1133,
+  "page_hit@10": 0.14,
+  "mrr": 0.0897
+ },
+ "heldout_routing.json": {
+  "label": "Held-out routing, right filing first (336 templated questions)",
+  "selfgraph": 1.0,
+  "vector": 0.1935,
+  "bm25": 0.3452
+ },
+ "company_split.json": {
+  "label": "SelfGraph (full) by company half",
+  "tuned_page_hit@1": 0.6203,
+  "tuned_page_hit@10": 0.8354,
+  "untouched_page_hit@1": 0.5211,
+  "untouched_page_hit@10": 0.7183
+ }
+}

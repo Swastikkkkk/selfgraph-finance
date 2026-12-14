@@ -31,6 +31,17 @@ sections:  (none named)
 - **Setting:** one shared corpus (12,013 pages). No system is told which filing to look in. Every system answers with the same LLM.
 - **Headline:** with the same free 7B model, SelfGraph answers 61% of questions right against 35% for vector RAG with bge-small embeddings, and 0.61 on the 16 companies its rules were never tuned on.
 
+## No overtuning: how we kept it honest
+
+The routing, statement and section rules were written while reading FinanceBench failures, so we built guards to show the gains are not fit to the test questions. The harness and all of these live in [`benchmark/`](benchmark/README.md).
+
+- **Held-out routing.** 336 new questions from templates written before any were run (company names, tickers and period wordings varied). SelfGraph puts the right filing first on 100% of them; vector RAG 19%, BM25 35%.
+- **Company split.** The later rules were written from failures on the first 16 companies only. The other 16 were never looked at. Answer accuracy is 0.608 on the tuned half and 0.606 on the untouched half. Retrieval gains less on the untouched half, and we report that below.
+- **No per-question logic.** Nothing in the retrieval code reads a question id, a gold page or a gold answer. Only the scoring code does.
+- **Generic synonyms.** The synonym list is standard finance wording, and section names come from the SEC form definitions.
+- **Official set, untouched.** FinanceBench's open set is used as published: all 150 questions, no split of our own, none removed.
+- **Frozen.** The rules are fixed. `make check` compares any rerun with the numbers in this README.
+
 ## Results
 
 Retrieval, 150 questions. `doc@k`: the right filing is in the top k. `page@k`: a gold evidence page is in the top k.
@@ -196,8 +207,9 @@ sections:  (none named)
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-make eval                    # every retrieval number in this README (same as ./run_all.sh)
-make retrieval               # SelfGraph and the checks on graphs already built
+make eval                    # every retrieval number in this README, from scratch, then checked (benchmark/)
+make retrieval               # SelfGraph and the checks on graphs already built, then checked
+make check                   # compare results/ with the numbers below (benchmark/expected.json)
 make answers                 # answer accuracy, same free LLM for every system (one GPU: Colab T4 or Kaggle)
 python3 demo/make_video.py   # renders demo/build/selfgraph-finance-demo.mp4 (Pillow + ffmpeg)
 python3 demo/explorer/make_data.py && python3 -m http.server -d demo/explorer 8000

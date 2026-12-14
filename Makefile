@@ -1,15 +1,20 @@
-# Benchmark harness. `make eval` reruns every retrieval number in README.md (free, CPU, no API keys).
+# Benchmark harness (see benchmark/README.md). `make eval` reruns every retrieval number in README.md (free, CPU, no API keys).
 PY ?= python3
 
-.PHONY: eval retrieval answers hydradb
+.PHONY: eval retrieval check answers hydradb
 
 eval:            ## everything: ingest, baselines, graphs, SelfGraph, ablations, checks
-	bash run_all.sh
+	bash benchmark/run_all.sh
+	$(PY) benchmark/check.py
 
 retrieval:       ## SelfGraph and the checks on graphs already built (minutes, not hours)
 	cd selfgraph_rag && $(PY) evaluate.py --data ../data --graphs ../graphs --out ../results
 	$(PY) evaluation/answer_support.py --financebench financebench --data data --results results
 	$(PY) evaluation/company_split.py --data data --results results
+	$(PY) benchmark/check.py
+
+check:           ## compare results/ with the numbers in README.md
+	$(PY) benchmark/check.py
 
 answers:         ## answer accuracy, same free LLM for every system (needs one GPU: Colab T4 or Kaggle)
 	$(PY) kaggle/answer_v2.py
