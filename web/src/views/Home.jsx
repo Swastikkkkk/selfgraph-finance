@@ -39,54 +39,104 @@ const PATH = [
   { i: LuFileText, t: "Page 61", s: "quoted, so you can check" },
 ];
 
-function PathDemo() {
+const Q = "What was Adobe's free cash flow in FY2017?";
+const SOURCE = [
+  ["Net cash provided by operating activities", "2,912.9"],
+  ["Purchases of property and equipment", "(178.1)"],
+];
+
+function ProductDemo() {
   const ref = useRef(null);
   const tl = useRef(null);
   useLayoutEffect(() => {
     const el = ref.current;
     const q = (s) => el.querySelectorAll(s);
-    tl.current = gsap.timeline({ delay: 0.4 })
-      .set(q("[data-node]"), { opacity: 0.35 })
-      .set(q("[data-ico]"), { color: "#71717a", borderColor: "rgba(255,255,255,0.08)" })
-      .set(q("[data-fill]"), { scaleY: 0 })
-      .set(q("[data-ans]"), { opacity: 0, y: 8 });
+    const one = (s) => el.querySelector(s);
+    const typed = one("[data-typed]"), amount = one("[data-amount]");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) { typed.textContent = Q; amount.textContent = "$2.7B"; return; }
+    const t = { n: 0 }, v = { n: 0 };
+    tl.current = gsap.timeline({ delay: 0.5, repeat: -1, repeatDelay: 3.5 })
+      .set(t, { n: 0 }).set(v, { n: 0 })
+      .call(() => { typed.textContent = ""; amount.textContent = "$0.0B"; })
+      .set(q("[data-step]"), { opacity: 0.3 })
+      .set(q("[data-ico]"), { color: "#71717a", borderColor: "rgba(255,255,255,0.08)", backgroundColor: "rgba(255,255,255,0.02)" })
+      .set(q("[data-check]"), { opacity: 0, scale: 0.6 })
+      .set(one("[data-bar]"), { scaleX: 0 })
+      .set(q("[data-ans]"), { opacity: 0, y: 10 })
+      .set(q("[data-row]"), { backgroundColor: "rgba(10,132,255,0)" })
+      .to(t, { n: Q.length, duration: 1.3, ease: "none", onUpdate: () => { typed.textContent = Q.slice(0, Math.round(t.n)); } });
     PATH.forEach((_, k) => {
       tl.current
-        .to(q("[data-node]")[k], { opacity: 1, duration: 0.25 })
-        .to(q("[data-ico]")[k], { color: "#0a84ff", borderColor: "rgba(10,132,255,0.45)", duration: 0.25 }, "<");
-      if (k < PATH.length - 1) tl.current.to(q("[data-fill]")[k], { scaleY: 1, duration: 0.35, ease: "power1.inOut" });
+        .to(one("[data-bar]"), { scaleX: (k + 1) / PATH.length, duration: 0.35, ease: "power2.inOut" })
+        .to(q("[data-step]")[k], { opacity: 1, duration: 0.25 }, "<0.15")
+        .to(q("[data-ico]")[k], { color: "#0a84ff", borderColor: "rgba(10,132,255,0.5)", backgroundColor: "rgba(10,132,255,0.08)", duration: 0.25 }, "<")
+        .to(q("[data-check]")[k], { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, "<0.1");
     });
-    tl.current.to(q("[data-ans]"), { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" });
-    return () => tl.current.kill();
+    tl.current
+      .to(q("[data-ans]"), { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.12 }, "+=0.1")
+      .to(v, { n: 2.7, duration: 0.9, ease: "power2.out", onUpdate: () => { amount.textContent = "$" + v.n.toFixed(1) + "B"; } }, "<")
+      .to(q("[data-row]"), { backgroundColor: "rgba(10,132,255,0.10)", duration: 0.3, stagger: 0.25 }, "<0.3");
+    return () => tl.current && tl.current.kill();
   }, []);
+
   return (
-    <div ref={ref} className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-zinc-300">What was Adobe's free cash flow in FY2017?</p>
-        <button onClick={() => tl.current.restart()} aria-label="Replay" className="rounded-md p-1.5 text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-200"><LuRotateCcw className="h-3.5 w-3.5" /></button>
-      </div>
-      <div className="mt-5">
-        {PATH.map((p, k) => (
-          <div key={p.t}>
-            <div data-node className="flex items-center gap-3">
-              <span data-ico className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-canvas"><p.i className="h-4 w-4" /></span>
-              <div className="min-w-0">
-                <div className="text-sm font-medium text-zinc-100">{p.t}</div>
-                <div className="text-2xs text-zinc-500">{p.s}</div>
-              </div>
-            </div>
-            {k < PATH.length - 1 && (
-              <div className="ml-[17px] h-4 w-px bg-white/[0.08]"><div data-fill className="h-full w-px origin-top bg-[#0a84ff]" /></div>
-            )}
+    <div ref={ref} className="relative">
+      <div aria-hidden className="absolute inset-x-8 -bottom-3 top-3 rounded-2xl border border-line bg-panel/50 sm:inset-x-14 sm:-bottom-5" />
+      <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-panel shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)]">
+        <div className="flex items-center gap-3 border-b border-line bg-raised/60 px-4 py-3">
+          <div className="hidden gap-1.5 sm:flex">
+            <span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" /><span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" /><span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
           </div>
-        ))}
-      </div>
-      <div data-ans className="mt-5 flex items-end justify-between gap-4 border-t border-line pt-4">
-        <div>
-          <div className="text-4xl font-semibold tracking-tight text-zinc-50">$2.7B</div>
-          <div className="mt-1 text-2xs text-zinc-500">Cash from operations $2,912.9M minus capex $178.1M</div>
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-2 sm:mx-auto sm:max-w-lg">
+            <LuSearch className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+            <span className="truncate text-left text-xs text-zinc-200 sm:text-sm"><span data-typed>{Q}</span><span className="ml-px inline-block h-3.5 w-px translate-y-0.5 animate-pulse bg-zinc-300" /></span>
+          </div>
+          <button onClick={() => tl.current && tl.current.restart()} aria-label="Replay" className="rounded-md p-1.5 text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-200"><LuRotateCcw className="h-3.5 w-3.5" /></button>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2 py-1 text-2xs text-zinc-100"><LuCheck className="h-3 w-3 text-[#0a84ff]" /> from page 61</span>
+
+        <div className="p-4 sm:p-6">
+          <div className="relative">
+            <div className="absolute left-0 right-0 top-0 hidden h-px bg-white/[0.06] sm:block"><div data-bar className="h-full origin-left bg-[#0a84ff]" /></div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 sm:pt-5">
+              {PATH.map((p) => (
+                <div key={p.t} data-step className="flex items-center gap-3 rounded-xl border border-line bg-canvas/60 p-3 text-left">
+                  <span data-ico className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border">
+                    <p.i className="h-4 w-4" />
+                    <span data-check className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#0a84ff] text-white"><LuCheck className="h-2.5 w-2.5" /></span>
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-medium text-zinc-100 sm:text-sm">{p.t}</div>
+                    <div className="truncate text-2xs text-zinc-500">{p.s}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-[0.9fr_1.1fr]">
+            <div data-ans className="flex flex-col justify-between rounded-xl border border-line bg-canvas/60 p-4 text-left sm:p-5">
+              <div className="text-2xs font-medium uppercase tracking-[0.12em] text-zinc-500">Answer</div>
+              <div data-amount className="mt-2 text-4xl font-semibold tabular-nums tracking-tight text-zinc-50 sm:text-5xl">$2.7B</div>
+              <div className="mt-2 text-2xs text-zinc-500">Cash from operations minus capital spending</div>
+            </div>
+            <div data-ans className="rounded-xl border border-line bg-canvas/60 p-4 text-left sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-2xs font-medium uppercase tracking-[0.12em] text-zinc-500"><LuFileText className="h-3.5 w-3.5" /> Source</div>
+                <span className="rounded-md border border-line px-1.5 py-0.5 text-2xs text-zinc-400">Adobe 10-K 2017, page 61</span>
+              </div>
+              <div className="mt-3 space-y-1">
+                {SOURCE.map(([l, n]) => (
+                  <div key={l} data-row className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-xs">
+                    <span className="truncate text-zinc-300">{l}</span>
+                    <span className="shrink-0 font-mono tabular-nums text-zinc-100">{n}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 px-2 text-2xs text-zinc-500">In millions of US dollars</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -215,40 +265,48 @@ export default function Home({ onAsk }) {
     <ScrollArea className="h-full">
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <DotGrid />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-12 pt-10 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pb-20 lg:pt-20">
-          <div>
-            <Reveal><div data-r className="flex items-center gap-2 text-xs text-zinc-500">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0a84ff]" /> Open source research for SEC annual reports
-            </div></Reveal>
-            <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.05] tracking-tight text-zinc-50 sm:text-5xl xl:text-[3.6rem]">
-              <BlurText text="Ask any annual report." className="block" />
-              <span className="block text-zinc-500">
-                <BlurText text="Get the right" start={0.3} />{" "}
-                <RotatingText words={["number.", "year.", "page.", "proof."]} className="text-zinc-50" />
-              </span>
-            </h1>
-            <Reveal stagger={0.1}>
-              <div data-r className="mt-8 max-w-xl">
-                <PlaceholdersAndVanishInput placeholders={START} onSubmit={(q) => q.trim() && onAsk(q.trim())} leading={<LuZap className="h-4 w-4" />} />
-              </div>
-              <div data-r className="mt-3 flex flex-wrap items-center gap-2">
-                {TRY.map(([l, q]) => (
-                  <button key={l} onClick={() => onAsk(q)} className="rounded-full border border-line bg-canvas/70 px-3 py-1 text-xs text-zinc-400 backdrop-blur hover:border-white/20 hover:text-zinc-100">{l}</button>
-                ))}
-              </div>
-              <div data-r className="mt-8 flex flex-wrap items-center gap-3">
-                <Magnet><Button size="lg" asChild><a href="#/research">Start asking <LuArrowRight /></a></Button></Magnet>
-                {video && (
-                  <button onClick={() => setPlay(true)} className="group flex items-center gap-3 rounded-full py-1 pl-1 pr-4 text-sm text-zinc-300 hover:text-zinc-50">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel transition-transform group-hover:scale-105"><LuPlay className="ml-0.5 h-4 w-4" /></span>
-                    Watch the demo
-                  </button>
-                )}
-              </div>
-            </Reveal>
-          </div>
-          <PathDemo />
+        <DotGrid className="[mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,black,transparent)]" />
+        <div className="relative mx-auto max-w-5xl px-5 pt-14 text-center sm:px-8 sm:pt-24">
+          <h1 className="text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.035em] text-zinc-50 sm:text-6xl lg:text-[4.4rem]">
+            <BlurText text="Ask any annual report." className="block" />
+            <span className="block text-zinc-500">
+              <BlurText text="Get the right" start={0.3} />{" "}
+              <span className="inline-block w-[3.95em] text-left"><RotatingText words={["number.", "year.", "page.", "proof."]} className="text-zinc-50" /></span>
+            </span>
+          </h1>
+          <Reveal stagger={0.1}>
+            <p data-r className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+              Plain answers from company filings, each one with the page it came from.
+            </p>
+            <div data-r className="mx-auto mt-9 max-w-2xl text-left">
+              <PlaceholdersAndVanishInput
+                placeholders={START}
+                onSubmit={(q) => q.trim() && onAsk(q.trim())}
+                leading={<LuZap className="h-4 w-4" />}
+                className="h-14 rounded-2xl border-white/[0.1] bg-panel/90 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.8)] backdrop-blur"
+              />
+            </div>
+            <div data-r className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <span className="mr-1 text-xs text-zinc-500">Try</span>
+              {TRY.map(([l, q]) => (
+                <button key={l} onClick={() => onAsk(q)} className="group inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.02] px-3.5 py-1.5 text-xs text-zinc-400 transition-colors hover:border-white/20 hover:bg-white/[0.05] hover:text-zinc-100">
+                  {l}<LuArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                </button>
+              ))}
+            </div>
+            <div data-r className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Magnet><Button size="lg" asChild><a href="#/research">Start asking <LuArrowRight /></a></Button></Magnet>
+              {video && (
+                <button onClick={() => setPlay(true)} className="group flex items-center gap-3 rounded-full py-1 pl-1 pr-4 text-sm text-zinc-300 hover:text-zinc-50">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel transition-transform group-hover:scale-105"><LuPlay className="ml-0.5 h-4 w-4" /></span>
+                  Watch the demo
+                </button>
+              )}
+            </div>
+          </Reveal>
+        </div>
+        <div className="relative mx-auto max-w-5xl px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-16">
+          <Reveal><div data-r><ProductDemo /></div></Reveal>
         </div>
         {video && <VideoModal open={play} onClose={() => setPlay(false)} video={video} portrait={video.onlyPortrait} />}
       </section>
