@@ -1,6 +1,6 @@
 # SelfGraph Finance, the site
 
-React + Tailwind + GSAP, static, hosted free on Vercel (root directory `web`).
+React + Tailwind + GSAP, static, hosted free on Vercel (root directory `web`). Live at https://selfgraph-finance.vercel.app.
 
 - `public/data/catalog.json`: the catalog graph (companies, filings, statement and section pages), exported from SelfGraph.
 - `public/data/filings/*.json.gz`: per filing, the chunks SelfGraph stored (page, length, stem counts for BM25) and the page texts.

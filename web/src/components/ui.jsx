@@ -38,7 +38,7 @@ export function SplitText({ text, className, delay = 0 }) {
   return (
     <span ref={ref} className={className}>
       {text.split(" ").map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden align-bottom">
+        <span key={i} className="inline-block overflow-hidden align-bottom pb-[0.18em] -mb-[0.18em]">
           <span data-w className="inline-block">{w}&nbsp;</span>
         </span>
       ))}

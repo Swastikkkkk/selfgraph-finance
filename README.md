@@ -2,6 +2,8 @@
 
 **A filing analyst you can check. Ask about any company's 10-K, 10-Q or earnings release and get the answer with the path it took (company → filing → statement or section → page) and the cited pages. Built on SelfGraph, every graph on a HydraDB node.**
 
+**Try it: [selfgraph-finance.vercel.app](https://selfgraph-finance.vercel.app)**. Pick a filing or let the graph route your question; retrieval runs in your browser with no key ([how the hosted site differs from the local run](web/README.md)).
+
 Entry for HydraDB's *Prove It* hackathon: build on [SelfGraph](https://github.com/hydra-db/selfgraph), pick an industry, beat vector RAG on a public benchmark.
 
 ## The product

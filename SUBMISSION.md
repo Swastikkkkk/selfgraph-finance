@@ -3,11 +3,11 @@
 Ready-to-paste answers for the Prove It form. The organizers said the form will be a Google Form, not out yet as of Dec 14; check these fields against it before pasting.
 
 **What the organizers asked for (Discord, Dec 12 and 13)**
-- [ ] A deployed site where a user can use the product, not only a benchmark script
+- [x] A deployed site where a user can use the product, not only a benchmark script: https://selfgraph-finance.vercel.app
 - [x] A folder in the repo with the benchmark harness (`evaluation/`, `baseline/`, `kaggle/`, `make eval`)
 - [ ] Technical walkthrough video: screen plus your face (Loom or YouTube), what you built, what broke and how you fixed it. No AI voiceover
 - [ ] A launch video for social media
-- [ ] Public GitHub repo (Apache-2.0 license is in)
+- [x] Public GitHub repo (Apache-2.0 license is in): https://github.com/Swastikkkkk/selfgraph-finance
 - [x] Same LLM for SelfGraph and vector RAG, with accuracy, cost and latency per question
 - [x] No overtuning: rules checked on 16 companies they were never tuned on
 - Judging, equal weight: engineering (real gain over a fair RAG baseline, a graph doing work a vector index can't, numbers that rerun) and go-to-market (who needs it, would they pay)
@@ -15,6 +15,12 @@ Ready-to-paste answers for the Prove It form. The organizers said the form will 
 
 **Project name**
 SelfGraph Finance
+
+**Live site**
+https://selfgraph-finance.vercel.app
+
+**Repo**
+https://github.com/Swastikkkkk/selfgraph-finance
 
 **One-line description**
 A filing analyst you can check: ask about a company's 10-K, 10-Q or earnings release and SelfGraph Finance shows the path it took (company, filing, statement or section, page) and the cited pages. With the same free 7B model it answers 61% of FinanceBench questions right vs 35% for vector RAG with bge-small, and finds the gold page in the top 10 for 78% vs 49%.
@@ -26,7 +32,7 @@ Finance. FinanceBench open set (Patronus AI): 150 analyst questions over 84 SEC 
 Financial questions are tied to one company and one period ("3M's FY2018 capex", "J&J's Q2 2023 margin"). A flat vector index over thousands of filing pages has no idea which filing a question is about, so it returns the right line item from the wrong year or the wrong company. On FinanceBench, vector RAG puts the right filing first for only 21% of questions.
 
 **What we built**
-- The product: `ask.py` takes a question and returns the routed company and filing, the statements and sections it needs and the cited pages; the explorer shows all 150 benchmark questions with SelfGraph's path next to vector RAG's; `answer_v2.py` writes the answer from the cited pages with a free open model.
+- The product: a live site (https://selfgraph-finance.vercel.app) where you pick a filing or let the graph route your question and see the graph path, the cited pages with matched words highlighted, and the key lines, with retrieval running in the browser and no key; `ask.py` takes a question and returns the routed company and filing, the statements and sections it needs and the cited pages; the explorer shows all 150 benchmark questions with SelfGraph's path next to vector RAG's; `answer_v2.py` writes the answer from the cited pages with a free open model.
 - A catalog graph in SelfGraph: Company entities with ticker aliases, Filing entities with fiscal year, quarter, form and date, linked by FILED relations, Statement entities (income statement, balance sheet, cash flow statement) linked by HAS_STATEMENT, and Section entities (MD&A, Item 1 Business, risk factors, legal proceedings, the cover page, notes on segments, acquisitions and restructuring) linked by HAS_SECTION.
 - One SelfGraph graph per filing, with every page inserted as cited text, built LLM-free.
 - A router that finds the company named in the question, walks FILED to its filings and ranks them by the period asked about, then walks HAS_STATEMENT to put the statement the question needs first and HAS_SECTION to lift the part of the filing it points to ("what drove the margin change" → MD&A), then searches the filing's passages with finance synonyms ("capex" → "purchases of property, plant and equipment").
