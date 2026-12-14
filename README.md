@@ -104,9 +104,18 @@ A free 7B model (Qwen2.5-7B-Instruct) answered every question from each system's
 | Gold evidence pages (ceiling) | 0.667 | 0.393 |
 | Vector RAG (WordLlama) | 0.200 | 0.107 |
 | Vector RAG (bge-small) | 0.353 | 0.233 |
-| SelfGraph | pending | pending |
+| BM25 | 0.180 | 0.120 |
+| **SelfGraph** | **0.607** | 0.347 |
+| SelfGraph + fused reranker | 0.567 | 0.367 |
+
+SelfGraph gets 61% of answers right, 91% of the 67% ceiling, against 35% for bge-small vector RAG and 20% for WordLlama. It holds up on companies the rules were not tuned on: 0.608 on the tuned half, 0.606 on the untouched half (bge-small: 0.29 and 0.42). By question type, SelfGraph scores 0.70 on metrics questions (bge-small 0.36, BM25 0.02), 0.56 on domain questions (0.26) and 0.56 on novel questions (0.44).
 
 The 20% for plain vector RAG is in line with what the FinanceBench paper reports for vector search, so the setup looks sound. The 67% ceiling is held down by the setup, not the pages: each page was cut to 2,500 characters and the same model judged its own answers. `kaggle/answer_v2.py` fixes both (whole pages, a finance prompt, a separate grader and a plain number check) and runs on a free Colab or Kaggle GPU.
+
+### Cost and latency per question
+
+- **Retrieval:** SelfGraph needs no LLM and no GPU. On a 4-core laptop-class CPU it takes 1.4 s per question at the median and 3.6 s at p95 (mean 2.9 s, pulled up by the first open of each filing graph). Logged per question in `results/selfgraph_ontology_statements_sections.json` (`secs`). Cost: $0, no API calls.
+- **Answering:** every system hands the same free model (Qwen2.5-7B-Instruct) the same budget, 5 pages of 2,500 characters, about 3,200 input tokens per question, so the answer cost is identical across systems and only the pages differ. On a free Kaggle T4 an answer plus its grading took about 9 s. Cost: $0.
 
 ## How it works
 
@@ -151,7 +160,9 @@ sections:  (none named)
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-./run_all.sh                 # every number in this README
+make eval                    # every retrieval number in this README (same as ./run_all.sh)
+make retrieval               # SelfGraph and the checks on graphs already built
+make answers                 # answer accuracy, same free LLM for every system (one GPU: Colab T4 or Kaggle)
 python3 demo/make_video.py   # renders demo/build/selfgraph-finance-demo.mp4 (Pillow + ffmpeg)
 python3 demo/explorer/make_data.py && python3 -m http.server -d demo/explorer 8000
                              # results explorer: every question, its graph path, SelfGraph vs vector RAG top 5
@@ -195,7 +206,7 @@ Two changes made the full load work on HydraDB 0.5 (`selfgraph_rag/stores.py`):
 - The main build machine had no Hugging Face access, so the CPU baselines use WordLlama, a small static embedder. bge-small and the reranker were run on a free Kaggle GPU with the same candidate lists and metrics (`kaggle/`). bge-small is the fair dense baseline: SelfGraph leads it by 29 points page@10 (0.780 vs 0.487), and by 21 points even after reranking bge-small.
 - The routing rules, the statement mapping and the section mapping were written after reading this set's failures, so they may fit FinanceBench's phrasing. They contain no per-question logic, the synonym list is generic finance vocabulary, and the section names come from the SEC forms. The held-out routing check and the company split above are the guards against overfitting; the company split shows the section step gains less on companies it was not tuned on.
 - Statement and section detection are header patterns (plus a number-density test for statements), so some pages are missed and some are picked up wrongly. Section spans are capped at 12 pages for items and 4 for notes.
-- The answer-support check counts figures, not correct answers. The LLM answer run above is the real answer metric; SelfGraph's row in it is still running, and its first version graded answers with the same model that wrote them.
+- The answer-support check counts figures, not correct answers. The LLM answer run above is the real answer metric; it graded answers with the same model that wrote them, so the exact percentages are rough, though every setup was graded the same way.
 - The graph knows each filing's company and period from FinanceBench's document metadata. That structure is what the graph contributes; flat RAG has no place to keep it.
 
 ## License

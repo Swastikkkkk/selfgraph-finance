@@ -1,6 +1,17 @@
 # Submission text (draft)
 
-Ready-to-paste answers for the Prove It form. The fields follow HydraDB's earlier hackathon form; check them against the official form before pasting.
+Ready-to-paste answers for the Prove It form. The organizers said the form will be a Google Form, not out yet as of Dec 14; check these fields against it before pasting.
+
+**What the organizers asked for (Discord, Dec 12 and 13)**
+- [ ] A deployed site where a user can use the product, not only a benchmark script
+- [x] A folder in the repo with the benchmark harness (`evaluation/`, `baseline/`, `kaggle/`, `make eval`)
+- [ ] Technical walkthrough video: screen plus your face (Loom or YouTube), what you built, what broke and how you fixed it. No AI voiceover
+- [ ] A launch video for social media
+- [ ] Public GitHub repo (Apache-2.0 license is in)
+- [x] Same LLM for SelfGraph and vector RAG, with accuracy, cost and latency per question
+- [x] No overtuning: rules checked on 16 companies they were never tuned on
+- Judging, equal weight: engineering (real gain over a fair RAG baseline, a graph doing work a vector index can't, numbers that rerun) and go-to-market (who needs it, would they pay)
+- Deadline: Tue Dec 15, 9 AM IST
 
 **Project name**
 SelfGraph Finance
@@ -39,16 +50,24 @@ Financial questions are tied to one company and one period ("3M's FY2018 capex",
 - Figures from the gold evidence found in the top 5 pages: 85% (vector 11%, BM25 15%).
 - Gold page in top 10 on metrics questions: 0.96 (vector 0.00).
 
-**Answer accuracy (free 7B model, top 5 pages, LLM judge)**: gold pages 0.67, bge-small vector RAG 0.35, WordLlama vector RAG 0.20, SelfGraph (pending).
+**Answer accuracy (free 7B model, top 5 pages, LLM judge)**: SelfGraph 0.61 (91% of the 0.67 gold-page ceiling), bge-small vector RAG 0.35, WordLlama vector RAG 0.20, BM25 0.18. Same 0.61 on companies the rules were not tuned on.
+
+**Cost and latency per question**: retrieval needs no LLM or GPU, 1.4 s median and 3.6 s p95 on a 4-core CPU, $0. Answering uses the same free 7B model and the same 5-page budget for every system, so answer cost is identical; about 9 s per answer plus grading on a free T4.
 
 **How it uses SelfGraph and HydraDB**
 Entities, aliases, properties and versioned relations in SelfGraph hold the company, filing, statement and section structure; `neighbors` walks Company → Filing → Statement and Filing → Section; passage search with `source_id` per page gives cited evidence. Each graph is a namespace, and the store is pluggable through SelfGraph. Every graph runs on a HydraDB node built from HydraDB's public source: the routing graph (32 companies, 84 filings, 229 statements, 520 sections) and all 84 page graphs (12,013 pages), each in its own HydraDB tenant scope. Results are identical to the Kuzu run: the same top 10 pages on all 150 questions and 100% held-out routing. Getting the full load to work meant splitting SelfGraph's multi-value lookups so HydraDB 0.5 uses its property index, and giving each filing its own tenant scope; the 12,013 pages then loaded in 31 minutes on 4 CPU cores.
+
+**Go-to-market**
+- Who: equity research analysts, credit analysts, FP&A and audit teams, and the fintech tools that serve them. Their day is "what was X's capex in FY2018, and why did margin move", answered from 10-Ks and 10-Qs.
+- Why they'd switch: vector RAG gives a confident number from the wrong year or the wrong company, which is the one mistake an analyst can't ship. SelfGraph shows the path it took (company, filing, statement, page) and cites the page, so every figure can be checked in one click.
+- Why they'd pay: an analyst costs $100+ an hour and spends hours a week pulling figures from filings. Research platforms already sell filing search per seat. SelfGraph runs on a CPU with no LLM in retrieval, so serving cost is close to zero and it can run on-prem, which banks and funds often require.
+- Model: per-seat plan for analysts, and an API for fintech apps that need cited filing answers. First users: small funds and student investment clubs, then data vendors.
 
 **Tech stack**
 Python, SelfGraph 0.3.0, HydraDB 0.5 (built from source; Kuzu embedded as a second store), PyMuPDF, rank-bm25, WordLlama. The core system needs no API keys, no LLM calls and runs on a laptop CPU. Baselines and the optional reranker ran on a free Kaggle GPU (sentence-transformers, bge-small-en-v1.5, bge-reranker-v2-m3).
 
 **Honest limits**
-- Answer accuracy with a free 7B model (Qwen2.5-7B): 67% with the gold pages, 35% with bge-small vector RAG, 20% with WordLlama vector RAG. SelfGraph's answer score is still running. The first run graded answers with the same model that wrote them; the v2 script uses a separate grader.
+- Answer accuracy with a free 7B model (Qwen2.5-7B): 61% for SelfGraph, 67% with the gold pages, 35% with bge-small vector RAG, 20% with WordLlama vector RAG. The run graded answers with the same model that wrote them; the v2 script uses a separate grader.
 - The routing, statement and section rules were written while reading FinanceBench failures. The section step gains less on the 16 companies it was not tuned on (+3 points top 10) than on the 16 it was (+6).
 
 **Links**

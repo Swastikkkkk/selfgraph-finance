@@ -36,6 +36,11 @@
   "novel-generated/page_hit@10": 0.6,
   "novel-generated/doc_hit@20": 0.92,
   "novel-generated/page_hit@20": 0.74,
+  "latency_s": {
+   "mean": 2.9048,
+   "p50": 1.3641,
+   "p95": 3.6205
+  },
   "system": "selfgraph+ontology+statements+sections",
   "route_top1_correct": 0.9,
   "n_questions": 150
@@ -50,6 +55,7 @@
    ],
    "company": "3M",
    "mrr": 1.0,
+   "secs": 3.7927,
    "top10": [
     "3M_2018_10K#p59",
     "3M_2018_10K#p45",
@@ -80,6 +86,7 @@
    ],
    "company": "3M",
    "mrr": 0.09090909090909091,
+   "secs": 2.0785,
    "top10": [
     "3M_2018_10K#p80",
     "3M_2018_10K#p64",
@@ -110,6 +117,7 @@
    ],
    "company": "3M",
    "mrr": 1.0,
+   "secs": 2.0923,
    "top10": [
     "3M_2022_10K#p51",
     "3M_2022_10K#p38",
@@ -140,6 +148,7 @@
    ],
    "company": "3M",
    "mrr": 0.16666666666666666,
+   "secs": 1.8034,
    "top10": [
     "3M_2022_10K#p18",
     "3M_2022_10K#p20",
@@ -170,6 +179,7 @@
    ],
    "company": "3M",
    "mrr": 0.0,
+   "secs": 1.8253,
    "top10": [
     "3M_2022_10K#p120",
     "3M_2022_10K#p31",
@@ -200,6 +210,7 @@
    ],
    "company": "3M",
    "mrr": 1.0,
+   "secs": 1.9537,
    "top10": [
     "3M_2023Q2_10Q#p4",
     "3M_2023Q2_10Q#p24",
@@ -230,6 +241,7 @@
    ],
    "company": "3M",
    "mrr": 1.0,
+   "secs": 2.3031,
    "top10": [
     "3M_2023Q2_10Q#p0",
     "3M_2023Q2_10Q#p1",
@@ -260,6 +272,7 @@
    ],
    "company": "3M",
    "mrr": 0.05,
+   "secs": 2.3029,
    "top10": [
     "3M_2022_10K#p17",
     "3M_2022_10K#p40",
@@ -289,6 +302,7 @@
    ],
    "company": "Activision Blizzard",
    "mrr": 1.0,
+   "secs": 2.0727,
    "top10": [
     "ACTIVISIONBLIZZARD_2019_10K#p69",
     "ACTIVISIONBLIZZARD_2019_10K#p36",
@@ -318,6 +332,7 @@
    ],
    "company": "Activision Blizzard",
    "mrr": 1.0,
+   "secs": 0.9403,
    "top10": [
     "ACTIVISIONBLIZZARD_2019_10K#p72",
     "ACTIVISIONBLIZZARD_2019_10K#p69",
@@ -348,6 +363,7 @@
    ],
    "company": "Adobe",
    "mrr": 1.0,
+   "secs": 2.2129,
    "top10": [
     "ADOBE_2015_10K#p62",
     "ADOBE_2015_10K#p58",
@@ -378,6 +394,7 @@
    ],
    "company": "Adobe",
    "mrr": 1.0,
+   "secs": 1.623,
    "top10": [
     "ADOBE_2016_10K#p61",
     "ADOBE_2016_10K#p88",
@@ -408,6 +425,7 @@
    ],
    "company": "Adobe",
    "mrr": 1.0,
+   "secs": 1.9966,
    "top10": [
     "ADOBE_2017_10K#p60",
     "ADOBE_2017_10K#p56",
@@ -438,6 +456,7 @@
    ],
    "company": "Adobe",
    "mrr": 1.0,
+   "secs": 1.5784,
    "top10": [
     "ADOBE_2022_10K#p53",
     "ADOBE_2022_10K#p61",
@@ -468,6 +487,7 @@
    ],
    "company": "Adobe",
    "mrr": 1.0,
+   "secs": 1.2995,
    "top10": [
     "ADOBE_2022_10K#p56",
     "ADOBE_2022_10K#p53",
@@ -497,6 +517,7 @@
    ],
    "company": "AES Corporation",
    "mrr": 1.0,
+   "secs": 2.4153,
    "top10": [
     "AES_2022_10K#p131",
     "AES_2022_10K#p83",
@@ -526,6 +547,7 @@
    ],
    "company": "AES Corporation",
    "mrr": 1.0,
+   "secs": 1.3344,
    "top10": [
     "AES_2022_10K#p131",
     "AES_2022_10K#p83",
@@ -555,6 +577,7 @@
    ],
    "company": "AES Corporation",
    "mrr": 1.0,
+   "secs": 1.5923,
    "top10": [
     "AES_2022_10K#p131",
     "AES_2022_10K#p83",
@@ -585,6 +608,7 @@
    ],
    "company": "Amazon",
    "mrr": 1.0,
+   "secs": 1.8785,
    "top10": [
     "AMAZON_2017_10K#p37",
     "AMAZON_2017_10K#p71",
@@ -615,6 +639,7 @@
    ],
    "company": "Amazon",
    "mrr": 1.0,
+   "secs": 1.0231,
    "top10": [
     "AMAZON_2017_10K#p37",
     "AMAZON_2017_10K#p71",
@@ -645,6 +670,7 @@
    ],
    "company": "Amazon",
    "mrr": 1.0,
+   "secs": 1.1161,
    "top10": [
     "AMAZON_2019_10K#p37",
     "AMAZON_2019_10K#p69",
@@ -675,6 +701,7 @@
    ],
    "company": "Amcor",
    "mrr": 1.0,
+   "secs": 2.6122,
    "top10": [
     "AMCOR_2020_10K#p49",
     "AMCOR_2020_10K#p80",
@@ -705,6 +732,7 @@
    ],
    "company": "Amcor",
    "mrr": 0.5,
+   "secs": 1.3443,
    "top10": [
     "AMCOR_2022_8K_dated-2022-07-01#p2",
     "AMCOR_2022_8K_dated-2022-07-01#p1",
@@ -735,6 +763,7 @@
    ],
    "company": "Amcor",
    "mrr": 0.3333333333333333,
+   "secs": 1.3976,
    "top10": [
     "AMCOR_2023_10K#p73",
     "AMCOR_2023_10K#p57",
@@ -765,6 +794,7 @@
    ],
    "company": "Amcor",
    "mrr": 0.5,
+   "secs": 0.9369,
    "top10": [
     "AMCOR_2023_10K#p65",
     "AMCOR_2023_10K#p63",
@@ -795,6 +825,7 @@
    ],
    "company": "Amcor",
    "mrr": 0.08333333333333333,
+   "secs": 0.8412,
    "top10": [
     "AMCOR_2023_10K#p3",
     "AMCOR_2023_10K#p13",
@@ -825,6 +856,7 @@
    ],
    "company": "Amcor",
    "mrr": 1.0,
+   "secs": 0.9904,
    "top10": [
     "AMCOR_2023_10K#p49",
     "AMCOR_2023_10K#p66",
@@ -855,6 +887,7 @@
    ],
    "company": "Amcor",
    "mrr": 0.5,
+   "secs": 0.7912,
    "top10": [
     "AMCOR_2023Q2_10Q#p13",
     "AMCOR_2023Q2_10Q#p14",
@@ -885,6 +918,7 @@
    ],
    "company": "Amcor",
    "mrr": 0.25,
+   "secs": 0.8959,
    "top10": [
     "AMCOR_2023Q4_EARNINGS#p7",
     "AMCOR_2023Q4_EARNINGS#p6",
@@ -915,6 +949,7 @@
    ],
    "company": "Amcor",
    "mrr": 0.0,
+   "secs": 1.0763,
    "top10": [
     "AMCOR_2023_10K#p49",
     "AMCOR_2023_10K#p66",
@@ -945,6 +980,7 @@
    ],
    "company": "AMD",
    "mrr": 1.0,
+   "secs": 3.6262,
    "top10": [
     "AMD_2015_10K#p59",
     "AMD_2015_10K#p55",
@@ -975,6 +1011,7 @@
    ],
    "company": "AMD",
    "mrr": 1.0,
+   "secs": 2.0979,
    "top10": [
     "AMD_2022_10K#p55",
     "AMD_2022_10K#p50",
@@ -1005,6 +1042,7 @@
    ],
    "company": "AMD",
    "mrr": 0.25,
+   "secs": 2.0836,
    "top10": [
     "AMD_2022_10K#p6",
     "AMD_2022_10K#p10",
@@ -1035,6 +1073,7 @@
    ],
    "company": "AMD",
    "mrr": 0.5,
+   "secs": 2.1425,
    "top10": [
     "AMD_2022_10K#p49",
     "AMD_2022_10K#p42",
@@ -1065,6 +1104,7 @@
    ],
    "company": "AMD",
    "mrr": 1.0,
+   "secs": 1.831,
    "top10": [
     "AMD_2022_10K#p42",
     "AMD_2022_10K#p45",
@@ -1095,6 +1135,7 @@
    ],
    "company": "AMD",
    "mrr": 1.0,
+   "secs": 1.6788,
    "top10": [
     "AMD_2022_10K#p57",
     "AMD_2022_10K#p50",
@@ -1125,6 +1166,7 @@
    ],
    "company": "AMD",
    "mrr": 0.3333333333333333,
+   "secs": 1.8616,
    "top10": [
     "AMD_2022_10K#p53",
     "AMD_2022_10K#p42",
@@ -1155,6 +1197,7 @@
    ],
    "company": "AMD",
    "mrr": 0.0,
+   "secs": 1.5301,
    "top10": [
     "AMD_2022_10K#p79",
     "AMD_2022_10K#p102",
@@ -1184,6 +1227,7 @@
    ],
    "company": "American Express",
    "mrr": 1.0,
+   "secs": 1.9611,
    "top10": [
     "AMERICANEXPRESS_2022_10K#p0",
     "AMERICANEXPRESS_2022_10K#p67",
@@ -1213,6 +1257,7 @@
    ],
    "company": "American Express",
    "mrr": 0.0,
+   "secs": 1.2379,
    "top10": [
     "AMERICANEXPRESS_2022_10K#p8",
     "AMERICANEXPRESS_2022_10K#p5",
@@ -1242,6 +1287,7 @@
    ],
    "company": "American Express",
    "mrr": 1.0,
+   "secs": 1.1397,
    "top10": [
     "AMERICANEXPRESS_2022_10K#p95",
     "AMERICANEXPRESS_2022_10K#p43",
@@ -1271,6 +1317,7 @@
    ],
    "company": "American Express",
    "mrr": 0.3333333333333333,
+   "secs": 1.397,
    "top10": [
     "AMERICANEXPRESS_2022_10K#p117",
     "AMERICANEXPRESS_2022_10K#p134",
@@ -1300,6 +1347,7 @@
    ],
    "company": "American Express",
    "mrr": 0.5,
+   "secs": 1.2072,
    "top10": [
     "AMERICANEXPRESS_2022_10K#p48",
     "AMERICANEXPRESS_2022_10K#p43",
@@ -1329,6 +1377,7 @@
    ],
    "company": "American Express",
    "mrr": 1.0,
+   "secs": 1.2095,
    "top10": [
     "AMERICANEXPRESS_2022_10K#p97",
     "AMERICANEXPRESS_2022_10K#p117",
@@ -1358,6 +1407,7 @@
    ],
    "company": "American Express",
    "mrr": 0.0,
+   "secs": 1.4874,
    "top10": [
     "AMERICANEXPRESS_2022_10K#p68",
     "AMERICANEXPRESS_2022_10K#p6",
@@ -1388,6 +1438,7 @@
    ],
    "company": "American Water Works",
    "mrr": 1.0,
+   "secs": 3.3133,
    "top10": [
     "AMERICANWATERWORKS_2020_10K#p85",
     "AMERICANWATERWORKS_2020_10K#p49",
@@ -1418,6 +1469,7 @@
    ],
    "company": "American Water Works",
    "mrr": 1.0,
+   "secs": 2.2491,
    "top10": [
     "AMERICANWATERWORKS_2021_10K#p87",
     "AMERICANWATERWORKS_2021_10K#p85",
@@ -1448,6 +1500,7 @@
    ],
    "company": "American Water Works",
    "mrr": 1.0,
+   "secs": 3.297,
    "top10": [
     "AMERICANWATERWORKS_2022_10K#p81",
     "AMERICANWATERWORKS_2022_10K#p80",
@@ -1478,6 +1531,7 @@
    ],
    "company": "Best Buy",
    "mrr": 1.0,
+   "secs": 2.1083,
    "top10": [
     "BESTBUY_2017_10K#p55",
     "BESTBUY_2017_10K#p35",
@@ -1508,6 +1562,7 @@
    ],
    "company": "Best Buy",
    "mrr": 1.0,
+   "secs": 1.365,
    "top10": [
     "BESTBUY_2019_10K#p51",
     "BESTBUY_2019_10K#p58",
@@ -1538,6 +1593,7 @@
    ],
    "company": "Best Buy",
    "mrr": 0.3333333333333333,
+   "secs": 1.6854,
    "top10": [
     "BESTBUY_2023_10K#p25",
     "BESTBUY_2023_10K#p22",
@@ -1568,6 +1624,7 @@
    ],
    "company": "Best Buy",
    "mrr": 1.0,
+   "secs": 0.7046,
    "top10": [
     "BESTBUY_2023_10K#p50",
     "BESTBUY_2023_10K#p43",
@@ -1598,6 +1655,7 @@
    ],
    "company": "Best Buy",
    "mrr": 1.0,
+   "secs": 0.7284,
    "top10": [
     "BESTBUY_2023_10K#p41",
     "BESTBUY_2023_10K#p28",
@@ -1628,6 +1686,7 @@
    ],
    "company": null,
    "mrr": 0.0,
+   "secs": 81.6322,
    "top10": [
     "AES_2022_10K#p164",
     "BOEING_2022_10K#p36",
@@ -1658,6 +1717,7 @@
    ],
    "company": "Best Buy",
    "mrr": 0.2,
+   "secs": 0.7677,
    "top10": [
     "BESTBUY_2024Q2_10Q#p24",
     "BESTBUY_2024Q2_10Q#p17",
@@ -1688,6 +1748,7 @@
    ],
    "company": "Best Buy",
    "mrr": 0.5,
+   "secs": 0.7989,
    "top10": [
     "BESTBUY_2024Q2_10Q#p16",
     "BESTBUY_2024Q2_10Q#p17",
@@ -1718,6 +1779,7 @@
    ],
    "company": "Block",
    "mrr": 1.0,
+   "secs": 1.2964,
    "top10": [
     "BLOCK_2016_10K#p67",
     "BLOCK_2016_10K#p60",
@@ -1748,6 +1810,7 @@
    ],
    "company": "Block",
    "mrr": 1.0,
+   "secs": 1.193,
    "top10": [
     "BLOCK_2020_10K#p85",
     "BLOCK_2020_10K#p51",
@@ -1778,6 +1841,7 @@
    ],
    "company": "Block",
    "mrr": 1.0,
+   "secs": 1.1405,
    "top10": [
     "BLOCK_2020_10K#p89",
     "BLOCK_2020_10K#p111",
@@ -1808,6 +1872,7 @@
    ],
    "company": "Boeing",
    "mrr": 1.0,
+   "secs": 1.2684,
    "top10": [
     "BOEING_2018_10K#p51",
     "BOEING_2018_10K#p70",
@@ -1838,6 +1903,7 @@
    ],
    "company": "Boeing",
    "mrr": 0.0,
+   "secs": 1.2752,
    "top10": [
     "BOEING_2022_10K#p54",
     "BOEING_2022_10K#p9",
@@ -1868,6 +1934,7 @@
    ],
    "company": "Boeing",
    "mrr": 0.06666666666666667,
+   "secs": 1.3032,
    "top10": [
     "BOEING_2022_10K#p36",
     "BOEING_2022_10K#p3",
@@ -1898,6 +1965,7 @@
    ],
    "company": "Boeing",
    "mrr": 1.0,
+   "secs": 1.2254,
    "top10": [
     "BOEING_2022_10K#p54",
     "BOEING_2022_10K#p49",
@@ -1928,6 +1996,7 @@
    ],
    "company": "Boeing",
    "mrr": 1.0,
+   "secs": 1.1774,
    "top10": [
     "BOEING_2022_10K#p9",
     "BOEING_2022_10K#p36",
@@ -1958,6 +2027,7 @@
    ],
    "company": "Boeing",
    "mrr": 0.0,
+   "secs": 1.1002,
    "top10": [
     "BOEING_2022_10K#p11",
     "BOEING_2022_10K#p8",
@@ -1988,6 +2058,7 @@
    ],
    "company": "Boeing",
    "mrr": 1.0,
+   "secs": 1.3225,
    "top10": [
     "BOEING_2022_10K#p8",
     "BOEING_2022_10K#p9",
@@ -2018,6 +2089,7 @@
    ],
    "company": "Boeing",
    "mrr": 0.3333333333333333,
+   "secs": 1.1258,
    "top10": [
     "BOEING_2022_10K#p26",
     "BOEING_2022_10K#p23",
@@ -2048,6 +2120,7 @@
    ],
    "company": "Coca-Cola",
    "mrr": 1.0,
+   "secs": 2.5426,
    "top10": [
     "COCACOLA_2017_10K#p73",
     "COCACOLA_2017_10K#p48",
@@ -2078,6 +2151,7 @@
    ],
    "company": "Coca-Cola",
    "mrr": 1.0,
+   "secs": 1.9774,
    "top10": [
     "COCACOLA_2021_10K#p61",
     "COCACOLA_2021_10K#p94",
@@ -2108,6 +2182,7 @@
    ],
    "company": "Coca-Cola",
    "mrr": 1.0,
+   "secs": 2.0451,
    "top10": [
     "COCACOLA_2022_10K#p65",
     "COCACOLA_2022_10K#p62",
@@ -2138,6 +2213,7 @@
    ],
    "company": "Corning",
    "mrr": 1.0,
+   "secs": 1.4406,
    "top10": [
     "CORNING_2020_10K#p69",
     "CORNING_2020_10K#p82",
@@ -2168,6 +2244,7 @@
    ],
    "company": "Corning",
    "mrr": 1.0,
+   "secs": 1.3372,
    "top10": [
     "CORNING_2021_10K#p64",
     "CORNING_2021_10K#p76",
@@ -2198,6 +2275,7 @@
    ],
    "company": "Corning",
    "mrr": 0.5,
+   "secs": 1.6278,
    "top10": [
     "CORNING_2022_10K#p25",
     "CORNING_2022_10K#p23",
@@ -2228,6 +2306,7 @@
    ],
    "company": "Corning",
    "mrr": 1.0,
+   "secs": 1.3265,
    "top10": [
     "CORNING_2022_10K#p59",
     "CORNING_2022_10K#p92",
@@ -2257,6 +2336,7 @@
    ],
    "company": "Costco",
    "mrr": 1.0,
+   "secs": 0.4195,
    "top10": [
     "COSTCO_2021_10K#p37",
     "COSTCO_2021_10K#p50",
@@ -2287,6 +2367,7 @@
    ],
    "company": "CVS Health",
    "mrr": 1.0,
+   "secs": 3.1295,
    "top10": [
     "CVSHEALTH_2018_10K#p301",
     "CVSHEALTH_2018_10K#p326",
@@ -2317,6 +2398,7 @@
    ],
    "company": "CVS Health",
    "mrr": 0.5,
+   "secs": 3.1789,
    "top10": [
     "CVSHEALTH_2022_10K#p110",
     "CVSHEALTH_2022_10K#p107",
@@ -2347,6 +2429,7 @@
    ],
    "company": "CVS Health",
    "mrr": 0.0,
+   "secs": 2.7881,
    "top10": [
     "CVSHEALTH_2022_10K#p174",
     "CVSHEALTH_2022_10K#p177",
@@ -2377,6 +2460,7 @@
    ],
    "company": "CVS Health",
    "mrr": 1.0,
+   "secs": 3.0648,
    "top10": [
     "CVSHEALTH_2022_10K#p67",
     "CVSHEALTH_2022_10K#p69",
@@ -2407,6 +2491,7 @@
    ],
    "company": "Foot Locker",
    "mrr": 0.05,
+   "secs": 0.4577,
    "top10": [
     "FOOTLOCKER_2022_8K_dated-2022-05-20#p0",
     "FOOTLOCKER_2022_8K_dated_2022-08-19#p29",
@@ -2437,6 +2522,7 @@
    ],
    "company": null,
    "mrr": 0.0,
+   "secs": 62.1033,
    "top10": [
     "WALMART_2020_10K#p91",
     "GENERALMILLS_2019_10K#p125",
@@ -2467,6 +2553,7 @@
    ],
    "company": "General Mills",
    "mrr": 1.0,
+   "secs": 1.2506,
    "top10": [
     "GENERALMILLS_2019_10K#p52",
     "GENERALMILLS_2019_10K#p54",
@@ -2497,6 +2584,7 @@
    ],
    "company": "General Mills",
    "mrr": 1.0,
+   "secs": 1.2308,
    "top10": [
     "GENERALMILLS_2020_10K#p49",
     "GENERALMILLS_2020_10K#p59",
@@ -2527,6 +2615,7 @@
    ],
    "company": "General Mills",
    "mrr": 1.0,
+   "secs": 1.1431,
    "top10": [
     "GENERALMILLS_2020_10K#p51",
     "GENERALMILLS_2020_10K#p47",
@@ -2557,6 +2646,7 @@
    ],
    "company": "General Mills",
    "mrr": 0.5,
+   "secs": 1.5077,
    "top10": [
     "GENERALMILLS_2022_10K#p87",
     "GENERALMILLS_2022_10K#p48",
@@ -2587,6 +2677,7 @@
    ],
    "company": "Johnson & Johnson",
    "mrr": 0.16666666666666666,
+   "secs": 1.0834,
    "top10": [
     "JOHNSON_JOHNSON_2022_10K#p34",
     "JOHNSON_JOHNSON_2022_10K#p35",
@@ -2617,6 +2708,7 @@
    ],
    "company": "Johnson & Johnson",
    "mrr": 0.0,
+   "secs": 0.889,
    "top10": [
     "JOHNSON_JOHNSON_2022_10K#p35",
     "JOHNSON_JOHNSON_2022_10K#p34",
@@ -2647,6 +2739,7 @@
    ],
    "company": "Johnson & Johnson",
    "mrr": 1.0,
+   "secs": 0.9706,
    "top10": [
     "JOHNSON_JOHNSON_2022_10K#p46",
     "JOHNSON_JOHNSON_2022_10K#p45",
@@ -2677,6 +2770,7 @@
    ],
    "company": "Johnson & Johnson",
    "mrr": 0.25,
+   "secs": 0.5191,
    "top10": [
     "JOHNSON_JOHNSON_2023Q2_EARNINGS#p9",
     "JOHNSON_JOHNSON_2023Q2_EARNINGS#p10",
@@ -2707,6 +2801,7 @@
    ],
    "company": "Johnson & Johnson",
    "mrr": 0.0,
+   "secs": 1.0848,
    "top10": [
     "JOHNSON_JOHNSON_2022_10K#p46",
     "JOHNSON_JOHNSON_2022_10K#p35",
@@ -2737,6 +2832,7 @@
    ],
    "company": "Johnson & Johnson",
    "mrr": 1.0,
+   "secs": 0.5506,
    "top10": [
     "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30#p3",
     "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30#p2",
@@ -2767,6 +2863,7 @@
    ],
    "company": "Johnson & Johnson",
    "mrr": 0.5,
+   "secs": 0.4338,
    "top10": [
     "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30#p5",
     "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30#p3",
@@ -2797,6 +2894,7 @@
    ],
    "company": "Johnson & Johnson",
    "mrr": 1.0,
+   "secs": 0.3965,
    "top10": [
     "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30#p3",
     "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30#p5",
@@ -2827,6 +2925,7 @@
    ],
    "company": "Johnson & Johnson",
    "mrr": 1.0,
+   "secs": 0.4231,
    "top10": [
     "JOHNSON_JOHNSON_2023Q2_EARNINGS#p9",
     "JOHNSON_JOHNSON_2023Q2_EARNINGS#p10",
@@ -2857,6 +2956,7 @@
    ],
    "company": "JPMorgan",
    "mrr": 0.16666666666666666,
+   "secs": 2.287,
    "top10": [
     "JPMORGAN_2021Q1_10Q#p78",
     "JPMORGAN_2021Q1_10Q#p27",
@@ -2887,6 +2987,7 @@
    ],
    "company": "JPMorgan",
    "mrr": 0.0,
+   "secs": 1.6964,
    "top10": [
     "JPMORGAN_2021Q1_10Q#p0",
     "JPMORGAN_2021Q1_10Q#p143",
@@ -2917,6 +3018,7 @@
    ],
    "company": "JPMorgan",
    "mrr": 0.0,
+   "secs": 3.0782,
    "top10": [
     "JPMORGAN_2022_10K#p373",
     "JPMORGAN_2022_10K#p325",
@@ -2947,6 +3049,7 @@
    ],
    "company": "JPMorgan",
    "mrr": 0.0,
+   "secs": 1.8825,
    "top10": [
     "JPMORGAN_2022Q2_10Q#p87",
     "JPMORGAN_2022Q2_10Q#p2",
@@ -2977,6 +3080,7 @@
    ],
    "company": "JPMorgan",
    "mrr": 1.0,
+   "secs": 1.9625,
    "top10": [
     "JPMORGAN_2023Q2_10Q#p84",
     "JPMORGAN_2022Q2_10Q#p75",
@@ -3006,6 +3110,7 @@
    ],
    "company": "Kraft Heinz",
    "mrr": 1.0,
+   "secs": 0.8653,
    "top10": [
     "KRAFTHEINZ_2019_10K#p49",
     "KRAFTHEINZ_2019_10K#p110",
@@ -3036,6 +3141,7 @@
    ],
    "company": "Lockheed Martin",
    "mrr": 1.0,
+   "secs": 1.496,
    "top10": [
     "LOCKHEEDMARTIN_2020_10K#p66",
     "LOCKHEEDMARTIN_2020_10K#p87",
@@ -3066,6 +3172,7 @@
    ],
    "company": "Lockheed Martin",
    "mrr": 1.0,
+   "secs": 1.4624,
    "top10": [
     "LOCKHEEDMARTIN_2021_10K#p67",
     "LOCKHEEDMARTIN_2021_10K#p76",
@@ -3096,6 +3203,7 @@
    ],
    "company": "Lockheed Martin",
    "mrr": 1.0,
+   "secs": 1.3888,
    "top10": [
     "LOCKHEEDMARTIN_2022_10K#p62",
     "LOCKHEEDMARTIN_2022_10K#p105",
@@ -3126,6 +3234,7 @@
    ],
    "company": "MGM Resorts",
    "mrr": 0.5,
+   "secs": 1.9293,
    "top10": [
     "MGMRESORTS_2018_10K#p173",
     "MGMRESORTS_2018_10K#p56",
@@ -3156,6 +3265,7 @@
    ],
    "company": "MGM Resorts",
    "mrr": 1.0,
+   "secs": 1.8161,
    "top10": [
     "MGMRESORTS_2020_10K#p66",
     "MGMRESORTS_2020_10K#p64",
@@ -3186,6 +3296,7 @@
    ],
    "company": "MGM Resorts",
    "mrr": 1.0,
+   "secs": 1.2377,
    "top10": [
     "MGMRESORTS_2022_10K#p31",
     "MGMRESORTS_2022_10K#p63",
@@ -3216,6 +3327,7 @@
    ],
    "company": "MGM Resorts",
    "mrr": 0.058823529411764705,
+   "secs": 1.177,
    "top10": [
     "MGMRESORTS_2022_10K#p59",
     "MGMRESORTS_2022_10K#p42",
@@ -3246,6 +3358,7 @@
    ],
    "company": "MGM Resorts",
    "mrr": 0.5,
+   "secs": 1.1816,
    "top10": [
     "MGMRESORTS_2022Q4_EARNINGS#p10",
     "MGMRESORTS_2022Q4_EARNINGS#p13",
@@ -3276,6 +3389,7 @@
    ],
    "company": "MGM Resorts",
    "mrr": 0.0,
+   "secs": 1.0807,
    "top10": [
     "MGMRESORTS_2022_10K#p36",
     "MGMRESORTS_2022_10K#p37",
@@ -3306,6 +3420,7 @@
    ],
    "company": "MGM Resorts",
    "mrr": 0.5,
+   "secs": 1.3004,
    "top10": [
     "MGMRESORTS_2023Q2_10Q#p2",
     "MGMRESORTS_2023Q2_10Q#p10",
@@ -3336,6 +3451,7 @@
    ],
    "company": "Microsoft",
    "mrr": 1.0,
+   "secs": 1.2952,
    "top10": [
     "MICROSOFT_2016_10K#p51",
     "MICROSOFT_2016_10K#p56",
@@ -3366,6 +3482,7 @@
    ],
    "company": "Microsoft",
    "mrr": 1.0,
+   "secs": 0.9735,
    "top10": [
     "MICROSOFT_2023_10K#p59",
     "MICROSOFT_2023_10K#p86",
@@ -3396,6 +3513,7 @@
    ],
    "company": "Netflix",
    "mrr": 1.0,
+   "secs": 0.8384,
    "top10": [
     "NETFLIX_2015_10K#p41",
     "NETFLIX_2015_10K#p39",
@@ -3426,6 +3544,7 @@
    ],
    "company": "Netflix",
    "mrr": 1.0,
+   "secs": 0.6661,
    "top10": [
     "NETFLIX_2017_10K#p44",
     "NETFLIX_2017_10K#p51",
@@ -3455,6 +3574,7 @@
    ],
    "company": "Costco",
    "mrr": 0.0,
+   "secs": 0.4185,
    "top10": [
     "COSTCO_2021_10K#p35",
     "COSTCO_2021_10K#p20",
@@ -3485,6 +3605,7 @@
    ],
    "company": "Nike",
    "mrr": 1.0,
+   "secs": 1.2107,
    "top10": [
     "NIKE_2019_10K#p53",
     "NIKE_2019_10K#p69",
@@ -3515,6 +3636,7 @@
    ],
    "company": "Nike",
    "mrr": 1.0,
+   "secs": 1.3362,
    "top10": [
     "NIKE_2021_10K#p58",
     "NIKE_2021_10K#p83",
@@ -3545,6 +3667,7 @@
    ],
    "company": "Nike",
    "mrr": 1.0,
+   "secs": 1.2161,
    "top10": [
     "NIKE_2023_10K#p61",
     "NIKE_2023_10K#p92",
@@ -3574,6 +3697,7 @@
    ],
    "company": "Paypal",
    "mrr": 1.0,
+   "secs": 0.7677,
    "top10": [
     "PAYPAL_2022_10K#p60",
     "PAYPAL_2022_10K#p73",
@@ -3604,6 +3728,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 1.0,
+   "secs": 3.4899,
    "top10": [
     "PEPSICO_2021_10K#p62",
     "PEPSICO_2021_10K#p63",
@@ -3634,6 +3759,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 0.0,
+   "secs": 3.4218,
    "top10": [
     "PEPSICO_2022_10K#p102",
     "PEPSICO_2022_10K#p39",
@@ -3664,6 +3790,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 0.0,
+   "secs": 3.6533,
    "top10": [
     "PEPSICO_2022_10K#p102",
     "PEPSICO_2022_10K#p48",
@@ -3694,6 +3821,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 0.1,
+   "secs": 3.7891,
    "top10": [
     "PEPSICO_2022_10K#p61",
     "PEPSICO_2022_10K#p102",
@@ -3724,6 +3852,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 1.0,
+   "secs": 3.7296,
    "top10": [
     "PEPSICO_2022_10K#p63",
     "PEPSICO_2022_10K#p64",
@@ -3754,6 +3883,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 1.0,
+   "secs": 3.6136,
    "top10": [
     "PEPSICO_2022_10K#p63",
     "PEPSICO_2022_10K#p64",
@@ -3784,6 +3914,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 1.0,
+   "secs": 1.0178,
    "top10": [
     "PEPSICO_2023_8K_dated-2023-05-05#p3",
     "PEPSICO_2023_8K_dated-2023-05-30#p0",
@@ -3814,6 +3945,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 1.0,
+   "secs": 0.9551,
    "top10": [
     "PEPSICO_2023_8K_dated-2023-05-30#p1",
     "PEPSICO_2023_8K_dated-2023-05-05#p1",
@@ -3844,6 +3976,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 1.0,
+   "secs": 0.9647,
    "top10": [
     "PEPSICO_2023_8K_dated-2023-05-30#p1",
     "PEPSICO_2023_8K_dated-2023-05-05#p1",
@@ -3874,6 +4007,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 1.0,
+   "secs": 0.3642,
    "top10": [
     "PEPSICO_2023Q1_EARNINGS#p0",
     "PEPSICO_2023_8K_dated-2023-05-05#p1",
@@ -3904,6 +4038,7 @@
    ],
    "company": "PepsiCo",
    "mrr": 0.5,
+   "secs": 0.2614,
    "top10": [
     "PEPSICO_2023Q1_EARNINGS#p3",
     "PEPSICO_2023Q1_EARNINGS#p0",
@@ -3934,6 +4069,7 @@
    ],
    "company": "Pfizer",
    "mrr": 0.09090909090909091,
+   "secs": 1.5404,
    "top10": [
     "PFIZER_2021_10K#p87",
     "PFIZER_2021_10K#p71",
@@ -3964,6 +4100,7 @@
    ],
    "company": "Pfizer",
    "mrr": 1.0,
+   "secs": 1.6063,
    "top10": [
     "PFIZER_2021_10K#p56",
     "PFIZER_2021_10K#p38",
@@ -3994,6 +4131,7 @@
    ],
    "company": "Pfizer",
    "mrr": 0.14285714285714285,
+   "secs": 1.4674,
    "top10": [
     "PFIZER_2021_10K#p5",
     "Pfizer_2023Q2_10Q#p3",
@@ -4024,6 +4162,7 @@
    ],
    "company": "Pfizer",
    "mrr": 0.0,
+   "secs": 1.3633,
    "top10": [
     "PFIZER_2021_10K#p70",
     "PFIZER_2021_10K#p75",
@@ -4054,6 +4193,7 @@
    ],
    "company": "Pfizer",
    "mrr": 0.07142857142857142,
+   "secs": 1.6975,
    "top10": [
     "Pfizer_2023Q2_10Q#p7",
     "Pfizer_2023Q2_10Q#p44",
@@ -4084,6 +4224,7 @@
    ],
    "company": "Pfizer",
    "mrr": 0.25,
+   "secs": 1.7003,
    "top10": [
     "Pfizer_2023Q2_10Q#p37",
     "Pfizer_2023Q2_10Q#p11",
@@ -4114,6 +4255,7 @@
    ],
    "company": "Ulta Beauty",
    "mrr": 1.0,
+   "secs": 0.6367,
    "top10": [
     "ULTABEAUTY_2023_10K#p0",
     "ULTABEAUTY_2023_10K#p53",
@@ -4144,6 +4286,7 @@
    ],
    "company": "Ulta Beauty",
    "mrr": 1.0,
+   "secs": 0.5369,
    "top10": [
     "ULTABEAUTY_2023_10K#p56",
     "ULTABEAUTY_2023_10K#p6",
@@ -4174,6 +4317,7 @@
    ],
    "company": null,
    "mrr": 0.0,
+   "secs": 62.0277,
    "top10": [
     "3M_2022_10K#p26",
     "3M_2022_10K#p27",
@@ -4204,6 +4348,7 @@
    ],
    "company": "Ulta Beauty",
    "mrr": 0.05555555555555555,
+   "secs": 0.8177,
    "top10": [
     "ULTABEAUTY_2023_10K#p41",
     "ULTABEAUTY_2023_10K#p40",
@@ -4234,6 +4379,7 @@
    ],
    "company": "Ulta Beauty",
    "mrr": 0.5,
+   "secs": 0.6593,
    "top10": [
     "ULTABEAUTY_2023Q4_EARNINGS#p7",
     "ULTABEAUTY_2023Q4_EARNINGS#p2",
@@ -4264,6 +4410,7 @@
    ],
    "company": "Ulta Beauty",
    "mrr": 0.05,
+   "secs": 0.5833,
    "top10": [
     "ULTABEAUTY_2023_10K#p54",
     "ULTABEAUTY_2023_10K#p69",
@@ -4294,6 +4441,7 @@
    ],
    "company": "Verizon",
    "mrr": 1.0,
+   "secs": 1.4878,
    "top10": [
     "VERIZON_2021_10K#p84",
     "VERIZON_2021_10K#p62",
@@ -4324,6 +4472,7 @@
    ],
    "company": "Verizon",
    "mrr": 0.25,
+   "secs": 1.7899,
    "top10": [
     "VERIZON_2022_10K#p96",
     "VERIZON_2022_10K#p69",
@@ -4354,6 +4503,7 @@
    ],
    "company": "Verizon",
    "mrr": 1.0,
+   "secs": 1.3165,
    "top10": [
     "VERIZON_2022_10K#p55",
     "VERIZON_2022_10K#p74",
@@ -4384,6 +4534,7 @@
    ],
    "company": "Verizon",
    "mrr": 0.0,
+   "secs": 1.413,
    "top10": [
     "VERIZON_2022_10K#p56",
     "VERIZON_2022_10K#p53",
@@ -4414,6 +4565,7 @@
    ],
    "company": "Verizon",
    "mrr": 0.07692307692307693,
+   "secs": 1.3271,
    "top10": [
     "VERIZON_2022_10K#p55",
     "VERIZON_2022_10K#p74",
@@ -4444,6 +4596,7 @@
    ],
    "company": "Walmart",
    "mrr": 1.0,
+   "secs": 2.6229,
    "top10": [
     "WALMART_2018_10K#p56",
     "WALMART_2018_10K#p58",
@@ -4474,6 +4627,7 @@
    ],
    "company": "Walmart",
    "mrr": 1.0,
+   "secs": 2.0847,
    "top10": [
     "WALMART_2019_10K#p47",
     "WALMART_2019_10K#p8",
@@ -4504,6 +4658,7 @@
    ],
    "company": "Walmart",
    "mrr": 1.0,
+   "secs": 1.6105,
    "top10": [
     "WALMART_2020_10K#p55",
     "WALMART_2020_10K#p50",

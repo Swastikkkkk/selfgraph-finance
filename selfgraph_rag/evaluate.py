@@ -11,7 +11,7 @@ Optional --dense re-ranks the pages of the routed filings with the same embedder
 
 Usage: python selfgraph_rag/evaluate.py --data data --graphs graphs [--dense wordllama]
 """
-import argparse, asyncio, json, logging, re, sys, warnings
+import argparse, asyncio, json, logging, re, sys, time, warnings
 from collections import defaultdict
 from pathlib import Path
 
@@ -261,6 +261,7 @@ async def main():
     per_q, agg, routed_ok = [], defaultdict(list), 0
     async with Router(Path(a.graphs), a) as r:
         for q in qs:
+            t0 = time.perf_counter()
             docs, company = await r.filings_for(q["question"], a.filings)
             routed_ok += bool(docs) and docs[0] == q["doc"]
             hits = []
@@ -275,19 +276,23 @@ async def main():
             else:
                 hits = await passage_hits(r, q["question"], docs, kmax, a)
             ranked, _ = await graph_steps(r, q["question"], docs, hits, a)
+            secs = time.perf_counter() - t0
             gold = {(d, p) for d, p in q["gold"]}
             first = next((i for i, h in enumerate(ranked[:kmax], 1) if h in gold), None)
             row = {"id": q["id"], "type": q["type"], "routed": docs, "company": company,
-                   "mrr": 1 / first if first else 0.0, "top10": [f"{d}#p{p}" for d, p in ranked[:10]]}
+                   "mrr": 1 / first if first else 0.0, "secs": round(secs, 4), "top10": [f"{d}#p{p}" for d, p in ranked[:10]]}
             for k in ks:
                 row[f"doc_hit@{k}"] = float(any(d == q["doc"] for d, _ in ranked[:k]))
                 row[f"page_hit@{k}"] = float(any(h in gold for h in ranked[:k]))
             per_q.append(row)
             for m, v in row.items():
-                if isinstance(v, float):
+                if isinstance(v, float) and m != "secs":
                     agg[m].append(v); agg[f"{q['type']}/{m}"].append(v)
 
     summary = {m: round(float(np.mean(v)), 4) for m, v in agg.items()}
+    lat = np.array([row["secs"] for row in per_q])
+    summary["latency_s"] = {"mean": round(float(lat.mean()), 4), "p50": round(float(np.median(lat)), 4),
+                            "p95": round(float(np.percentile(lat, 95)), 4)}
     summary.update({"system": "selfgraph" + ("" if a.no_ontology else "+ontology") + ("" if a.no_statements else "+statements")
                     + ("" if a.no_sections else "+sections")
                     + (f"+dense_{a.dense}" if a.dense else ""),

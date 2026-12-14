@@ -1,5 +1,5 @@
 {
-  "note": "Kaggle v1 answer run: Qwen2.5-7B-Instruct (transformers), top 5 pages cut to 2500 characters each, same model as judge. SelfGraph rows were still running when this was recorded.",
+  "note": "Kaggle v1 answer run: Qwen2.5-7B-Instruct (transformers), top 5 pages cut to 2500 characters each, same model as judge.",
   "setups": {
     "gold_pages": {
       "accuracy": 0.667,
@@ -13,8 +13,84 @@
       "accuracy": 0.353,
       "number_match": 0.233
     },
-    "selfgraph": null,
-    "selfgraph_rerank_fused": null,
-    "bm25": null
+    "selfgraph": {
+      "accuracy": 0.607,
+      "number_match": 0.347
+    },
+    "selfgraph_rerank_fused": {
+      "accuracy": 0.567,
+      "number_match": 0.367
+    },
+    "bm25": {
+      "accuracy": 0.18,
+      "number_match": 0.12
+    }
+  },
+  "by_type": {
+    "gold_pages": [
+      0.58,
+      0.78,
+      0.64
+    ],
+    "vector_wordllama": [
+      0.26,
+      0.12,
+      0.22
+    ],
+    "vector_bge_small": [
+      0.26,
+      0.36,
+      0.44
+    ],
+    "bm25": [
+      0.26,
+      0.02,
+      0.26
+    ],
+    "selfgraph": [
+      0.56,
+      0.7,
+      0.56
+    ],
+    "selfgraph_rerank_fused": [
+      0.46,
+      0.74,
+      0.5
+    ],
+    "_columns": [
+      "domain-relevant",
+      "metrics-generated",
+      "novel-generated"
+    ]
+  },
+  "company_split": {
+    "_columns": [
+      "tuned",
+      "untouched"
+    ],
+    "gold_pages": [
+      0.6456,
+      0.6901
+    ],
+    "vector_wordllama": [
+      0.1519,
+      0.2535
+    ],
+    "vector_bge_small": [
+      0.2911,
+      0.4225
+    ],
+    "bm25": [
+      0.1392,
+      0.2254
+    ],
+    "selfgraph": [
+      0.6076,
+      0.6056
+    ],
+    "selfgraph_rerank_fused": [
+      0.5696,
+      0.5634
+    ]
   }
 }
