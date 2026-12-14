@@ -1,3 +1,267 @@
-export default function ChangesView() {
-  return <div className="p-8 text-sm text-zinc-500">Loading changes</div>;
+// What changed between a company's annual reports, read from the versioned SelfGraph graph:
+// every figure is a fact with its page as evidence, a restated number supersedes the old one (which stays in
+// history), figures two reports agree on are certified, and the risk register is diffed report by report.
+import { useEffect, useMemo, useState } from "react";
+import { LuBadgeCheck, LuHistory, LuPlus, LuMinus, LuSearch, LuArrowUpRight, LuArrowDownRight } from "react-icons/lu";
+import { Input } from "../components/ui/input.jsx";
+import { Badge } from "../components/ui/badge.jsx";
+import { ScrollArea } from "../components/ui/scroll-area.jsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip.jsx";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "../components/ui/dialog.jsx";
+import AnimatedContent from "../components/reactbits/AnimatedContent.jsx";
+import PageViewer from "./PageViewer.jsx";
+import { loadProductIndex, loadProduct } from "../lib/data.js";
+import { cn } from "../lib/utils.js";
+
+const ORDER = ["revenue", "gross_profit", "operating_income", "net_income", "operating_cash_flow", "capex", "dividends", "cash", "total_assets", "total_liabilities", "equity"];
+const LABEL = { revenue: "Revenue", gross_profit: "Gross profit", operating_income: "Operating income", net_income: "Net income", operating_cash_flow: "Operating cash flow", capex: "Capital expenditure", dividends: "Dividends paid", cash: "Cash and equivalents", total_assets: "Total assets", total_liabilities: "Total liabilities", equity: "Shareholders' equity" };
+
+export const fmt = (m) => {
+  if (m == null) return "";
+  const a = Math.abs(m);
+  if (a >= 1000) return `$${(m / 1000).toFixed(a >= 100000 ? 0 : 1)}B`;
+  return `$${a >= 100 ? Math.round(m) : m.toFixed(1)}M`;
+};
+const exact = (m) => `$${m.toLocaleString("en-US", { maximumFractionDigits: 1 })}M`;
+const docYear = (filings, doc) => filings.find((f) => f.doc === doc);
+
+function Spark({ values }) {
+  const v = values.filter((x) => x != null);
+  if (v.length < 2) return <span className="text-2xs text-zinc-600">one year</span>;
+  const lo = Math.min(...v), hi = Math.max(...v), w = 64, h = 18;
+  const pts = values.map((x, i) => (x == null ? null : [(i / (values.length - 1)) * w, h - 2 - ((x - lo) / (hi - lo || 1)) * (h - 4)])).filter(Boolean);
+  return (
+    <svg width={w} height={h} className="overflow-visible">
+      <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.25" className="text-zinc-400" />
+      <circle cx={pts.at(-1)[0]} cy={pts.at(-1)[1]} r="2" className="fill-accent" />
+    </svg>
+  );
+}
+
+function Companies({ index, slug, onPick }) {
+  const [q, setQ] = useState("");
+  const list = (index || []).filter((c) => c.company.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="flex h-full flex-col">
+      <div className="border-b border-line p-3">
+        <div className="relative">
+          <LuSearch className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter companies" className="h-8 pl-8 text-xs" />
+        </div>
+      </div>
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="p-2">
+          {list.map((c) => (
+            <button key={c.slug} onClick={() => onPick(c.slug)}
+              className={cn("flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors",
+                c.slug === slug ? "bg-white/[0.07] text-zinc-50" : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200")}>
+              <span className="min-w-0 flex-1 truncate">{c.company}</span>
+              {c.restated > 0 && <LuHistory className="h-3 w-3 text-accent" title="has restated figures" />}
+              <span className="tabular-nums text-2xs text-zinc-500">{c.filings} {c.filings === 1 ? "report" : "reports"}</span>
+            </button>
+          ))}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}
+
+export default function ChangesView({ catalog }) {
+  const [index, setIndex] = useState(null);
+  const [slug, setSlug] = useState(null);
+  const [data, setData] = useState(null);
+  const [at, setAt] = useState(null);
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+
+  useEffect(() => { loadProductIndex().then((ix) => { setIndex(ix); const want = sessionStorage.getItem("sgf-company"); sessionStorage.removeItem("sgf-company");
+    setSlug((s) => want || s || (ix.find((c) => c.restated) || ix[0]).slug); }); }, []);
+  useEffect(() => { if (slug) { setData(null); setAt(null); loadProduct(slug).then(setData); } }, [slug]);
+
+  const years = useMemo(() => {
+    if (!data) return [];
+    const ys = new Set();
+    Object.values(data.figures).forEach((v) => Object.keys(v).forEach((y) => ys.add(+y)));
+    return [...ys].sort((a, b) => a - b).slice(-6);
+  }, [data]);
+
+  const restated = useMemo(() => !data ? [] : ORDER.flatMap((k) => Object.entries(data.figures[k] || {}).filter(([, f]) => f.restated).map(([y, f]) => ({ k, y, f }))), [data]);
+  const stats = useMemo(() => {
+    if (!data) return null;
+    const all = Object.values(data.figures).flatMap((v) => Object.values(v));
+    return { figures: all.length, certified: all.filter((f) => f.certified).length, restated: all.filter((f) => f.restated).length };
+  }, [data]);
+
+  const open = (doc, page, mark, tag) => setAt({ doc, page, mark, tag });
+  const viewer = <PageViewer at={at} catalog={catalog} onSelect={setAt} onClose={() => setAt(null)} />;
+
+  return (
+    <div className={cn("grid h-full min-h-0", at ? "lg:grid-cols-[220px_minmax(0,1fr)_minmax(380px,40%)]" : "lg:grid-cols-[220px_minmax(0,1fr)]")}>
+      <aside className="hidden min-h-0 border-r border-line lg:block"><Companies index={index} slug={slug} onPick={setSlug} /></aside>
+      <ScrollArea className="min-h-0">
+        <div className="mx-auto max-w-[960px] px-5 py-8 sm:px-8">
+          <select value={slug || ""} onChange={(e) => setSlug(e.target.value)} className="mb-5 w-full rounded-md border border-line bg-panel px-3 py-2 text-sm text-zinc-200 lg:hidden">
+            {(index || []).map((c) => <option key={c.slug} value={c.slug}>{c.company}</option>)}
+          </select>
+          {!data ? <div className="text-sm text-zinc-500">Loading the graph</div> : (
+            <AnimatedContent key={slug} selector="[data-reveal]" stagger={0.06}>
+              <header data-reveal>
+                <div className="text-2xs uppercase tracking-[0.12em] text-zinc-500">What changed</div>
+                <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-50">{data.company}</h1>
+                <p className="mt-1.5 text-sm text-zinc-400">
+                  {data.filings.length} annual {data.filings.length === 1 ? "report" : "reports"}, FY{data.filings[0].fiscal_year}{data.filings.length > 1 ? `–${data.filings.at(-1).fiscal_year}` : ""}.
+                  {" "}{stats.figures} figures, each a graph fact cited to its page.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Badge variant="outline"><LuBadgeCheck className="mr-1 h-3 w-3 text-accent" />{stats.certified} certified: two reports state the same number</Badge>
+                  <Badge variant="outline"><LuHistory className="mr-1 h-3 w-3 text-accent" />{stats.restated} restated</Badge>
+                </div>
+              </header>
+
+              {restated.length > 0 && (
+                <section data-reveal className="mt-8">
+                  <h2 className="text-sm font-medium text-zinc-100">Restated numbers</h2>
+                  <p className="mt-1 text-xs text-zinc-500">A later report gave a different number for the same year. The graph kept both: the new one is current, the old one is retired, not deleted.</p>
+                  <div className="mt-3 divide-y divide-line rounded-lg border border-line bg-panel">
+                    {restated.map(({ k, y, f }) => (
+                      <div key={k + y} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-xs">
+                        <div className="w-44 shrink-0 text-zinc-200">{LABEL[k]}, FY{y}</div>
+                        {f.history.map((h, i) => (
+                          <button key={i} onClick={() => open(h.stated_in[0].doc, h.stated_in[0].page, LABEL[k], h.current ? "Current" : "Retired")}
+                            className={cn("flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-left hover:bg-white/[0.04]", !h.current && "opacity-70")}>
+                            <span className={cn("tabular-nums", h.current ? "text-zinc-50" : "text-zinc-400 line-through")}>{exact(h.usd_m)}</span>
+                            <span className="text-2xs text-zinc-500">in {h.stated_in.map((s) => docYear(data.filings, s.doc)?.name || s.doc).join(", ")}</span>
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              <section data-reveal className="mt-8">
+                <h2 className="text-sm font-medium text-zinc-100">Figures by fiscal year</h2>
+                <p className="mt-1 text-xs text-zinc-500">Read from the income statement, balance sheet and cash flow statement. Click a number to open its page.</p>
+                <div className="mt-3 overflow-x-auto rounded-lg border border-line bg-panel">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-line text-2xs text-zinc-500">
+                        <th className="px-4 py-2.5 text-left font-normal">Line item</th>
+                        {years.map((y) => <th key={y} className="px-3 py-2.5 text-right font-normal tabular-nums">FY{y}</th>)}
+                        <th className="px-3 py-2.5 text-right font-normal">Change</th>
+                        <th className="px-4 py-2.5 text-right font-normal">Trend</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ORDER.filter((k) => data.figures[k]).map((k) => {
+                        const row = data.figures[k];
+                        const cur = (y) => row[y]?.history.find((h) => h.current);
+                        const vals = years.map((y) => cur(y)?.usd_m ?? null);
+                        const known = years.filter((y) => cur(y));
+                        const [a, b] = known.slice(-2).map((y) => cur(y).usd_m);
+                        const adj = known.length >= 2 && known.at(-1) - known.at(-2) === 1;
+                        const pct = adj && a ? ((b - a) / Math.abs(a)) * 100 : null;
+                        return (
+                          <tr key={k} className="border-b border-line last:border-0">
+                            <td className="whitespace-nowrap px-4 py-2 text-zinc-300">{LABEL[k]}</td>
+                            {years.map((y) => {
+                              const f = row[y], h = cur(y);
+                              if (!h) return <td key={y} className="px-3 py-2 text-right text-zinc-700">·</td>;
+                              const src = h.stated_in.at(-1);
+                              return (
+                                <td key={y} className="px-1 py-1 text-right">
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <button onClick={() => open(src.doc, src.page, LABEL[k], `FY${y}`)}
+                                        className="inline-flex items-center gap-1 rounded px-2 py-1 tabular-nums text-zinc-100 hover:bg-white/[0.06]">
+                                        {f.restated && <LuHistory className="h-3 w-3 text-accent" />}
+                                        {f.certified && <LuBadgeCheck className="h-3 w-3 text-accent" />}
+                                        {fmt(h.usd_m)}
+                                      </button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      {exact(h.usd_m)} · stated in {h.stated_in.map((s) => `${docYear(data.filings, s.doc)?.name || s.doc} p.${s.page + 1}`).join(", ")}
+                                      {f.certified ? " · certified" : ""}{f.restated ? " · restated" : ""}
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </td>
+                              );
+                            })}
+                            <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                              {pct == null ? <span className="text-zinc-600">·</span> : (
+                                <span className="inline-flex items-center gap-0.5 text-zinc-300">
+                                  {pct >= 0 ? <LuArrowUpRight className="h-3 w-3 text-accent" /> : <LuArrowDownRight className="h-3 w-3 text-zinc-500" />}
+                                  {Math.abs(pct).toFixed(1)}%
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-4 py-2 text-right"><Spark values={vals} /></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section data-reveal className="mt-8">
+                <h2 className="text-sm font-medium text-zinc-100">Risk factors, report by report</h2>
+                <p className="mt-1 text-xs text-zinc-500">Item 1A is one source in the graph, replaced by each new report. SelfGraph's source diff lists the risks a report added and the ones it stopped naming.</p>
+                {data.risks.length === 0 ? <div className="mt-3 text-xs text-zinc-500">No Item 1A section was found in these reports.</div> : (
+                  <ol className="mt-3 space-y-3">
+                    {data.risks.map((e, i) => {
+                      const name = docYear(data.filings, e.doc)?.name || e.doc;
+                      const chip = (t, kind) => {
+                        const h = e.hits[t];
+                        const prev = data.risks[i - 1];
+                        const src = h || prev?.hits[t];
+                        const doc = h ? e.doc : prev?.doc;
+                        return (
+                          <button key={kind + t} onClick={() => src && open(doc, src.page, t, kind === "drop" ? "No longer named" : "Named")}
+                            className={cn("inline-flex items-center gap-1 rounded-md border px-2 py-1 text-2xs",
+                              kind === "add" ? "border-accent/40 bg-accent-soft text-zinc-100" : kind === "drop" ? "border-line text-zinc-500 line-through" : "border-line text-zinc-400 hover:text-zinc-200")}>
+                            {kind === "add" && <LuPlus className="h-3 w-3" />}{kind === "drop" && <LuMinus className="h-3 w-3" />}{t}
+                          </button>
+                        );
+                      };
+                      return (
+                        <li key={e.doc} className="rounded-lg border border-line bg-panel p-4">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <div className="text-xs font-medium text-zinc-100">{name}</div>
+                            <div className="text-2xs text-zinc-500">{i === 0 ? `${Object.keys(e.hits).length} risks named` : `${e.added.length} new, ${e.retired.length} dropped, ${e.kept.length} kept`}</div>
+                          </div>
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {i === 0 ? Object.keys(e.hits).sort().map((t) => chip(t, "kept"))
+                              : [...e.added.map((t) => chip(t, "add")), ...e.retired.map((t) => chip(t, "drop"))]}
+                            {i > 0 && !e.added.length && !e.retired.length && <span className="text-2xs text-zinc-500">Same risks as the report before.</span>}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </section>
+              <p data-reveal className="mt-8 text-2xs leading-relaxed text-zinc-600">
+                Figures are read by a table parser, not a model, and can miss a row. A risk counts when its terms appear twice or more in Item 1A.
+                Graph check before this page was exported: {data.answerable.verdict}, {data.graph.entities} entities, {data.graph.relations} current relations.
+              </p>
+            </AnimatedContent>
+          )}
+        </div>
+      </ScrollArea>
+      {at && <aside className="hidden min-h-0 border-l border-line lg:block">{viewer}</aside>}
+      <Dialog open={!!at && !wide} onOpenChange={(o) => !o && setAt(null)}>
+        <DialogContent hideClose className="h-[85vh] max-w-[95vw] p-0 lg:hidden">
+          <DialogTitle className="sr-only">Source page</DialogTitle>
+          <DialogDescription className="sr-only">The page this fact came from</DialogDescription>
+          {viewer}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
 }

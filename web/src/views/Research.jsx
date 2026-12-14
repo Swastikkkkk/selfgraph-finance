@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
-import { LuArrowUpRight, LuCornerDownRight, LuLoaderCircle, LuQuote, LuSparkles, LuWaypoints, LuX, LuZap, LuKeyRound } from "react-icons/lu";
+import { LuArrowUpRight, LuCornerDownRight, LuLoaderCircle, LuQuote, LuSparkles, LuWaypoints, LuX, LuZap, LuKeyRound, LuShieldCheck } from "react-icons/lu";
 import { PlaceholdersAndVanishInput } from "../components/aceternity/placeholders-and-vanish-input.jsx";
 import { TextGenerateEffect } from "../components/aceternity/text-generate-effect.jsx";
 import AnimatedContent from "../components/reactbits/AnimatedContent.jsx";
@@ -14,6 +14,8 @@ import { retrieve, expand } from "../lib/retrieval.js";
 import { keyLines, highlight, writeAnswer, loadSettings, saveSettings, PROVIDERS } from "../lib/answer.js";
 import { START, snippet, whyLabel } from "../lib/present.js";
 import { cn } from "../lib/utils.js";
+import { checkCitations } from "../lib/facts.js";
+import GraphFacts from "./GraphFacts.jsx";
 import RouteGraph from "./RouteGraph.jsx";
 import Viewer from "./Viewer.jsx";
 
@@ -89,9 +91,26 @@ function Answer({ res, pages, onSelect }) {
           </Button>
           {state.err && <p className="rounded-md border border-line p-3 text-xs text-zinc-400">The model call failed: {state.err}</p>}
           {state.text && <div className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-zinc-200"><TextGenerateEffect words={state.text} /></div>}
+          {state.text && <CitationCheck answer={state.text} pages={pages.slice(0, 4)} onSelect={onSelect} />}
         </TabsContent>
       </Section>
     </Tabs>
+  );
+}
+
+function CitationCheck({ answer, pages, onSelect }) {
+  const c = useMemo(() => checkCitations(answer, pages), [answer, pages]);
+  const n = c.found.length + c.missing.length;
+  if (!n && !c.badCites.length) return null;
+  return (
+    <div className="rounded-lg border border-line p-3 text-xs">
+      <div className="flex items-center gap-1.5 text-zinc-200"><LuShieldCheck className="h-3.5 w-3.5 text-accent" /> Checked against the pages: {c.found.length} of {n} numbers appear on them</div>
+      {c.found.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{c.found.map((x) => (
+        <button key={x.raw} onClick={() => onSelect({ doc: x.doc, page: x.page })} className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10.5px] text-zinc-300 hover:text-[#5aaeff]">{x.raw} · p.{x.page + 1}</button>
+      ))}</div>}
+      {c.missing.length > 0 && <p className="mt-2 text-zinc-500">Not on the pages: {c.missing.map((x) => x.raw).join(", ")}. These may be the model's own calculations; check them.</p>}
+      {c.badCites.length > 0 && <p className="mt-1 text-zinc-500">The answer cites pages it was not given: {c.badCites.map((p) => "p." + (p + 1)).join(", ")}.</p>}
+    </div>
   );
 }
 
@@ -204,6 +223,7 @@ export default function Research({ catalog, bench, scope, onScope, pending, onPe
                 <RouteGraph res={res} catalog={catalog} selected={selected} onSelect={select} />
               </Section>
 
+              <GraphFacts res={res} catalog={catalog} onSelect={select} />
               <div className="mt-7"><Answer res={res} pages={pages} onSelect={select} /></div>
               <div className="mt-7"><Evidence res={res} catalog={catalog} selected={selected} onSelect={select} /></div>
 

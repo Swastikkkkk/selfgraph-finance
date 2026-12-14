@@ -55,10 +55,10 @@ export default function RouteGraph({ res, catalog, selected, onSelect }) {
 
   const sel = selected ? selected.doc + "#" + selected.page : "";
   const Node = ({ n, col, children, onClick, active }) => (
-    <g data-col={col} transform={`translate(${n.x},${n.y - n.h / 2})`} onClick={onClick} className={onClick ? "cursor-pointer" : undefined}>
+    <g transform={`translate(${n.x},${n.y - n.h / 2})`}><g data-col={col} onClick={onClick} className={onClick ? "cursor-pointer" : undefined}>
       <rect width={n.w} height={n.h} rx="7" className={active ? "fill-[#0a84ff]/15 stroke-[#0a84ff]" : "fill-[#161618] stroke-white/10"} strokeWidth="1" />
       {children}
-    </g>
+    </g></g>
   );
 
   return (

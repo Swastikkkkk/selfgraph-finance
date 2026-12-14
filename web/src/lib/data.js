@@ -28,3 +28,11 @@ export const SECTION_LABEL = {
   financials: "financial statements",
 };
 export const TYPE_LABEL = { "10k": "10-K", "10q": "10-Q", "8k": "8-K", Earnings: "Earnings release" };
+
+let productP = null;
+const productCache = new Map();
+export const loadProductIndex = () => (productP ??= fetch("/data/product/index.json").then((r) => r.json()));
+export function loadProduct(slug) {
+  if (!productCache.has(slug)) productCache.set(slug, fetch(`/data/product/${slug}.json`).then((r) => r.json()));
+  return productCache.get(slug);
+}
