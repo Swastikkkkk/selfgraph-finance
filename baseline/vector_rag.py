@@ -57,6 +57,14 @@ def main():
         from statements import hoist, page_index
         sidx = page_index(load(data / "pages.jsonl"))
 
+    # latency per question: embed the question alone, score every chunk, take the top pages
+    secs = []
+    for q in qs:
+        t1 = time.perf_counter()
+        qv = emb([q["question"]], is_query=True) if getattr(emb, "supports_query", False) else emb([q["question"]])
+        np.argsort(-(qv @ C.T)[0])[:300]
+        secs.append(time.perf_counter() - t1)
+
     per_q, agg = [], defaultdict(list)
     for qi, q in enumerate(qs):
         gold = {(d, p) for d, p in q["gold"]}
@@ -69,20 +77,22 @@ def main():
             hits = hoist(hits, statements_for(q["question"]), sidx)
         hits = hits[:kmax]
         first = next((r for r, h in enumerate(hits, 1) if h in gold), None)
-        row = {"id": q["id"], "type": q["type"], "mrr": 1 / first if first else 0.0}
+        row = {"id": q["id"], "type": q["type"], "mrr": 1 / first if first else 0.0, "secs": round(secs[qi], 4)}
         for k in ks:
             row[f"doc_hit@{k}"] = float(any(d == q["doc"] for d, _ in hits[:k]))
             row[f"page_hit@{k}"] = float(any(h in gold for h in hits[:k]))
         row["top10"] = [f"{d}#p{p}" for d, p in hits[:10]]
         per_q.append(row)
         for m, v in row.items():
-            if isinstance(v, float):
+            if isinstance(v, float) and m != "secs":
                 agg[m].append(v)
                 agg[f"{q['type']}/{m}"].append(v)
 
     summary = {m: round(float(np.mean(v)), 4) for m, v in agg.items()}
     summary.update({"embedder": a.embedder, "n_questions": len(qs), "n_chunks": len(chunks),
-                    "index_seconds": round(t_index, 1)})
+                    "index_seconds": round(t_index, 1),
+                    "latency_s": {"mean": round(float(np.mean(secs)), 4), "p50": round(float(np.median(secs)), 4),
+                                  "p95": round(float(np.percentile(secs, 95)), 4)}})
     out = Path(a.out); out.mkdir(exist_ok=True)
     (out / f"vector_rag_{tag}{'_statements' if a.statements else ''}.json").write_text(json.dumps({"summary": summary, "per_question": per_q}, indent=1))
     print(json.dumps({k: v for k, v in summary.items() if "/" not in k}, indent=1))

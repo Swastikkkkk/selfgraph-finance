@@ -1,5 +1,5 @@
 # Benchmark harness. `make eval` reruns every retrieval number in README.md (free, CPU, no API keys).
-PY ?= python
+PY ?= python3
 
 .PHONY: eval retrieval answers hydradb
 

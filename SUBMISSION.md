@@ -17,7 +17,7 @@ Ready-to-paste answers for the Prove It form. The organizers said the form will 
 SelfGraph Finance
 
 **One-line description**
-SelfGraph routes each FinanceBench question through a company → filing → statement and section graph on a HydraDB node, and finds the right evidence page in the top 10 for 78% of questions vs 49% for vector RAG with bge-small embeddings (57% with a reranker on top).
+A filing analyst you can check: ask about a company's 10-K, 10-Q or earnings release and SelfGraph Finance shows the path it took (company, filing, statement or section, page) and the cited pages. With the same free 7B model it answers 61% of FinanceBench questions right vs 35% for vector RAG with bge-small, and finds the gold page in the top 10 for 78% vs 49%.
 
 **Industry and benchmark**
 Finance. FinanceBench open set (Patronus AI): 150 analyst questions over 84 SEC filings and earnings releases from 32 companies, with gold evidence pages.
@@ -26,6 +26,7 @@ Finance. FinanceBench open set (Patronus AI): 150 analyst questions over 84 SEC 
 Financial questions are tied to one company and one period ("3M's FY2018 capex", "J&J's Q2 2023 margin"). A flat vector index over thousands of filing pages has no idea which filing a question is about, so it returns the right line item from the wrong year or the wrong company. On FinanceBench, vector RAG puts the right filing first for only 21% of questions.
 
 **What we built**
+- The product: `ask.py` takes a question and returns the routed company and filing, the statements and sections it needs and the cited pages; the explorer shows all 150 benchmark questions with SelfGraph's path next to vector RAG's; `answer_v2.py` writes the answer from the cited pages with a free open model.
 - A catalog graph in SelfGraph: Company entities with ticker aliases, Filing entities with fiscal year, quarter, form and date, linked by FILED relations, Statement entities (income statement, balance sheet, cash flow statement) linked by HAS_STATEMENT, and Section entities (MD&A, Item 1 Business, risk factors, legal proceedings, the cover page, notes on segments, acquisitions and restructuring) linked by HAS_SECTION.
 - One SelfGraph graph per filing, with every page inserted as cited text, built LLM-free.
 - A router that finds the company named in the question, walks FILED to its filings and ranks them by the period asked about, then walks HAS_STATEMENT to put the statement the question needs first and HAS_SECTION to lift the part of the filing it points to ("what drove the margin change" → MD&A), then searches the filing's passages with finance synonyms ("capex" → "purchases of property, plant and equipment").
@@ -52,16 +53,24 @@ Financial questions are tied to one company and one period ("3M's FY2018 capex",
 
 **Answer accuracy (free 7B model, top 5 pages, LLM judge)**: SelfGraph 0.61 (91% of the 0.67 gold-page ceiling), bge-small vector RAG 0.35, WordLlama vector RAG 0.20, BM25 0.18. Same 0.61 on companies the rules were not tuned on.
 
-**Cost and latency per question**: retrieval needs no LLM or GPU, 1.4 s median and 3.6 s p95 on a 4-core CPU, $0. Answering uses the same free 7B model and the same 5-page budget for every system, so answer cost is identical; about 9 s per answer plus grading on a free T4.
+**Cost and latency per question**
+
+| | retrieval p50 | retrieval p95 | answer stage | cost |
+|---|---|---|---|---|
+| Vector RAG (WordLlama) | 0.002 s | 0.003 s | same model, same budget | $0 |
+| SelfGraph | 1.4 s | 3.6 s | same model, same budget | $0 |
+
+Retrieval on a 4-core CPU, no LLM or GPU. Answer stage for every system: Qwen2.5-7B, 5 pages, about 3,200 input tokens, about 17 s per question for answer plus grading on a free T4.
 
 **How it uses SelfGraph and HydraDB**
 Entities, aliases, properties and versioned relations in SelfGraph hold the company, filing, statement and section structure; `neighbors` walks Company → Filing → Statement and Filing → Section; passage search with `source_id` per page gives cited evidence. Each graph is a namespace, and the store is pluggable through SelfGraph. Every graph runs on a HydraDB node built from HydraDB's public source: the routing graph (32 companies, 84 filings, 229 statements, 520 sections) and all 84 page graphs (12,013 pages), each in its own HydraDB tenant scope. Results are identical to the Kuzu run: the same top 10 pages on all 150 questions and 100% held-out routing. Getting the full load to work meant splitting SelfGraph's multi-value lookups so HydraDB 0.5 uses its property index, and giving each filing its own tenant scope; the 12,013 pages then loaded in 31 minutes on 4 CPU cores.
 
 **Go-to-market**
-- Who: equity research analysts, credit analysts, FP&A and audit teams, and the fintech tools that serve them. Their day is "what was X's capex in FY2018, and why did margin move", answered from 10-Ks and 10-Qs.
+- Who: equity research analysts, credit analysts, auditors, buy-side associates and fintech compliance teams. Their day is "what was X's capex in FY2018, and why did margin move", answered from 10-Ks and 10-Qs.
 - Why they'd switch: vector RAG gives a confident number from the wrong year or the wrong company, which is the one mistake an analyst can't ship. SelfGraph shows the path it took (company, filing, statement, page) and cites the page, so every figure can be checked in one click.
 - Why they'd pay: an analyst costs $100+ an hour and spends hours a week pulling figures from filings. Research platforms already sell filing search per seat. SelfGraph runs on a CPU with no LLM in retrieval, so serving cost is close to zero and it can run on-prem, which banks and funds often require.
-- Model: per-seat plan for analysts, and an API for fintech apps that need cited filing answers. First users: small funds and student investment clubs, then data vendors.
+- Pricing: a per-seat plan for analysts (around $50 to $100 a month), and a per-query API for fintech apps and data vendors that need cited filing answers.
+- Reach: student investment clubs and small funds first (free tier, word of mouth), then the API for research and compliance tools that already pay for filing data.
 
 **Tech stack**
 Python, SelfGraph 0.3.0, HydraDB 0.5 (built from source; Kuzu embedded as a second store), PyMuPDF, rank-bm25, WordLlama. The core system needs no API keys, no LLM calls and runs on a laptop CPU. Baselines and the optional reranker ran on a free Kaggle GPU (sentence-transformers, bge-small-en-v1.5, bge-reranker-v2-m3).

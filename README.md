@@ -1,12 +1,35 @@
 # selfgraph-finance
 
-**SelfGraph beats vector RAG on FinanceBench by finding the right filing first, then the right statement or section page. Every graph runs on a HydraDB node.**
+**A filing analyst you can check. Ask about any company's 10-K, 10-Q or earnings release and get the answer with the path it took (company → filing → statement or section → page) and the cited pages. Built on SelfGraph, every graph on a HydraDB node.**
 
 Entry for HydraDB's *Prove It* hackathon: build on [SelfGraph](https://github.com/hydra-db/selfgraph), pick an industry, beat vector RAG on a public benchmark.
 
+## The product
+
+An analyst asks "What is the FY2018 capital expenditure amount for 3M?". Vector search over thousands of filing pages tends to return a capex line from the wrong year or the wrong company, with nothing to show why. SelfGraph Finance walks a graph instead and shows each step:
+
+```
+$ python selfgraph_rag/ask.py "What is the FY2018 capital expenditure amount for 3M? Use the cash flow statement."
+company:   3M
+filing:    3M_2018_10K  (next: 3M_2022_10K)
+needs:     cash flow statement
+sections:  (none named)
+
+1. [3M_2018_10K p.60]  statement page
+2. [3M_2018_10K p.46]  statement page
+...
+```
+
+- **Ask** (`selfgraph_rag/ask.py`): one question in, the routed company and filing, the statements and sections it needs, and the top cited pages out. Retrieval needs no LLM, no GPU and no API key.
+- **Explore** (`demo/explorer/`): all 150 benchmark questions side by side, SelfGraph's graph path and top pages next to vector RAG's, with the gold page marked.
+- **Answer** (`kaggle/answer_v2.py`): a free open model writes the answer from the cited pages only, so every figure links back to a page.
+
+## Proof: the benchmark
+
 - **Industry:** finance (SEC 10-K, 10-Q, 8-K filings and earnings releases)
 - **Benchmark:** [FinanceBench](https://github.com/patronus-ai/financebench), open set: 150 analyst questions over 84 filings from 32 companies, each with gold evidence pages
-- **Setting:** one shared corpus (12,013 pages). No system is told which filing to look in.
+- **Setting:** one shared corpus (12,013 pages). No system is told which filing to look in. Every system answers with the same LLM.
+- **Headline:** with the same free 7B model, SelfGraph answers 61% of questions right against 35% for vector RAG with bge-small embeddings, and 0.61 on the 16 companies its rules were never tuned on.
 
 ## Results
 
@@ -114,8 +137,21 @@ The 20% for plain vector RAG is in line with what the FinanceBench paper reports
 
 ### Cost and latency per question
 
-- **Retrieval:** SelfGraph needs no LLM and no GPU. On a 4-core laptop-class CPU it takes 1.4 s per question at the median and 3.6 s at p95 (mean 2.9 s, pulled up by the first open of each filing graph). Logged per question in `results/selfgraph_ontology_statements_sections.json` (`secs`). Cost: $0, no API calls.
-- **Answering:** every system hands the same free model (Qwen2.5-7B-Instruct) the same budget, 5 pages of 2,500 characters, about 3,200 input tokens per question, so the answer cost is identical across systems and only the pages differ. On a free Kaggle T4 an answer plus its grading took about 9 s. Cost: $0.
+| | retrieval p50 | retrieval p95 | LLM or GPU in retrieval | answer stage | cost |
+|---|---|---|---|---|---|
+| Vector RAG (WordLlama) | 0.002 s | 0.003 s | no | same model, same budget | $0 |
+| **SelfGraph** | 1.4 s | 3.6 s | no | same model, same budget | $0 |
+
+- Retrieval measured on a 4-core CPU over all 150 questions, logged per question (`secs`) in `results/vector_rag_wordllama.json` and `results/selfgraph_ontology_statements_sections.json`. SelfGraph is slower because it walks the graph and searches inside the routed filing; most of the p95 is the first open of a filing graph.
+- Answer stage: every system gives the same free model (Qwen2.5-7B-Instruct) 5 pages of up to 2,500 characters, about 3,200 input tokens and at most 384 output tokens per question. On a free Kaggle T4, answer plus grading took about 17 s per question for SelfGraph (2,521 s for 150). No paid API: $0. At typical hosted prices for a 7B model, the same tokens cost well under $0.001 per question.
+
+## Who it's for
+
+- **Who:** equity research analysts, credit analysts, auditors, buy-side associates and fintech compliance teams. Their day is pulling figures and explanations out of 10-Ks, 10-Qs and earnings releases.
+- **The pain:** vector RAG answers with confidence from the wrong year or the wrong company, and an analyst can't put an unchecked number in a model or a memo. Checking means reopening the filing anyway.
+- **Why they'd pay:** an analyst's hour costs $100 or more, and filing look-ups take hours a week. SelfGraph Finance shows the filing, statement and page behind each answer, so checking takes one click. It runs on a CPU with no LLM in retrieval, so it can run on-prem, which banks and funds often require.
+- **Pricing idea:** a per-seat plan for analysts (around $50 to $100 a month), and a per-query API for fintech apps and data vendors that need cited filing answers.
+- **How it reaches them:** start with student investment clubs and small funds (free tier, word of mouth), then sell the API to research and compliance tools that already pay for filing data.
 
 ## How it works
 
@@ -139,7 +175,7 @@ question ──► catalog graph ──► Company ──FILED──► Filing �
 
 Everything runs free and locally: no API keys, no LLM calls.
 
-Try one question:
+Try one question (full output):
 
 ```
 $ python selfgraph_rag/ask.py "What is the FY2018 capital expenditure amount for 3M? Use the cash flow statement."
