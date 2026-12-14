@@ -2,8 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-html { scroll-behavior: smooth; }
-body { @apply bg-neutral-50 text-zinc-900 antialiased font-sans; }
-::selection { @apply bg-blue-600 text-white; }
-mark { @apply bg-blue-100 text-zinc-900 rounded px-0.5; }
-.page-text { white-space: pre-wrap; }
+:root { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body { @apply bg-canvas text-zinc-200 antialiased font-sans; font-feature-settings: "tnum" 1, "cv11" 1; }
+::selection { background: rgba(10, 132, 255, 0.35); color: #fff; }
+mark { background: rgba(10, 132, 255, 0.22); color: #fff; border-radius: 3px; padding: 0 2px; }
+.page-text { white-space: pre-wrap; word-break: break-word; }
+* { scrollbar-width: thin; scrollbar-color: #2a2a2e transparent; }
