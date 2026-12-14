@@ -30,20 +30,20 @@ export default function Flow({ res, catalog, onSelect }) {
     return () => tl.kill();
   }, [res]);
   return (
-    <div ref={ref} className="mt-5 overflow-x-auto">
-      <ol className="flex min-w-max items-center">
+    <div ref={ref} className="mt-5">
+      <ol className="flex w-full items-center">
         {steps.map((s, k) => (
-          <li key={s.k} className="flex items-center">
+          <li key={s.k} className="flex min-w-0 flex-[1_1_0%] items-center">
             <button data-n disabled={!s.page} onClick={() => s.page && onSelect(s.page)}
-              className={cn("flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left",
+              className={cn("flex min-w-0 flex-1 items-center gap-2 rounded-xl border px-2.5 py-2 text-left",
                 k === steps.length - 1 ? "border-[#0a84ff]/50 bg-accent-soft/50 hover:bg-accent-soft" : "border-line bg-panel", "disabled:cursor-default")}>
-              <s.i className={cn("h-4 w-4", k === steps.length - 1 ? "text-[#0a84ff]" : "text-zinc-400")} />
-              <span>
-                <span className="block text-[10px] uppercase tracking-wide text-zinc-500">{s.k}</span>
-                <span className="block max-w-[150px] truncate text-xs font-medium text-zinc-100">{s.v}</span>
+              <s.i className={cn("hidden h-4 w-4 shrink-0 md:block", k === steps.length - 1 ? "text-[#0a84ff]" : "text-zinc-400")} />
+              <span className="min-w-0">
+                <span className="block truncate text-[10px] uppercase tracking-wide text-zinc-500">{s.k}</span>
+                <span className="block truncate text-xs font-medium text-zinc-100">{s.v}</span>
               </span>
             </button>
-            {k < steps.length - 1 && <span className="mx-1.5 h-px w-5 bg-white/[0.08] sm:w-7"><span data-l className="block h-px w-full origin-left bg-[#0a84ff]" /></span>}
+            {k < steps.length - 1 && <span className="mx-1 h-px w-2.5 shrink-0 bg-white/[0.08] sm:w-4"><span data-l className="block h-px w-full origin-left bg-[#0a84ff]" /></span>}
           </li>
         ))}
       </ol>
