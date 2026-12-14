@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { More, Info } from "../components/ui/more.jsx";
 import { LuCheck, LuMinus } from "react-icons/lu";
 import CountUp from "../components/reactbits/CountUp.jsx";
 import AnimatedContent from "../components/reactbits/AnimatedContent.jsx";
@@ -30,6 +32,39 @@ function Cell({ v, main }) {
   );
 }
 
+const BARS = [
+  { name: "Gold pages", note: "ceiling", v: 67, ghost: true },
+  { name: "SelfGraph", note: "no GPU, no model", v: 61, main: true },
+  { name: "Vector RAG", note: "bge-small, GPU", v: 35 },
+  { name: "Vector RAG", note: "WordLlama", v: 20 },
+  { name: "BM25", note: "", v: 18 },
+];
+
+function Bars() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const tl = gsap.timeline();
+    tl.fromTo(ref.current.querySelectorAll("[data-bar]"), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out", stagger: 0.08, transformOrigin: "left center" });
+    return () => tl.kill();
+  }, []);
+  return (
+    <div ref={ref} className="space-y-3">
+      {BARS.map((b) => (
+        <div key={b.name + b.note} className="grid grid-cols-[120px_1fr_44px] items-center gap-3 sm:grid-cols-[170px_1fr_48px]">
+          <div className="min-w-0">
+            <div className={cn("truncate text-xs", b.main ? "font-medium text-zinc-50" : "text-zinc-300")}>{b.name}</div>
+            {b.note && <div className="truncate text-2xs text-zinc-500">{b.note}</div>}
+          </div>
+          <div className="h-7 rounded-md bg-white/[0.04]">
+            <div data-bar className={cn("h-7 rounded-md", b.main ? "bg-[#0a84ff]" : b.ghost ? "border border-dashed border-zinc-600" : "bg-zinc-700")} style={{ width: `${b.v}%` }} />
+          </div>
+          <div className={cn("text-right text-sm tabular-nums", b.main ? "font-semibold text-zinc-50" : "text-zinc-400")}>{b.v}%</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Hits({ title, list }) {
   return (
     <div>
@@ -54,32 +89,37 @@ export default function BenchmarkView({ bench }) {
   const shown = useMemo(() => bench.map((q, i) => ({ q, i })).filter(({ q }) => filter === "all" || TYPES[q.type] === filter), [bench, filter]);
   useEffect(() => { if (shown.length && !shown.some((s) => s.i === sel)) setSel(shown[0].i); }, [shown]);
   const q = bench[sel];
-  const kpis = [
-    ["Answers right", 61, 35, "same free 7B model reads each system's top 5 pages; gold pages give 67"],
-    ["Gold page ranked first", 57, 15, "150 questions, one shared corpus of 12,013 pages"],
-    ["Right filing ranked first", 90, 45, "no system is told which of the 84 filings to search"],
-  ];
   return (
     <ScrollArea className="h-full">
-      <div className="mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-8">
-        <div className="text-2xs font-medium uppercase tracking-wider text-zinc-500">FinanceBench, open set</div>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-50">150 analyst questions over 84 SEC filings</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-400">Every system searches the same corpus and none is told which filing to look in. Answers are written by the same free model and marked against FinanceBench's gold answers. Rerun all of it with <code className="rounded bg-white/[0.06] px-1 font-mono text-xs text-zinc-300">make eval</code>.</p>
+      <div className="mx-auto max-w-5xl px-5 pb-16 pt-8 sm:px-8">
+        <div className="flex items-center gap-1.5 text-2xs uppercase tracking-wider text-zinc-500">
+          FinanceBench · 150 questions · 84 filings
+          <Info>Every system searches the same 12,013 pages and none is told which filing to use. The same free 7B model reads each system's top 5 pages, and answers are marked against FinanceBench's gold answers. Rerun with make eval.</Info>
+        </div>
+        <div className="mt-3 flex items-baseline gap-3">
+          <CountUp to={61} suffix="%" duration={1.2} className="text-6xl font-semibold tracking-tight text-zinc-50 tabular-nums" />
+          <span className="text-sm text-zinc-400">answers right, 6 points under reading the gold pages</span>
+        </div>
 
-        <AnimatedContent selector="[data-kpi]" stagger={0.08} className="mt-8 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
-          {kpis.map(([t, a, b, note]) => (
-            <div data-kpi key={t} className="bg-canvas p-5">
+        <div className="mt-8 rounded-xl border border-line bg-panel p-5 sm:p-6">
+          <div className="mb-4 text-xs text-zinc-400">Answers right</div>
+          <Bars />
+        </div>
+
+        <AnimatedContent selector="[data-kpi]" stagger={0.08} className="mt-3 grid gap-3 sm:grid-cols-2">
+          {[["Gold page ranked first", 57, 15], ["Right filing ranked first", 90, 45]].map(([t, a, b]) => (
+            <div data-kpi key={t} className="rounded-xl border border-line bg-panel px-5 py-4">
               <div className="text-xs text-zinc-400">{t}</div>
-              <div className="mt-2 flex items-baseline gap-3">
-                <CountUp to={a} suffix="%" duration={1.4} className="text-4xl font-semibold tracking-tight text-zinc-50 tabular-nums" />
-                <span className="text-sm text-zinc-500">vs <span className="tabular-nums text-zinc-300">{b}%</span> bge-small RAG</span>
+              <div className="mt-1.5 flex items-baseline gap-2">
+                <CountUp to={a} suffix="%" duration={1.2} className="text-3xl font-semibold tabular-nums text-zinc-50" />
+                <span className="text-xs text-zinc-500">vs {b}% vector RAG</span>
               </div>
-              <div className="mt-2 text-2xs leading-relaxed text-zinc-500">{note}</div>
             </div>
           ))}
         </AnimatedContent>
 
-        <div className="mt-8 rounded-xl border border-line">
+        <More label="Full table" className="mt-6">
+        <div className="mt-3 rounded-xl border border-line">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -98,15 +138,14 @@ export default function BenchmarkView({ bench }) {
                 </TableRow>
               ))}
             </TableBody>
-            <TableCaption className="px-4 pb-3">Page@k: a gold evidence page is in the top k. bge-small and the reranker (bge-reranker-v2-m3) ran on a free Kaggle GPU; SelfGraph needs neither. Full tables, ablations and the HydraDB run are in the README.</TableCaption>
+            <TableCaption className="px-4 pb-3">Page@k: a gold page is in the top k. bge-small and the reranker ran on a free Kaggle GPU.</TableCaption>
           </Table>
         </div>
+        </More>
 
-        <div className="mt-10 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-zinc-50">Every question, side by side</h2>
-            <p className="mt-1 text-xs text-zinc-500">Top 5 pages from the Python run. A check is a gold evidence page.</p>
-          </div>
+        <More label="Every question, side by side" className="mt-3">
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+          <p className="text-xs text-zinc-500">Top 5 pages. A check is a gold page.</p>
           <Tabs value={filter} onValueChange={setFilter}>
             <TabsList>
               {["all", "Metrics", "Domain", "Novel"].map((f) => <TabsTrigger key={f} value={f}>{f === "all" ? "All 150" : f}</TabsTrigger>)}
@@ -136,6 +175,7 @@ export default function BenchmarkView({ bench }) {
             </div>
           )}
         </div>
+        </More>
       </div>
     </ScrollArea>
   );

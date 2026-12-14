@@ -38,7 +38,7 @@ export default function GraphFacts({ res, catalog, onSelect }) {
       const d = DERIVED[k], [a, b] = d.of.map((x) => current(data, x, fy));
       if (!a || !b) return { k, label: d.label, missing: true };
       const v = d.calc(a.usd_m, b.usd_m);
-      return { k, label: d.label, value: d.money ? fmt(v) : `${v.toFixed(1)}%`, how: `${d.how}: ${exact(a.usd_m)} and ${exact(b.usd_m)}`, cite: cite(a), derived: true };
+      return { k, label: d.label, value: d.money ? fmt(v) : `${v.toFixed(1)}%`, how: `${LABEL[d.of[0]]} ${exact(a.usd_m)}  ${d.op}  ${LABEL[d.of[1]]} ${exact(b.usd_m)}`, cite: cite(a), derived: true };
     }
     const h = current(data, k, fy), f = data.figures[k]?.[fy];
     if (!h) return { k, label: LABEL[k], missing: true };
@@ -49,30 +49,30 @@ export default function GraphFacts({ res, catalog, onSelect }) {
   if (!asked.length && rows.every((r) => r.missing)) return null;
 
   return (
-    <section className="mt-7 border-t border-line pt-4">
+    <section className="mt-5">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-2xs font-medium uppercase tracking-wider text-zinc-500">From the graph · FY{fy}</h2>
-        <a href="#/changes" onClick={() => sessionStorage.setItem("sgf-company", data.slug)} className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-200">What changed at {data.company} <LuArrowUpRight className="h-3 w-3" /></a>
+        <h2 className="text-2xs font-medium uppercase tracking-wider text-zinc-500">Answer from the graph · FY{fy}</h2>
+        <a href="#/changes" onClick={() => sessionStorage.setItem("sgf-company", data.slug)} className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-200">History <LuArrowUpRight className="h-3 w-3" /></a>
       </div>
-      <div className={`grid gap-px overflow-hidden rounded-lg border border-line bg-line ${rows.length > 1 ? "sm:grid-cols-2" : ""}`}>
+      <div className={`grid gap-px overflow-hidden rounded-xl border border-line bg-line ${rows.length > 1 ? "sm:grid-cols-2" : ""}`}>
         {rows.map((r) => (
-          <div key={r.k} className="bg-canvas px-4 py-3">
+          <div key={r.k} className={`bg-panel ${rows.length === 1 ? "px-5 py-5" : "px-4 py-3"}`}>
             <div className="flex items-center gap-1.5 text-2xs text-zinc-500">
               {r.derived && <LuSigma className="h-3 w-3" />}{r.label}
               {r.certified && <LuBadgeCheck className="h-3 w-3 text-accent" title="Two reports state the same number" />}
               {r.restated && <LuHistory className="h-3 w-3 text-accent" title="Restated in a later report" />}
             </div>
             {r.missing ? (
-              <div className="mt-1 text-xs text-zinc-500">No fact for FY{fy} in the graph. The cited pages below may still have it.</div>
+              <div className="mt-1 text-xs text-zinc-500">Not in the graph for FY{fy}. See the pages below.</div>
             ) : (
               <>
                 <div className="mt-0.5 flex items-baseline gap-2">
-                  <span className="text-lg font-semibold tabular-nums text-zinc-50">{r.value}</span>
+                  <span className={`font-semibold tabular-nums tracking-tight text-zinc-50 ${rows.length === 1 ? "text-5xl" : "text-2xl"}`}>{r.value}</span>
                   {r.pct != null && <span className="text-2xs tabular-nums text-zinc-500">{r.pct >= 0 ? "+" : "−"}{Math.abs(r.pct).toFixed(1)}% on FY{fy - 1}</span>}
                 </div>
-                {r.how && <div className="mt-0.5 text-2xs text-zinc-500">{r.how}</div>}
+                {r.how && <div className="mt-1.5 text-xs text-zinc-400">{r.how}</div>}
                 <button disabled={!r.cite.loaded} onClick={() => onSelect({ doc: r.cite.doc, page: r.cite.page })}
-                  className="mt-1.5 font-mono text-[10.5px] text-zinc-400 enabled:hover:text-[#5aaeff] disabled:cursor-default">
+                  className="mt-2 inline-flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[10.5px] text-zinc-300 enabled:hover:text-[#5aaeff] disabled:cursor-default">
                   {r.cite.name} p.{r.cite.page + 1}
                 </button>
               </>

@@ -50,10 +50,28 @@ export default function RouteGraph({ res, catalog, selected, onSelect }) {
       tl.fromTo(el.querySelectorAll(`[data-col="${c}"]`), { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.3, stagger: 0.05, ease: "power2.out" }, c * 0.32);
       if (c < 3) tl.to(el.querySelectorAll(`[data-edge="${c}"]`), { strokeDashoffset: 0, duration: 0.32, stagger: 0.04, ease: "power1.inOut" }, c * 0.32 + 0.15);
     }
+    // a pulse walks the route to the top page: company, filing, statement or section, page
+    const route = [0, 1, 2].map((i) => el.querySelector(`[data-route="${i}"]`)).filter(Boolean);
+    const dot = el.querySelector("[data-dot]");
+    if (route.length === 3 && dot) {
+      const lens = route.map((p) => p.getTotalLength()), total = lens.reduce((a, b) => a + b, 0);
+      const o = { t: 0 };
+      tl.set(dot, { opacity: 1 }, 1.3).to(o, {
+        t: 1, duration: 1.4, ease: "power1.inOut", repeat: -1, repeatDelay: 1.2,
+        onUpdate() {
+          let d = o.t * total, i = 0;
+          while (i < 2 && d > lens[i]) { d -= lens[i]; i++; }
+          const pt = route[i].getPointAtLength(Math.min(d, lens[i]));
+          dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
+        },
+      }, 1.3);
+    }
     return () => tl.kill();
   }, [g]);
 
   const sel = selected ? selected.doc + "#" + selected.page : "";
+  const first = g.pages[0];
+  const routeNeed = first && g.needs[first.need];
   const Node = ({ n, col, children, onClick, active }) => (
     <g transform={`translate(${n.x},${n.y - n.h / 2})`}><g data-col={col} onClick={onClick} className={onClick ? "cursor-pointer" : undefined}>
       <rect width={n.w} height={n.h} rx="7" className={active ? "fill-[#0a84ff]/15 stroke-[#0a84ff]" : "fill-[#161618] stroke-white/10"} strokeWidth="1" />
@@ -64,13 +82,14 @@ export default function RouteGraph({ res, catalog, selected, onSelect }) {
   return (
     <svg ref={ref} viewBox={`0 0 760 ${height}`} className="w-full select-none" role="img" aria-label="Graph path from company to cited pages">
       <g fill="none" strokeWidth="1.25">
-        {Object.values(g.docNodes).map((d, i) => <path key={"e0" + i} data-edge="0" d={edge(g.company, d)} className="stroke-zinc-600" />)}
-        {Object.values(g.needs).map((n, i) => <path key={"e1" + i} data-edge="1" d={edge(g.docNodes[n.doc], n)} className="stroke-zinc-600" />)}
+        {Object.entries(g.docNodes).map(([doc, d], i) => <path key={"e0" + i} data-edge="0" data-route={first && first.h0.doc === doc ? "0" : undefined} d={edge(g.company, d)} className="stroke-zinc-600" />)}
+        {Object.values(g.needs).map((n, i) => <path key={"e1" + i} data-edge="1" data-route={n === routeNeed ? "1" : undefined} d={edge(g.docNodes[n.doc], n)} className="stroke-zinc-600" />)}
         {g.pages.map((p) => {
           const on = sel === p.h0.doc + "#" + p.h0.page;
-          return <path key={"e2" + p.rank} data-edge="2" d={edge(g.needs[p.need], p)} className={on ? "stroke-[#0a84ff]" : "stroke-zinc-600"} />;
+          return <path key={"e2" + p.rank} data-edge="2" data-route={p.rank === 0 ? "2" : undefined} d={edge(g.needs[p.need], p)} className={on ? "stroke-[#0a84ff]" : "stroke-zinc-600"} />;
         })}
       </g>
+      <circle data-dot r="3.5" cx="0" cy="0" opacity="0" className="fill-[#0a84ff]" />
       <Node n={g.company} col={0}>
         <text x="10" y="17" className="fill-zinc-500 text-[9.5px] uppercase tracking-wider">{g.company.label}</text>
         <text x="10" y="33" className="fill-zinc-100 text-[12.5px] font-medium">{trunc(g.company.value, 20)}</text>

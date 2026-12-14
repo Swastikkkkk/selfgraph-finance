@@ -18,10 +18,10 @@ export const METRIC_WORDS = [
   ["cash", /\bcash\b/],
 ];
 export const DERIVED = {
-  free_cash_flow: { label: "Free cash flow", of: ["operating_cash_flow", "capex"], calc: (a, b) => a - b, how: "operating cash flow minus capital expenditure", money: true },
-  operating_margin: { label: "Operating margin", of: ["operating_income", "revenue"], calc: (a, b) => (a / b) * 100, how: "operating income divided by revenue" },
-  gross_margin: { label: "Gross margin", of: ["gross_profit", "revenue"], calc: (a, b) => (a / b) * 100, how: "gross profit divided by revenue" },
-  net_margin: { label: "Net margin", of: ["net_income", "revenue"], calc: (a, b) => (a / b) * 100, how: "net income divided by revenue" },
+  free_cash_flow: { label: "Free cash flow", of: ["operating_cash_flow", "capex"], calc: (a, b) => a - b, op: "−", how: "operating cash flow minus capital expenditure", money: true },
+  operating_margin: { label: "Operating margin", of: ["operating_income", "revenue"], calc: (a, b) => (a / b) * 100, op: "÷", how: "operating income divided by revenue" },
+  gross_margin: { label: "Gross margin", of: ["gross_profit", "revenue"], calc: (a, b) => (a / b) * 100, op: "÷", how: "gross profit divided by revenue" },
+  net_margin: { label: "Net margin", of: ["net_income", "revenue"], calc: (a, b) => (a / b) * 100, op: "÷", how: "net income divided by revenue" },
 };
 export const LABEL = { revenue: "Revenue", gross_profit: "Gross profit", operating_income: "Operating income", net_income: "Net income", operating_cash_flow: "Operating cash flow", capex: "Capital expenditure", dividends: "Dividends paid", cash: "Cash and equivalents", total_assets: "Total assets", total_liabilities: "Total liabilities", equity: "Shareholders' equity" };
 

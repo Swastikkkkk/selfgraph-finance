@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
-import { LuArrowUpRight, LuCornerDownRight, LuLoaderCircle, LuQuote, LuSparkles, LuWaypoints, LuX, LuZap, LuKeyRound, LuShieldCheck } from "react-icons/lu";
+import { LuCornerDownRight, LuLoaderCircle, LuQuote, LuSparkles, LuWaypoints, LuX, LuZap, LuShieldCheck, LuFileText, LuClock } from "react-icons/lu";
 import { PlaceholdersAndVanishInput } from "../components/aceternity/placeholders-and-vanish-input.jsx";
 import { TextGenerateEffect } from "../components/aceternity/text-generate-effect.jsx";
 import AnimatedContent from "../components/reactbits/AnimatedContent.jsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs.jsx";
-import { Badge } from "../components/ui/badge.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { Input } from "../components/ui/input.jsx";
 import { ScrollArea } from "../components/ui/scroll-area.jsx";
+import { More } from "../components/ui/more.jsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip.jsx";
 import { loadFiling } from "../lib/data.js";
 import { retrieve, expand } from "../lib/retrieval.js";
 import { keyLines, highlight, writeAnswer, loadSettings, saveSettings, PROVIDERS } from "../lib/answer.js";
@@ -53,7 +54,7 @@ function Answer({ res, pages, onSelect }) {
   const terms = expand(res.question);
   return (
     <Tabs defaultValue="lines">
-      <Section title="Answer" right={
+      <Section title="Key lines from the pages" right={
         <TabsList>
           <TabsTrigger value="lines"><LuQuote /> Key lines</TabsTrigger>
           <TabsTrigger value="model"><LuSparkles /> Your model</TabsTrigger>
@@ -61,22 +62,14 @@ function Answer({ res, pages, onSelect }) {
       }>
         <TabsContent value="lines">
           {lines.length ? (
-            <ol className="space-y-2.5">
-              {lines.map((l, i) => (
-                <li key={res.question + i} className="flex gap-3 text-[13.5px] leading-relaxed text-zinc-300">
-                  <span className="mt-[3px] h-4 w-0.5 shrink-0 rounded bg-[#0a84ff]/70" />
-                  <div className="min-w-0">
-                    <TextGenerateEffect parts={highlight(l.text, terms)} />{" "}
-                    <button onClick={() => onSelect({ doc: l.doc, page: l.page })} className="ml-0.5 inline-flex translate-y-[-1px] items-center rounded bg-white/[0.06] px-1.5 py-px align-middle font-mono text-[10.5px] text-zinc-300 hover:bg-accent-soft hover:text-[#5aaeff]">p.{l.page + 1}</button>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          ) : <p className="text-sm text-zinc-500">No matching lines on the top pages. Open a cited page to read it.</p>}
-          <p className="mt-3 text-2xs text-zinc-500">Lines from the cited pages that match the question best. No model, nothing leaves your browser.</p>
+            <>
+              <KeyLines lines={lines.slice(0, 2)} res={res} terms={terms} onSelect={onSelect} />
+              {lines.length > 2 && <More label={`${lines.length - 2} more lines`} className="mt-2"><KeyLines lines={lines.slice(2)} res={res} terms={terms} onSelect={onSelect} className="mt-2.5" /></More>}
+            </>
+          ) : <p className="text-sm text-zinc-500">No matching lines. Open a cited page.</p>}
         </TabsContent>
         <TabsContent value="model" className="space-y-3">
-          <p className="text-xs leading-relaxed text-zinc-400">Write the answer from the top 4 pages with any OpenAI-compatible endpoint. Groq and OpenRouter have free tiers; Ollama runs on your machine. The key stays in this browser.</p>
+          <p className="text-xs text-zinc-400">Any OpenAI-compatible model writes it from the top 4 pages. Your key stays in this browser.</p>
           <div className="grid gap-2 sm:grid-cols-3">
             <label className="text-2xs text-zinc-500">Provider
               <select value={settings.provider} onChange={(e) => set({ provider: e.target.value, base: PROVIDERS[e.target.value].base, model: PROVIDERS[e.target.value].model })}
@@ -98,6 +91,22 @@ function Answer({ res, pages, onSelect }) {
   );
 }
 
+function KeyLines({ lines, res, terms, onSelect, className }) {
+  return (
+    <ol className={cn("space-y-2.5", className)}>
+      {lines.map((l, i) => (
+        <li key={res.question + l.page + i} className="flex gap-3 text-[13.5px] leading-relaxed text-zinc-300">
+          <span className="mt-[3px] h-4 w-0.5 shrink-0 rounded bg-[#0a84ff]/70" />
+          <div className="min-w-0">
+            <TextGenerateEffect parts={highlight(l.text, terms)} />{" "}
+            <button onClick={() => onSelect({ doc: l.doc, page: l.page })} className="ml-0.5 inline-flex translate-y-[-1px] items-center rounded bg-white/[0.06] px-1.5 py-px align-middle font-mono text-[10.5px] text-zinc-300 hover:bg-accent-soft hover:text-[#5aaeff]">p.{l.page + 1}</button>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function CitationCheck({ answer, pages, onSelect }) {
   const c = useMemo(() => checkCitations(answer, pages), [answer, pages]);
   const n = c.found.length + c.missing.length;
@@ -116,41 +125,38 @@ function CitationCheck({ answer, pages, onSelect }) {
 
 function Evidence({ res, catalog, selected, onSelect }) {
   const ref = useRef(null);
-  const [all, setAll] = useState(false);
-  useEffect(() => setAll(false), [res]);
   useEffect(() => {
     if (!ref.current) return;
-    const t = gsap.fromTo(ref.current.querySelectorAll("[data-row]"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.06, delay: 1.1, ease: "power2.out" });
+    const t = gsap.fromTo(ref.current.querySelectorAll("[data-row]"), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.05, delay: 1.1, ease: "power2.out" });
     return () => t.kill();
   }, [res]);
-  const list = res.ranked.slice(0, all ? 10 : 5);
   return (
-    <Section title={`Cited pages`} right={<span className="text-2xs text-zinc-500">ranked by the graph walk</span>}>
-      <div ref={ref} className="divide-y divide-line overflow-hidden rounded-lg border border-line">
-        {list.map((h, i) => {
+    <Section title="Cited pages">
+      <div ref={ref} className="flex flex-wrap gap-2">
+        {res.ranked.slice(0, 5).map((h, i) => {
           const f = catalog.filings.find((x) => x.doc === h.doc);
           const w = whyLabel(h.why);
           const on = selected && selected.doc === h.doc && selected.page === h.page;
           const text = res.filings[h.doc].pages[h.page] || "";
           return (
-            <button data-row key={h.doc + h.page} onClick={() => onSelect({ doc: h.doc, page: h.page })}
-              className={cn("flex w-full gap-3 px-3.5 py-3 text-left transition-colors", on ? "bg-accent-soft/60" : "hover:bg-white/[0.02]")}>
-              <span className={cn("mt-0.5 w-5 shrink-0 font-mono text-[11px]", on ? "text-[#5aaeff]" : "text-zinc-500")}>{String(i + 1).padStart(2, "0")}</span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="text-xs font-medium text-zinc-100">{f?.name || h.doc}</span>
-                  <span className="text-xs text-zinc-500">p.{h.page + 1}</span>
-                  <Badge variant={w.kind === "passage" ? "outline" : "accent"} className="ml-auto">{w.text}</Badge>
-                </div>
-                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
-                  {highlight(snippet(text, res.question, 240), expand(res.question)).map((p, k) => (p.hit ? <mark key={k}>{p.w}</mark> : <span key={k}>{p.w}</span>))}
-                </p>
-              </div>
-            </button>
+            <Tooltip key={h.doc + h.page}>
+              <TooltipTrigger asChild>
+                <button data-row onClick={() => onSelect({ doc: h.doc, page: h.page })}
+                  className={cn("flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors", on ? "border-[#0a84ff]/60 bg-accent-soft/60" : "border-line hover:bg-white/[0.03]")}>
+                  <span className={cn("font-mono text-[11px]", on ? "text-[#5aaeff]" : "text-zinc-500")}>#{i + 1}</span>
+                  <LuFileText className="h-3.5 w-3.5 text-zinc-500" />
+                  <span className="text-xs text-zinc-100">{f?.short || f?.name || h.doc} · p.{h.page + 1}</span>
+                  {w.kind !== "passage" && <span className="h-1.5 w-1.5 rounded-full bg-[#0a84ff]" />}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-[320px] leading-relaxed">
+                <div className="mb-1 text-2xs text-zinc-500">{w.text}</div>
+                {snippet(text, res.question, 200)}
+              </TooltipContent>
+            </Tooltip>
           );
         })}
       </div>
-      {!all && res.ranked.length > 5 && <button onClick={() => setAll(true)} className="mt-2 text-2xs text-zinc-500 hover:text-zinc-300">Show pages 6 to 10</button>}
     </Section>
   );
 }
@@ -191,6 +197,12 @@ export default function Research({ catalog, bench, scope, onScope, pending, onPe
     <div className="grid h-full min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(380px,42%)]">
       <ScrollArea className="min-h-0">
         <div className="mx-auto max-w-[820px] px-5 pb-16 pt-6 sm:px-8">
+          <div className="mb-5">
+            <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-zinc-50 sm:text-[30px]">Ask a 10-K. Get the number, the path and the page.</h1>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-2xs text-zinc-500">
+              <span>84 SEC filings</span><span>32 companies</span><span>runs in your browser, no key</span>
+            </div>
+          </div>
           <PlaceholdersAndVanishInput placeholders={PLACEHOLDERS} onSubmit={ask} disabled={busy || !catalog} leading={<LuZap className="h-4 w-4" />} />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className={cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-2xs", scope ? "border-[#0a84ff]/40 bg-accent-soft text-zinc-100" : "border-line text-zinc-400")}>
@@ -211,27 +223,23 @@ export default function Research({ catalog, bench, scope, onScope, pending, onPe
           {res && (
             <AnimatedContent replay={res} distance={10} duration={0.45} className={cn("transition-opacity", busy && "opacity-50")}>
               <div className="mt-8">
-                <h1 className="text-[22px] font-semibold leading-snug tracking-tight text-zinc-50">{res.question}</h1>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
-                  <span>Routed to <span className="text-zinc-300">{routed?.name || res.docs[0]}</span></span>
-                  {needs.length > 0 && <span>via <span className="text-zinc-300">{needs.slice(0, 2).join(", ").toLowerCase()}</span></span>}
-                  <span className="tabular-nums">{Math.max(1, Math.round(res.ms))} ms in your browser</span>
+                <div className="text-[17px] font-medium leading-snug text-zinc-100">{res.question}</div>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-2xs">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-zinc-300"><LuWaypoints className="h-3 w-3 text-[#0a84ff]" />{routed?.name || res.docs[0]}</span>
+                  {needs.slice(0, 2).map((n) => <span key={n} className="rounded-md border border-line px-2 py-0.5 text-zinc-400">{n}</span>)}
+                  <span className="inline-flex items-center gap-1 px-1 tabular-nums text-zinc-500"><LuClock className="h-3 w-3" />{Math.max(1, Math.round(res.ms))} ms</span>
                 </div>
               </div>
 
-              <Section title="Graph path" className="mt-6" right={<span className="text-2xs text-zinc-500">click a page to open it</span>}>
+              <GraphFacts res={res} catalog={catalog} onSelect={select} />
+
+              <Section title="How the graph got there" className="mt-7">
                 <RouteGraph res={res} catalog={catalog} selected={selected} onSelect={select} />
               </Section>
 
-              <GraphFacts res={res} catalog={catalog} onSelect={select} />
               <div className="mt-7"><Answer res={res} pages={pages} onSelect={select} /></div>
               <div className="mt-7"><Evidence res={res} catalog={catalog} selected={selected} onSelect={select} /></div>
 
-              <p className="mt-6 flex gap-2 text-2xs leading-relaxed text-zinc-500">
-                <LuKeyRound className="mt-px h-3.5 w-3.5 shrink-0" />
-                Same routing, statement and section steps as the Python pipeline, on graphs exported from SelfGraph. Same top 10 pages on 148 of the 150 benchmark questions.
-                <a href="#/method" className="inline-flex shrink-0 items-center text-zinc-300 hover:text-white">Method <LuArrowUpRight className="h-3 w-3" /></a>
-              </p>
             </AnimatedContent>
           )}
         </div>

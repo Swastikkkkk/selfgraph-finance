@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import { LuArrowUpRight, LuDatabase, LuShieldCheck } from "react-icons/lu";
+import { LuArrowUpRight, LuDatabase, LuShieldCheck, LuBuilding2, LuFileText, LuTable, LuFileSearch, LuChevronRight } from "react-icons/lu";
+import { More, Info } from "../components/ui/more.jsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip.jsx";
+import { cn } from "../lib/utils.js";
 import AnimatedContent from "../components/reactbits/AnimatedContent.jsx";
 import { ScrollArea } from "../components/ui/scroll-area.jsx";
-import { Separator } from "../components/ui/separator.jsx";
 import { REPO } from "../lib/present.js";
 
 const NODES = [
@@ -53,12 +55,6 @@ function Schema() {
   );
 }
 
-const STEPS = [
-  ["Find the company", "The catalog graph holds 32 companies with names and tickers. The question names one, or every filing is searched."],
-  ["Walk to the filing", "FILED edges, ranked by the year, quarter, date and form the question asks for."],
-  ["Jump to the statement or section", "HAS_STATEMENT and HAS_SECTION edges point straight at the income statement, balance sheet, cash flow statement, MD&A, segments and more."],
-  ["Search inside that filing only", "BM25 over the chunks SelfGraph stored for that filing, with finance synonyms (capex means purchases of PP&E)."],
-];
 const FEATURES = [
   ["insert.facts", "Catalog, statements, sections and every figure go in as facts with evidence: the page and the line they came from."],
   ["insert.text with source ids", "Each page is a source (doc#p12), so any passage or fact can be traced to its page."],
@@ -76,94 +72,129 @@ const LIMITS = [
   ["Statement tables misread", "Fixed", "Dot leaders (Adobe 2015), oldest-first year columns (Amazon) and labels like \"(PP&E)\" or \"attributable to 3M\" broke the figure parser. When the statement index misses a statement, its heading is found on the page instead."],
   ["Risk factors not found", "Mostly fixed", "The section index missed Item 1A in 26 of 64 annual reports. A heading finder that skips contents pages and cross references finds 62."],
   ["Thin text extraction", "Open", "No LLM key and no spaCy model here, so free-text extraction runs on SelfGraph's regex tier. Figures come from a table parser instead."],
-  ["New companies need a backend", "Fixed", "Add a company on What changed: upload an annual report PDF and a Python function builds the same graph in a few seconds. Fetching by ticker from SEC EDGAR needs a contact email set on the server, as SEC requires."],
+  ["New companies need a backend", "Fixed", "Add a company on What changed: upload an annual report PDF and a Python function builds the same graph in a few seconds."],
   ["Answers are extracted lines", "By design", "Key lines are quoted from the cited pages. Bring your own model for a written answer; its citations are checked against the pages."],
   ["Benchmark grading is automatic", "Open", "Answers are graded by matching numbers and words to the reference answer, which can miss a right answer worded differently."],
 ];
-const GUARDS = [
-  ["Held-out routing", "336 new questions from templates written before any were run. Right filing first on all of them."],
-  ["Company split", "Later rules were written from 16 companies only. Answer accuracy is 0.608 on those and 0.606 on the 16 never looked at."],
-  ["No per-question logic", "Nothing in retrieval reads a question id, a gold page or a gold answer."],
-  ["Reproducible", "make eval reruns every number and make check compares them with the README."],
+
+const FLOW = [
+  { i: LuBuilding2, t: "Company", d: "named in the question" },
+  { i: LuFileText, t: "Filing", d: "right year and form" },
+  { i: LuTable, t: "Statement or section", d: "cash flow, MD&A, risks" },
+  { i: LuFileSearch, t: "Page", d: "search only there" },
 ];
+const PROOF = [
+  ["336 / 336", "held-out questions routed to the right filing", "Templates written before any were run."],
+  ["0.606", "accuracy on 16 companies never looked at", "0.608 on the 16 the rules were written from."],
+  ["0", "question ids, gold pages or gold answers read", "Nothing in retrieval reads them."],
+  ["make eval", "reruns every number", "make check compares them with the README."],
+];
+const HYDRA = [
+  ["84", "filing graphs on a HydraDB node"],
+  ["31 min", "to load 12,013 pages on 4 CPUs"],
+  ["150 / 150", "same top 10 as the embedded run"],
+  ["148 / 150", "same top 10 in your browser"],
+];
+const tone = (st) => (st === "Fixed" ? "border-accent/40 text-zinc-100" : "border-line text-zinc-500");
+
+function Flow() {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const tl = gsap.timeline({ delay: 0.1 });
+    tl.fromTo(el.querySelectorAll("[data-f]"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.15, ease: "power2.out" })
+      .fromTo(el.querySelectorAll("[data-a]"), { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.3, stagger: 0.15 }, 0.25);
+    return () => tl.kill();
+  }, []);
+  return (
+    <div ref={ref} className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] sm:items-center">
+      {FLOW.map((f, i) => (
+        <div key={f.t} className="contents">
+          <div data-f className="flex items-center gap-3 rounded-xl border border-line bg-panel p-4 sm:flex-col sm:items-start">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.05] text-[#0a84ff]"><f.i className="h-[18px] w-[18px]" /></span>
+            <div>
+              <div className="text-sm font-medium text-zinc-100">{f.t}</div>
+              <div className="text-2xs text-zinc-500">{f.d}</div>
+            </div>
+          </div>
+          {i < FLOW.length - 1 && <LuChevronRight data-a className="mx-auto hidden h-4 w-4 text-zinc-600 sm:block" />}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function MethodView() {
   return (
     <ScrollArea className="h-full">
       <div className="mx-auto max-w-5xl px-5 pb-16 pt-8 sm:px-8">
-        <div className="text-2xs font-medium uppercase tracking-wider text-zinc-500">Method</div>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-50">Walk the filing's structure, then search</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-400">
-          Vector search treats a 10-K as 300 loose pages. An analyst opens the right filing, turns to the cash flow statement and reads.
-          SelfGraph stores that structure as a graph and retrieval follows it.
-        </p>
+        <div className="flex items-center gap-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">How it works</h1>
+          <Info>Vector search treats a 10-K as 300 loose pages. An analyst opens the right filing, turns to the statement and reads. SelfGraph stores that structure as a graph and retrieval follows it.</Info>
+        </div>
+        <p className="mt-1 text-sm text-zinc-400">Walk the filing like an analyst, then search.</p>
 
-        <div className="mt-8 rounded-xl border border-line p-5"><Schema /></div>
+        <div className="mt-6"><Flow /></div>
+        <More label="Graph schema" className="mt-4"><div className="mt-3 rounded-xl border border-line p-5"><Schema /></div></More>
 
-        <AnimatedContent selector="[data-step]" stagger={0.07} className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-          {STEPS.map(([t, d], i) => (
-            <div data-step key={t} className="flex gap-4">
-              <span className="font-mono text-xs text-zinc-600">0{i + 1}</span>
-              <div>
-                <div className="text-sm font-medium text-zinc-100">{t}</div>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-400">{d}</p>
-              </div>
-            </div>
-          ))}
-        </AnimatedContent>
-
-        <Separator className="my-10" />
-
-        <div className="text-sm font-medium text-zinc-100">SelfGraph features this uses</div>
-        <AnimatedContent selector="[data-feat]" stagger={0.04} className="mt-4 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 text-sm font-medium text-zinc-100">SelfGraph features used</div>
+        <AnimatedContent selector="[data-feat]" stagger={0.03} className="mt-3 flex flex-wrap gap-2">
           {FEATURES.map(([t, d]) => (
-            <div data-feat key={t} className="bg-canvas p-4">
-              <div className="font-mono text-[11.5px] text-zinc-100">{t}</div>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{d}</p>
-            </div>
+            <Tooltip key={t}>
+              <TooltipTrigger asChild>
+                <button data-feat className="rounded-lg border border-line bg-panel px-3 py-1.5 font-mono text-[11.5px] text-zinc-200 hover:border-zinc-600">{t}</button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-[280px] text-xs leading-relaxed">{d}</TooltipContent>
+            </Tooltip>
           ))}
         </AnimatedContent>
 
-        <Separator className="my-10" />
-
-        <div id="limits" className="text-sm font-medium text-zinc-100">Limitations and fixes</div>
-        <p className="mt-1 text-xs text-zinc-500">What broke while building this, and what is still open.</p>
-        <div className="mt-4 divide-y divide-line rounded-xl border border-line">
+        <div id="limits" className="mt-10 text-sm font-medium text-zinc-100">Limitations and fixes</div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {LIMITS.map(([t, st, d]) => (
-            <div key={t} className="grid gap-2 px-4 py-3 text-xs sm:grid-cols-[220px_96px_1fr] sm:gap-4">
-              <div className="text-zinc-200">{t}</div>
-              <div><span className={st === "Fixed" ? "text-accent" : "text-zinc-500"}>{st}</span></div>
-              <p className="leading-relaxed text-zinc-400">{d}</p>
+            <div key={t} className="rounded-xl border border-line bg-panel px-4 py-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-xs text-zinc-200">{t}</div>
+                <span className={cn("shrink-0 rounded-md border px-1.5 py-0.5 text-2xs", tone(st))}>{st}</span>
+              </div>
+              <More label="Details" className="mt-1.5"><p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{d}</p></More>
             </div>
           ))}
         </div>
 
-        <Separator className="my-10" />
-
-        <div className="grid gap-10 lg:grid-cols-2">
+        <div className="mt-10 grid gap-8 lg:grid-cols-2">
           <div>
             <div className="flex items-center gap-2 text-sm font-medium text-zinc-100"><LuShieldCheck className="h-4 w-4 text-[#0a84ff]" /> Not tuned to the test</div>
-            <dl className="mt-4 divide-y divide-line">
-              {GUARDS.map(([t, d]) => (
-                <div key={t} className="grid grid-cols-[140px_1fr] gap-4 py-3 text-xs">
-                  <dt className="text-zinc-300">{t}</dt>
-                  <dd className="leading-relaxed text-zinc-400">{d}</dd>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {PROOF.map(([n, l, tip]) => (
+                <div key={l} className="rounded-xl border border-line bg-panel px-4 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="font-semibold tabular-nums text-zinc-50 text-lg">{n}</div>
+                    <Info>{tip}</Info>
+                  </div>
+                  <div className="mt-0.5 text-2xs leading-snug text-zinc-500">{l}</div>
                 </div>
               ))}
-            </dl>
+            </div>
           </div>
           <div>
-            <div className="flex items-center gap-2 text-sm font-medium text-zinc-100"><LuDatabase className="h-4 w-4 text-[#0a84ff]" /> On HydraDB, and what this site runs</div>
-            <p className="mt-4 text-xs leading-relaxed text-zinc-400">
-              The benchmark runs every graph on a HydraDB node built from source: the catalog and all 84 page graphs, each filing in its own
-              tenant scope. 12,013 pages load in 31 minutes on 4 CPU cores and give the same top 10 pages as the embedded run on all 150 questions.
-            </p>
-            <p className="mt-3 text-xs leading-relaxed text-zinc-400">
-              A database node doesn't fit free static hosting, so this site serves the same graphs as static files and runs routing and search in
-              your browser. It matches the Python pipeline's top 10 on 148 of 150 questions. Benchmark numbers come only from the Python run.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-4 text-xs">
-              <a href={REPO} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-zinc-200 hover:text-white">Code and harness <LuArrowUpRight className="h-3.5 w-3.5" /></a>
+            <div className="flex items-center gap-2 text-sm font-medium text-zinc-100"><LuDatabase className="h-4 w-4 text-[#0a84ff]" /> On HydraDB</div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {HYDRA.map(([n, l]) => (
+                <div key={l} className="rounded-xl border border-line bg-panel px-4 py-3">
+                  <div className="text-lg font-semibold tabular-nums text-zinc-50">{n}</div>
+                  <div className="mt-0.5 text-2xs leading-snug text-zinc-500">{l}</div>
+                </div>
+              ))}
+            </div>
+            <More label="Why the site runs in your browser" className="mt-3">
+              <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                A database node doesn't fit free static hosting, so the site serves the same graphs as static files and runs routing and search
+                in your browser. Benchmark numbers come only from the Python run on HydraDB.
+              </p>
+            </More>
+            <div className="mt-4 flex flex-wrap gap-4 text-xs">
+              <a href={REPO} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-zinc-200 hover:text-white">Code <LuArrowUpRight className="h-3.5 w-3.5" /></a>
               <a href={REPO + "/tree/main/results"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-zinc-200 hover:text-white">Raw results <LuArrowUpRight className="h-3.5 w-3.5" /></a>
             </div>
           </div>

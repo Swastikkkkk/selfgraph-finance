@@ -2,9 +2,10 @@
 // every figure is a fact with its page as evidence, a restated number supersedes the old one (which stays in
 // history), figures two reports agree on are certified, and the risk register is diffed report by report.
 import { useEffect, useMemo, useState } from "react";
-import { LuBadgeCheck, LuHistory, LuPlus, LuMinus, LuSearch, LuArrowUpRight, LuArrowDownRight } from "react-icons/lu";
+import { LuBadgeCheck, LuHistory, LuPlus, LuMinus, LuSearch, LuArrowUpRight, LuArrowDownRight, LuArrowRight, LuFileText, LuTable } from "react-icons/lu";
 import { Input } from "../components/ui/input.jsx";
-import { Badge } from "../components/ui/badge.jsx";
+import { Info, More } from "../components/ui/more.jsx";
+import CountUp from "../components/reactbits/CountUp.jsx";
 import { ScrollArea } from "../components/ui/scroll-area.jsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip.jsx";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "../components/ui/dialog.jsx";
@@ -129,42 +130,64 @@ export default function ChangesView({ catalog }) {
           {!data ? <div className="text-sm text-zinc-500">Loading the graph</div> : (
             <AnimatedContent key={slug} selector="[data-reveal]" stagger={0.06}>
               <header data-reveal>
-                <div className="text-2xs uppercase tracking-[0.12em] text-zinc-500">What changed</div>
-                <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-50">{data.company}</h1>
-                <p className="mt-1.5 text-sm text-zinc-400">
-                  {data.filings.length} annual {data.filings.length === 1 ? "report" : "reports"}, FY{data.filings[0].fiscal_year}{data.filings.length > 1 ? `–${data.filings.at(-1).fiscal_year}` : ""}.
-                  {" "}{stats.figures} figures, each a graph fact cited to its page.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Badge variant="outline"><LuBadgeCheck className="mr-1 h-3 w-3 text-accent" />{stats.certified} certified: two reports state the same number</Badge>
-                  <Badge variant="outline"><LuHistory className="mr-1 h-3 w-3 text-accent" />{stats.restated} restated</Badge>
+                <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">{data.company}</h1>
+                <div className="mt-1 text-xs text-zinc-500">FY{data.filings[0].fiscal_year}{data.filings.length > 1 ? `–${data.filings.at(-1).fiscal_year}` : ""}</div>
+                <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {[
+                    { n: data.filings.length, l: data.filings.length === 1 ? "report" : "reports", i: LuFileText, tip: "Annual 10-K reports read into the graph." },
+                    { n: stats.figures, l: "figures", i: LuTable, tip: "Each one is a graph fact cited to its page. Read by a table parser, not a model, so a row can be missed." },
+                    { n: stats.certified, l: "certified", i: LuBadgeCheck, tip: "Two reports state the same number for the same year." },
+                    { n: stats.restated, l: "restated", i: LuHistory, tip: "A later report changed the number. Both are kept." },
+                  ].map((t) => (
+                    <div key={t.l} className="rounded-xl border border-line bg-panel px-4 py-3">
+                      <div className="flex items-center justify-between text-zinc-500"><t.i className="h-3.5 w-3.5" /><Info>{t.tip}</Info></div>
+                      <div className="mt-2 text-2xl font-semibold tabular-nums text-zinc-50"><CountUp to={t.n} duration={1} /></div>
+                      <div className="text-2xs text-zinc-500">{t.l}</div>
+                    </div>
+                  ))}
                 </div>
               </header>
 
               {restated.length > 0 && (
                 <section data-reveal className="mt-8">
-                  <h2 className="text-sm font-medium text-zinc-100">Restated numbers</h2>
-                  <p className="mt-1 text-xs text-zinc-500">A later report gave a different number for the same year. The graph kept both: the new one is current, the old one is retired, not deleted.</p>
-                  <div className="mt-3 divide-y divide-line rounded-lg border border-line bg-panel">
-                    {restated.map(({ k, y, f }) => (
-                      <div key={k + y} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-xs">
-                        <div className="w-44 shrink-0 text-zinc-200">{LABEL[k]}, FY{y}</div>
-                        {f.history.map((h, i) => (
-                          <button key={i} onClick={() => open(h.stated_in[0].doc, h.stated_in[0].page, LABEL[k], h.current ? "Current" : "Retired", h.usd_m)}
-                            className={cn("flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-left hover:bg-white/[0.04]", !h.current && "opacity-70")}>
-                            <span className={cn("tabular-nums", h.current ? "text-zinc-50" : "text-zinc-400 line-through")}>{exact(h.usd_m)}</span>
-                            <span className="text-2xs text-zinc-500">in {h.stated_in.map((s) => docYear(data.filings, s.doc)?.name || s.doc).join(", ")}</span>
-                          </button>
-                        ))}
-                      </div>
-                    ))}
+                  <div className="flex items-center gap-1.5">
+                    <h2 className="text-sm font-medium text-zinc-100">Restated</h2>
+                    <Info>A later report gave a different number for the same year. The new one is current, the old one stays in history.</Info>
+                  </div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {restated.map(({ k, y, f }) => {
+                      const old = f.history.find((h) => !h.current), cur = f.history.find((h) => h.current);
+                      if (!old || !cur) return null;
+                      const d = cur.usd_m - old.usd_m;
+                      const nm = (h) => docYear(data.filings, h.stated_in[0].doc)?.name || h.stated_in[0].doc;
+                      return (
+                        <div key={k + y} className="rounded-xl border border-line bg-panel p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="text-xs text-zinc-300">{LABEL[k]} · FY{y}</div>
+                            <span className="rounded-md border border-line px-1.5 py-0.5 text-2xs tabular-nums text-zinc-300">{d > 0 ? "+" : "−"}{exact(Math.abs(d))}</span>
+                          </div>
+                          <div className="mt-3 flex items-center gap-3">
+                            <Tooltip><TooltipTrigger asChild>
+                              <button onClick={() => open(old.stated_in[0].doc, old.stated_in[0].page, LABEL[k], "Retired", old.usd_m)} className="text-lg tabular-nums text-zinc-500 line-through hover:text-zinc-300">{exact(old.usd_m)}</button>
+                            </TooltipTrigger><TooltipContent>{nm(old)}, p.{old.stated_in[0].page + 1}</TooltipContent></Tooltip>
+                            <LuArrowRight className="h-4 w-4 text-accent" />
+                            <Tooltip><TooltipTrigger asChild>
+                              <button onClick={() => open(cur.stated_in[0].doc, cur.stated_in[0].page, LABEL[k], "Current", cur.usd_m)} className="text-lg font-semibold tabular-nums text-zinc-50 hover:text-white">{exact(cur.usd_m)}</button>
+                            </TooltipTrigger><TooltipContent>{nm(cur)}, p.{cur.stated_in[0].page + 1}</TooltipContent></Tooltip>
+                          </div>
+                          <div className="mt-1 text-2xs text-zinc-500">{nm(old)} → {nm(cur)}</div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </section>
               )}
 
               <section data-reveal className="mt-8">
-                <h2 className="text-sm font-medium text-zinc-100">Figures by fiscal year</h2>
-                <p className="mt-1 text-xs text-zinc-500">Read from the income statement, balance sheet and cash flow statement. Click a number to open its page.</p>
+                <div className="flex items-center gap-1.5">
+                  <h2 className="text-sm font-medium text-zinc-100">Figures</h2>
+                  <Info>From the income statement, balance sheet and cash flow statement. Click a number to open its page.</Info>
+                </div>
                 <div className="mt-3 overflow-x-auto rounded-lg border border-line bg-panel">
                   <table className="w-full text-xs">
                     <thead>
@@ -228,10 +251,12 @@ export default function ChangesView({ catalog }) {
               </section>
 
               <section data-reveal className="mt-8">
-                <h2 className="text-sm font-medium text-zinc-100">Risk factors, report by report</h2>
-                <p className="mt-1 text-xs text-zinc-500">Item 1A is one source in the graph, replaced by each new report. SelfGraph's source diff lists the risks a report added and the ones it stopped naming.</p>
-                {data.risks.length === 0 ? <div className="mt-3 text-xs text-zinc-500">No Item 1A section was found in these reports.</div> : (
-                  <ol className="mt-3 space-y-3">
+                <div className="flex items-center gap-1.5">
+                  <h2 className="text-sm font-medium text-zinc-100">Risk factors</h2>
+                  <Info>Item 1A is replaced by each new report. The source diff shows risks added and dropped. A risk counts when its terms appear twice or more.</Info>
+                </div>
+                {data.risks.length === 0 ? <div className="mt-3 text-xs text-zinc-500">No Item 1A found.</div> : (
+                  <ol className="relative mt-4 ml-2 border-l border-line">
                     {data.risks.map((e, i) => {
                       const name = docYear(data.filings, e.doc)?.name || e.doc;
                       const chip = (t, kind) => {
@@ -247,27 +272,31 @@ export default function ChangesView({ catalog }) {
                           </button>
                         );
                       };
+                      const kept = Object.keys(e.hits).sort();
                       return (
-                        <li key={e.doc} className="rounded-lg border border-line bg-panel p-4">
-                          <div className="flex items-baseline justify-between gap-3">
-                            <div className="text-xs font-medium text-zinc-100">{name}</div>
-                            <div className="text-2xs text-zinc-500">{i === 0 ? `${Object.keys(e.hits).length} risks named` : `${e.added.length} new, ${e.retired.length} dropped, ${e.kept.length} kept`}</div>
+                        <li key={e.doc} className="relative pb-5 pl-5 last:pb-0">
+                          <span className={cn("absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full border-2 border-canvas", i === 0 || e.added.length || e.retired.length ? "bg-accent" : "bg-zinc-600")} />
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-medium text-zinc-100">{name}</span>
+                            {i === 0 ? <span className="text-2xs text-zinc-500">{kept.length} risks</span> : (<>
+                              <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-zinc-300"><LuPlus className="h-3 w-3 text-accent" />{e.added.length}</span>
+                              <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-zinc-500"><LuMinus className="h-3 w-3" />{e.retired.length}</span>
+                            </>)}
                           </div>
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            {i === 0 ? Object.keys(e.hits).sort().map((t) => chip(t, "kept"))
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {i === 0 ? kept.slice(0, 6).map((t) => chip(t, "kept"))
                               : [...e.added.map((t) => chip(t, "add")), ...e.retired.map((t) => chip(t, "drop"))]}
-                            {i > 0 && !e.added.length && !e.retired.length && <span className="text-2xs text-zinc-500">Same risks as the report before.</span>}
+                            {i > 0 && !e.added.length && !e.retired.length && <span className="text-2xs text-zinc-500">No change</span>}
                           </div>
+                          {i === 0 && kept.length > 6 && (
+                            <More label={`${kept.length - 6} more`} className="mt-2"><div className="flex flex-wrap gap-1.5">{kept.slice(6).map((t) => chip(t, "kept"))}</div></More>
+                          )}
                         </li>
                       );
                     })}
                   </ol>
                 )}
               </section>
-              <p data-reveal className="mt-8 text-2xs leading-relaxed text-zinc-600">
-                Figures are read by a table parser, not a model, and can miss a row. A risk counts when its terms appear twice or more in Item 1A.
-                Graph check before this page was exported: {data.answerable.verdict}, {data.graph.entities} entities, {data.graph.relations} current relations.
-              </p>
             </AnimatedContent>
           )}
         </div>

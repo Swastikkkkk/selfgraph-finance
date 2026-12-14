@@ -4,10 +4,10 @@ import { expand, STATEMENT_NAMES } from "./retrieval.js";
 export const REPO = "https://github.com/Swastikkkkk/selfgraph-finance";
 
 export const START = [
-  "What is the FY2018 capital expenditure amount (in USD millions) for 3M? Use the cash flow statement.",
+  "What was Adobe's free cash flow in FY2017?",
+  "What was 3M's capital expenditure in FY2018?",
   "What drove the change in AMD's gross margin in FY2022?",
   "Does Paypal have positive working capital based on FY2022 data?",
-  "What are the geographies that Pepsico primarily operates in as of FY2022?",
 ];
 
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
