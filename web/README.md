@@ -20,3 +20,5 @@ Hosted vs local: the benchmark runs every graph on a HydraDB node (or embedded K
 ## Launch video
 
 Put the launch video in `web/public/video/` as `launch-16x9.mp4` (and optionally `launch-9x16.mp4` and `launch-poster.jpg`), or set a YouTube id in `src/lib/media.js`. The home page, the top bar's Watch button and the video section show up once one of them exists, and stay hidden until then.
+
+The voiceover on `launch-9x16.mp4` is generated locally with the open-source Kokoro TTS model (Apache-2.0, voice `af_heart`), one line per on-screen caption.

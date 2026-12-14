@@ -1,23 +1,31 @@
-// Landing story for a first-time visitor: ask, the problem, the fix, the proof, then what else it does.
-// Every example here is real: the Adobe answers come from the shipped graph, the wrong-year hits are
-// FinanceBench question 00591 in data/benchmark.json, and the scores are the README results.
-import { useEffect, useLayoutEffect, useRef } from "react";
+// Landing page: what it is, who it is for, how accurate it is, then a guided way in.
+// Every example is real: the Adobe answers come from the shipped graph, the wrong-year hits are FinanceBench
+// question 00591 in data/benchmark.json, the scores are the README results, and the use-case questions are
+// benchmark questions.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BentoGrid, BentoGridItem } from "../components/aceternity/bento-grid.jsx";
 import { GridBackground } from "../components/aceternity/background-grid.jsx";
-import { HeroVideoDialog, VideoPlayer } from "../components/aceternity/hero-video-dialog.jsx";
-import { HoverBorderGradient } from "../components/aceternity/hover-border-gradient.jsx";
-import { Timeline } from "../components/aceternity/timeline.jsx";
+import { HeroVideoDialog, VideoModal } from "../components/aceternity/hero-video-dialog.jsx";
+import { PlaceholdersAndVanishInput } from "../components/aceternity/placeholders-and-vanish-input.jsx";
+import BlurText from "../components/reactbits/BlurText.jsx";
+import RotatingText from "../components/reactbits/RotatingText.jsx";
+import SpotlightCard from "../components/reactbits/SpotlightCard.jsx";
+import LogoLoop from "../components/reactbits/LogoLoop.jsx";
+import Magnet from "../components/reactbits/Magnet.jsx";
+import WordReveal from "../components/reactbits/WordReveal.jsx";
+import DotGrid from "../components/reactbits/DotGrid.jsx";
+import Ring from "../components/reactbits/Ring.jsx";
+import Reveal from "../components/reactbits/Reveal.jsx";
 import { JOURNEY } from "../lib/journey.js";
 import { useLaunchVideo } from "../lib/media.js";
+import { loadCatalog } from "../lib/data.js";
 import gsap from "gsap";
 import {
-  LuArrowRight, LuBuilding2, LuCalendarDays, LuCheck, LuFileText, LuGithub, LuRotateCcw,
-  LuSearch, LuSheet, LuWaypoints, LuX, LuZap, LuPlus, LuPlay, LuArrowDown, LuTerminal, LuArrowUpRight,
-  LuMessageSquareText, LuHistory, LuChartColumn,
+  LuArrowRight, LuBuilding2, LuCalendarDays, LuCheck, LuFileText, LuRotateCcw,
+  LuSearch, LuSheet, LuWaypoints, LuX, LuZap, LuPlus, LuPlay, LuTerminal, LuArrowUpRight,
+  LuMessageSquareText, LuHistory, LuChartColumn, LuTrendingUp, LuLandmark, LuScale, LuBriefcase,
+  LuGraduationCap, LuFileSearch,
 } from "react-icons/lu";
-import { PlaceholdersAndVanishInput } from "../components/aceternity/placeholders-and-vanish-input.jsx";
-import CountUp from "../components/reactbits/CountUp.jsx";
-import Reveal from "../components/reactbits/Reveal.jsx";
 import { ScrollArea } from "../components/ui/scroll-area.jsx";
 import { Button } from "../components/ui/button.jsx";
 import { REPO, START } from "../lib/present.js";
@@ -126,53 +134,8 @@ function WrongYear() {
   );
 }
 
-const STEPS = [
-  { i: LuBuilding2, t: "Find the company" },
-  { i: LuCalendarDays, t: "Pick the year" },
-  { i: LuSheet, t: "Open the right table" },
-  { i: LuFileText, t: "Quote the page" },
-];
 
-function Steps() {
-  const show = (tl, el) => tl.fromTo(el.querySelectorAll("[data-line]"), { scaleX: 0 }, { scaleX: 1, duration: 0.3, stagger: 0.12, transformOrigin: "left center" }, 0.2);
-  return (
-    <Reveal onShow={show} stagger={0.12} className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      {STEPS.map((s, k) => (
-        <div key={s.t} data-r className="relative rounded-2xl border border-line bg-panel p-5">
-          <div className="text-2xs tabular-nums text-zinc-600">{k + 1}</div>
-          <s.i className="mt-3 h-6 w-6 text-[#0a84ff]" />
-          <div className="mt-3 text-sm font-medium text-zinc-100">{s.t}</div>
-          {k < STEPS.length - 1 && <div data-line className="absolute -right-3 top-1/2 hidden h-px w-3 bg-zinc-700 md:block" />}
-        </div>
-      ))}
-    </Reveal>
-  );
-}
 
-const BARS = [["SelfGraph", 61, true], ["Normal AI search", 35], ["Keyword search", 18]];
-
-function Proof() {
-  const show = (tl, el) => tl.fromTo(el.querySelectorAll("[data-bar]"), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out", stagger: 0.1, transformOrigin: "left center" }, 0.1);
-  return (
-    <Reveal onShow={show} className="mx-auto max-w-2xl">
-      <div data-r className="text-center">
-        <CountUp to={61} suffix="%" duration={1.4} className="text-7xl font-semibold tracking-tight text-zinc-50 tabular-nums sm:text-8xl" />
-        <div className="mt-2 text-sm text-zinc-400">of answers right</div>
-      </div>
-      <div data-r className="mt-10 space-y-3">
-        {BARS.map(([n, v, main]) => (
-          <div key={n} className="grid grid-cols-[120px_1fr_44px] items-center gap-3 sm:grid-cols-[150px_1fr_48px]">
-            <span className={cn("text-xs", main ? "font-medium text-zinc-50" : "text-zinc-400")}>{n}</span>
-            <div className="h-8 rounded-md bg-white/[0.04]"><div data-bar className={cn("h-8 rounded-md", main ? "bg-[#0a84ff]" : "bg-zinc-700")} style={{ width: `${v}%` }} /></div>
-            <span className={cn("text-right text-sm tabular-nums", main ? "font-semibold text-zinc-50" : "text-zinc-400")}>{v}%</span>
-          </div>
-        ))}
-      </div>
-      <p data-r className="mt-6 text-center text-2xs text-zinc-600">FinanceBench: 150 real analyst questions over 84 reports. No GPU, no paid model.</p>
-      <div data-r className="mt-4 text-center"><a href="#/benchmark" className="inline-flex items-center gap-1 text-xs text-zinc-300 hover:text-zinc-50">See the full results <LuArrowRight className="h-3 w-3" /></a></div>
-    </Reveal>
-  );
-}
 
 function Corrected() {
   return (
@@ -196,18 +159,6 @@ function Corrected() {
   );
 }
 
-const SELFGRAPH = "https://github.com/hydra-db/selfgraph";
-const ICONS = { research: LuMessageSquareText, changes: LuHistory, benchmark: LuChartColumn, method: LuWaypoints };
-
-function Head({ kicker, title, line, id }) {
-  return (
-    <Reveal stagger={0.08} className="mx-auto max-w-2xl text-center">
-      {kicker && <div data-r id={id} className="scroll-mt-20 text-2xs font-medium uppercase tracking-wider text-zinc-500">{kicker}</div>}
-      <h2 data-r className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-4xl">{title}</h2>
-      {line && <p data-r className="mx-auto mt-3 max-w-lg text-sm text-zinc-400 sm:text-base">{line}</p>}
-    </Reveal>
-  );
-}
 
 // Small pictures for the path cards, so each tile shows what you will find behind it.
 function MiniAsk() {
@@ -261,192 +212,283 @@ function MiniGraph() {
 const MINI = { research: MiniAsk, changes: MiniChange, benchmark: MiniBars, method: MiniGraph };
 const SPAN = { research: "md:col-span-2", changes: "md:col-span-1", benchmark: "md:col-span-1", method: "md:col-span-2" };
 
-function VideoThumb({ video }) {
-  if (video.poster) return <img src={video.poster} alt="" className="aspect-video w-full object-cover" />;
+
+const SELFGRAPH = "https://github.com/hydra-db/selfgraph";
+const ICONS = { research: LuMessageSquareText, changes: LuHistory, benchmark: LuChartColumn, method: LuWaypoints };
+const SHORT = {
+  research: "Number, path and page.",
+  changes: "32 companies, year by year.",
+  benchmark: "150 real analyst questions.",
+  method: "The graph behind it.",
+};
+
+function Title({ children, sub, center }) {
   return (
-    <div className="relative flex aspect-video w-full flex-col justify-end overflow-hidden bg-panel p-6 sm:p-10">
-      <GridBackground dots />
-      <div className="relative">
-        <div className="text-2xs font-medium uppercase tracking-wider text-zinc-500">Launch video</div>
-        <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-4xl">Ask a question.<br />Get the right number.</div>
-        <div className="mt-2 text-sm text-zinc-400">SelfGraph Finance in about 50 seconds</div>
+    <div className={cn("max-w-2xl", center && "mx-auto text-center")}>
+      <BlurText as="h2" text={children} className="text-3xl font-semibold tracking-tight text-zinc-50 sm:text-[2.6rem] sm:leading-[1.1]" />
+      {sub && <Reveal><p data-r className={cn("mt-3 text-base text-zinc-400", center && "mx-auto")}>{sub}</p></Reveal>}
+    </div>
+  );
+}
+
+// Who uses it: each card is a real benchmark question, one tap away.
+const USES = [
+  { i: LuTrendingUp, t: "Equity research", q: "What drove the change in AMD's gross margin in FY2022?" },
+  { i: LuLandmark, t: "Credit and lending", q: "Does Paypal have positive working capital based on FY2022 data?" },
+  { i: LuScale, t: "Risk and legal review", q: "Has Boeing reported any materially important ongoing legal battles from FY2022?" },
+  { i: LuBriefcase, t: "Investing", q: "Is Verizon a capital intensive business based on FY 2022 data?" },
+  { i: LuFileSearch, t: "Audit and restatements", href: "#/changes", q: "Which numbers did a company correct a year later?" },
+  { i: LuGraduationCap, t: "Learning finance", q: "What was Adobe's free cash flow in FY2017?" },
+];
+
+function Uses({ onAsk }) {
+  return (
+    <Reveal stagger={0.06} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {USES.map((u) => (
+        <div key={u.t} data-r>
+          <SpotlightCard as="button" onClick={() => (u.href ? (location.hash = u.href) : onAsk(u.q))}
+            className="h-full w-full p-5 text-left transition-colors hover:border-white/15">
+            <div className="flex items-center justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-canvas"><u.i className="h-5 w-5 text-zinc-200" /></span>
+              <LuArrowUpRight className="h-4 w-4 text-zinc-600 transition-all group-hover/spot:-translate-y-0.5 group-hover/spot:translate-x-0.5 group-hover/spot:text-zinc-200" />
+            </div>
+            <div className="mt-5 text-[15px] font-medium text-zinc-50">{u.t}</div>
+            <div className="mt-2 text-[13px] leading-snug text-zinc-500 group-hover/spot:text-zinc-300">"{u.q}"</div>
+          </SpotlightCard>
+        </div>
+      ))}
+    </Reveal>
+  );
+}
+
+// Accuracy at a glance: three rings, then the head-to-head.
+const RINGS = [
+  { v: 61, t: "answers right", s: "150 analyst questions", main: true },
+  { v: 90, t: "right report first", s: "normal AI search: 45%" },
+  { v: 100, t: "on 336 new questions", s: "right report, never tuned on" },
+];
+const VERSUS = [["SelfGraph", 61, true], ["Normal AI search", 35], ["Keyword search", 18]];
+
+function Accuracy() {
+  const show = (tl, el) => tl.fromTo(el.querySelectorAll("[data-bar]"), { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "power3.out", stagger: 0.12, transformOrigin: "left center" }, 0.2);
+  return (
+    <div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {RINGS.map((r, k) => (
+          <SpotlightCard key={r.t} className="flex flex-col items-center px-5 py-7 text-center">
+            <Ring value={r.v} main={r.main} delay={k * 0.15} />
+            <div className="mt-4 text-sm font-medium text-zinc-100">{r.t}</div>
+            <div className="mt-1 text-xs text-zinc-500">{r.s}</div>
+          </SpotlightCard>
+        ))}
       </div>
+      <Reveal onShow={show} className="mt-4 rounded-2xl border border-line bg-panel p-5 sm:p-6">
+        <div data-r className="mb-4 flex items-center justify-between gap-3 text-xs">
+          <span className="text-zinc-400">Answers right, same model for all</span>
+          <a href="#/benchmark" className="inline-flex items-center gap-1 text-zinc-300 hover:text-zinc-50">Full results <LuArrowRight className="h-3 w-3" /></a>
+        </div>
+        <div data-r className="space-y-2.5">
+          {VERSUS.map(([n, v, main]) => (
+            <div key={n} className="grid grid-cols-[112px_1fr_40px] items-center gap-3 sm:grid-cols-[150px_1fr_48px]">
+              <span className={cn("text-xs", main ? "font-medium text-zinc-50" : "text-zinc-500")}>{n}</span>
+              <div className="h-3 rounded-full bg-white/[0.04]"><div data-bar className={cn("h-3 rounded-full", main ? "bg-[#0a84ff]" : "bg-zinc-700")} style={{ width: `${v}%` }} /></div>
+              <span className={cn("text-right text-sm tabular-nums", main ? "font-semibold text-zinc-50" : "text-zinc-500")}>{v}%</span>
+            </div>
+          ))}
+        </div>
+      </Reveal>
+    </div>
+  );
+}
+
+function Companies({ onAsk }) {
+  const [names, setNames] = useState([]);
+  useEffect(() => {
+    loadCatalog().then((c) => {
+      const by = new Map();
+      for (const f of c.filings) if (!by.has(f.company)) by.set(f.company, f.sector);
+      setNames([...by.entries()]);
+    });
+  }, []);
+  if (!names.length) return <div className="h-[92px]" />;
+  const half = Math.ceil(names.length / 2);
+  const chip = ([n, s]) => (
+    <button onClick={() => onAsk(`What was ${n}'s total revenue?`)}
+      className="flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-panel px-3.5 py-1.5 text-sm text-zinc-300 transition-colors hover:border-white/20 hover:text-zinc-50">
+      <LuBuilding2 className="h-3.5 w-3.5 text-zinc-500" />{n}{s && <span className="text-2xs text-zinc-600">{s}</span>}
+    </button>
+  );
+  return (
+    <div className="space-y-3">
+      <LogoLoop items={names.slice(0, half)} render={chip} speed={55} />
+      <LogoLoop items={names.slice(half)} render={chip} speed={60} reverse />
     </div>
   );
 }
 
 export default function Home({ onAsk }) {
   const video = useLaunchVideo();
+  const [play, setPlay] = useState(false);
   const addCompany = () => { sessionStorage.setItem("sg-open-add", "1"); location.hash = "#/changes"; };
-  const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   useEffect(() => { document.title = "SelfGraph Finance: ask an annual report, get the right number"; }, []);
-
-  const STORY = [
-    { id: "problem", kicker: "The problem", title: "Normal AI search grabs the wrong year.", line: "Reports from different years look almost the same.", content: <WrongYear /> },
-    { id: "fix", kicker: "The fix", title: "Narrow down first, like an analyst.", line: "Then search only the pages that matter.", content: <Steps /> },
-    { id: "proof", kicker: "The proof", title: "It gets more answers right.", line: "Same questions, same reports, same model for every system.", content: <Proof /> },
-    { id: "bonus", kicker: "Bonus", title: "Companies fix old numbers. You see both.", line: "A later report can restate a figure. Both versions are kept.", content: <Corrected /> },
-  ];
 
   return (
     <ScrollArea className="h-full">
-      {/* 1. Hero: what it is and the one thing to do */}
-      <section className="relative">
-        <GridBackground />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-10 pt-12 sm:px-8 lg:min-h-[calc(100vh-48px)] lg:grid-cols-[1.1fr_1fr] lg:py-10">
-          <Reveal stagger={0.1}>
-            <div data-r>
-              <HoverBorderGradient as="button" onClick={() => jump("what")} className="px-3 py-1 text-2xs text-zinc-300">
-                Built on SelfGraph and HydraDB <LuArrowDown className="h-3 w-3" />
-              </HoverBorderGradient>
-            </div>
-            <h1 data-r className="mt-5 text-4xl font-semibold leading-[1.06] tracking-tight text-zinc-50 sm:text-5xl xl:text-[3.6rem]">Ask a question.<br />Get the right number.</h1>
-            <p data-r className="mt-4 max-w-md text-base text-zinc-400">Research US company annual reports and see the exact page every answer came from.</p>
-            <div data-r className="mt-7 max-w-xl">
-              <PlaceholdersAndVanishInput placeholders={START} onSubmit={(q) => q.trim() && onAsk(q.trim())} leading={<LuZap className="h-4 w-4" />} />
-            </div>
-            <div data-r className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-2xs text-zinc-600">Try</span>
-              {TRY.map(([l, q]) => (
-                <button key={l} onClick={() => onAsk(q)} className="rounded-full border border-line bg-canvas/60 px-3 py-1 text-xs text-zinc-400 hover:border-white/20 hover:text-zinc-100">{l}</button>
-              ))}
-            </div>
-            <div data-r className="mt-8 flex flex-wrap items-center gap-3">
-              <Button asChild><a href="#/research">Start with step 1 <LuArrowRight /></a></Button>
-              {video
-                ? <Button variant="outline" onClick={() => jump("video")}><LuPlay /> Watch the video</Button>
-                : <Button variant="outline" onClick={() => jump("path")}>Take the tour <LuArrowDown /></Button>}
-            </div>
-          </Reveal>
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <DotGrid />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-12 pt-12 sm:px-8 lg:min-h-[calc(100vh-48px)] lg:grid-cols-[1.1fr_1fr] lg:py-10">
+          <div>
+            <Reveal><div data-r className="flex items-center gap-2 text-xs text-zinc-500">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0a84ff]" /> Open source research for SEC annual reports
+            </div></Reveal>
+            <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.05] tracking-tight text-zinc-50 sm:text-5xl xl:text-[3.6rem]">
+              <BlurText text="Ask any annual report." className="block" />
+              <span className="block text-zinc-500">
+                <BlurText text="Get the right" start={0.3} />{" "}
+                <RotatingText words={["number.", "year.", "page.", "proof."]} className="text-zinc-50" />
+              </span>
+            </h1>
+            <Reveal stagger={0.1}>
+              <div data-r className="mt-8 max-w-xl">
+                <PlaceholdersAndVanishInput placeholders={START} onSubmit={(q) => q.trim() && onAsk(q.trim())} leading={<LuZap className="h-4 w-4" />} />
+              </div>
+              <div data-r className="mt-3 flex flex-wrap items-center gap-2">
+                {TRY.map(([l, q]) => (
+                  <button key={l} onClick={() => onAsk(q)} className="rounded-full border border-line bg-canvas/70 px-3 py-1 text-xs text-zinc-400 backdrop-blur hover:border-white/20 hover:text-zinc-100">{l}</button>
+                ))}
+              </div>
+              <div data-r className="mt-8 flex flex-wrap items-center gap-3">
+                <Magnet><Button size="lg" asChild><a href="#/research">Start asking <LuArrowRight /></a></Button></Magnet>
+                {video && (
+                  <button onClick={() => setPlay(true)} className="group flex items-center gap-3 rounded-full py-1 pl-1 pr-4 text-sm text-zinc-300 hover:text-zinc-50">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel transition-transform group-hover:scale-105"><LuPlay className="ml-0.5 h-4 w-4" /></span>
+                    Watch, 51 seconds
+                  </button>
+                )}
+              </div>
+            </Reveal>
+          </div>
           <PathDemo />
         </div>
-        <button onClick={() => jump("what")} className="relative mx-auto mb-6 hidden items-center gap-1.5 text-2xs text-zinc-600 hover:text-zinc-300 lg:flex">
-          Scroll for the tour <LuArrowDown className="h-3 w-3" />
-        </button>
+        {video && <VideoModal open={play} onClose={() => setPlay(false)} video={video} portrait={video.onlyPortrait} />}
       </section>
 
-      {/* 2. What this is, in three lines */}
-      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
-        <Head id="what" kicker="In one minute" title="What is SelfGraph Finance?" />
-        <Reveal stagger={0.1} className="mt-10 grid gap-3 md:grid-cols-3">
-          {[
-            [LuFileText, "What it is", "A research tool for SEC annual reports. 84 reports from 32 companies are loaded, and you can add any US company by ticker."],
-            [LuSearch, "What it does", "It answers questions about a company's numbers and shows the path it took: company, year, table, page."],
-            [LuCheck, "Why trust it", "Every answer cites a page you can open. On 150 analyst questions it gets 61% right, normal AI search gets 35%."],
-          ].map(([I, t, d]) => (
-            <div key={t} data-r className="rounded-2xl border border-line bg-panel p-5">
-              <I className="h-5 w-5 text-zinc-300" />
-              <div className="mt-4 text-sm font-semibold text-zinc-50">{t}</div>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{d}</p>
+      {/* Coverage strip */}
+      <section className="border-y border-line py-8">
+        <div className="mb-5 text-center text-xs text-zinc-500">32 companies, 84 reports, ready to ask. Tap one.</div>
+        <Companies onAsk={onAsk} />
+      </section>
+
+      {/* Who it is for */}
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <Title sub="Tap a card to run its question.">Where people use it.</Title>
+        <div className="mt-10"><Uses onAsk={onAsk} /></div>
+      </section>
+
+      {/* The problem, in one line and one picture */}
+      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+        <WordReveal className="mx-auto max-w-3xl text-center text-2xl font-semibold leading-snug tracking-tight text-zinc-500 sm:text-4xl"
+          text="Annual reports from different years look *almost *the *same. Normal AI search grabs the *wrong *year. SelfGraph checks the *company, the *year and the *table first." />
+        <div className="mt-12"><WrongYear /></div>
+      </section>
+
+      {/* Accuracy */}
+      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+        <Title sub="FinanceBench, no GPU, no paid model.">How accurate is it?</Title>
+        <div className="mt-10"><Accuracy /></div>
+      </section>
+
+      {/* Launch video */}
+      {video && (
+        <section id="video" className="scroll-mt-16 border-y border-line bg-panel/40">
+          <div className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[1fr_auto]">
+            <div className="order-2 md:order-1">
+              <Title sub="With voiceover. Recorded from this site.">See it in 51 seconds.</Title>
+              <Reveal stagger={0.05} className="mt-7 flex flex-wrap gap-2">
+                {["Ask", "Wrong year", "61% vs 35%", "Corrections", "Any ticker", "The page"].map((t, i) => (
+                  <span key={t} data-r className="flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs text-zinc-300">
+                    <span className="tabular-nums text-zinc-600">{i + 1}</span>{t}
+                  </span>
+                ))}
+              </Reveal>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button asChild><a href="#/research">Try it yourself <LuArrowRight /></a></Button>
+                <Button variant="outline" asChild><a href={video.src} download>Download</a></Button>
+              </div>
             </div>
-          ))}
-        </Reveal>
+            <div className="order-1 mx-auto w-full max-w-[300px] md:order-2">
+              <HeroVideoDialog video={video} portrait={video.onlyPortrait} label="Play the launch video"
+                thumbnail={<img src={video.poster || ""} alt="Launch video: Ask a question. Get the right number." className={cn("w-full object-cover", video.onlyPortrait ? "aspect-[9/16]" : "aspect-video")} />} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Bonus: corrections */}
+      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+        <Title center sub="A later report can change an old number. You see both.">Companies fix their numbers.</Title>
+        <div className="mt-10"><Corrected /></div>
       </section>
 
-      {/* 3. The guided path: four steps, each a page */}
-      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
-        <Head id="path" kicker="Your path" title="Four steps, from a question to the code." line="Start at step 1, or jump to what you need. Every page tells you what it is for and where to go next." />
+      {/* Guided way in */}
+      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+        <Title sub="Every page shows the next step.">Four steps, in order.</Title>
         <Reveal stagger={0.08} className="mt-10">
           <BentoGrid>
             {JOURNEY.map((j) => {
               const M = MINI[j.key];
               return (
                 <div key={j.key} data-r className={SPAN[j.key]}>
-                  <BentoGridItem className="h-full" href={"#/" + j.key} icon={ICONS[j.key]} step={`Step ${j.step}`} title={j.title} description={j.purpose} header={<M />} />
+                  <BentoGridItem className="h-full" href={"#/" + j.key} icon={ICONS[j.key]} step={`Step ${j.step}`} title={j.title} description={SHORT[j.key]} header={<M />} />
                 </div>
               );
             })}
             <div data-r className="md:col-span-2">
               <BentoGridItem className="h-full" href="#/changes" onClick={(e) => { e.preventDefault(); addCompany(); }} icon={LuPlus} title="Add your own company"
-                description="Type a ticker or upload an annual report PDF. Its graph is built in seconds, then you can ask about it."
+                description="Type a ticker. Ready in seconds."
                 header={<div className="flex flex-1 items-center gap-2 rounded-xl border border-line bg-canvas p-4"><span className="rounded-md border border-line px-2 py-1 font-mono text-xs text-zinc-300">NVDA</span><LuArrowRight className="h-3.5 w-3.5 text-zinc-600" /><span className="text-2xs text-zinc-500">2 reports, 36 numbers, about 4 seconds</span></div>} />
             </div>
             <div data-r className="md:col-span-1">
               <BentoGridItem className="h-full" href={REPO} external icon={LuTerminal} title="For developers"
-                description="Open source. The benchmark reruns every number with make eval."
+                description="Rerun every number."
                 header={<div className="flex flex-1 items-center rounded-xl border border-line bg-canvas p-4 font-mono text-xs text-zinc-400"><span className="text-zinc-600">$</span>&nbsp;make eval</div>} />
             </div>
           </BentoGrid>
         </Reveal>
       </section>
 
-      {/* 4. Launch video, shown once a file or link is set in lib/media.js */}
-      {video && (
-        <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
-          <Head id="video" kicker="Watch" title="See it in under a minute." line="The whole product in 51 seconds, recorded from this site." />
-          {video.onlyPortrait ? (
-            <Reveal stagger={0.1} className="mt-10 grid items-center gap-10 md:grid-cols-[1fr_auto]">
-              <div data-r className="order-2 md:order-1">
-                <ol className="space-y-3">
-                  {[
-                    ["Ask", "A question goes in, the right number comes out with its page."],
-                    ["The wrong-year problem", "Why normal AI search picks an old report, and how the graph avoids it."],
-                    ["The proof", "61% of answers right on 150 analyst questions, against 35%."],
-                    ["What changed", "Numbers a company corrected later, with both versions kept."],
-                    ["Any US company", "Type a ticker and its graph is built in seconds."],
-                  ].map(([t, d], i) => (
-                    <li key={t} className="flex gap-3 rounded-xl border border-line bg-panel p-4">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line text-2xs tabular-nums text-zinc-400">{i + 1}</span>
-                      <div><div className="text-sm font-medium text-zinc-100">{t}</div><div className="mt-0.5 text-xs text-zinc-400">{d}</div></div>
-                    </li>
-                  ))}
-                </ol>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Button asChild><a href="#/research">Try it yourself <LuArrowRight /></a></Button>
-                  <Button variant="outline" asChild><a href={video.src} download>Download the video</a></Button>
-                </div>
-              </div>
-              <div data-r className="order-1 mx-auto w-full max-w-[340px] md:order-2">
-                <HeroVideoDialog video={video} portrait label="Play the launch video"
-                  thumbnail={<img src={video.poster || ""} alt="Launch video: Ask a question. Get the right number." className="aspect-[9/16] w-full object-cover" />} />
-              </div>
-            </Reveal>
-          ) : (
-            <Reveal className="mt-10">
-              <div data-r><HeroVideoDialog video={video} thumbnail={<VideoThumb video={video} />} label="Play the launch video" /></div>
-              {video.portrait && <p data-r className="mt-3 text-center text-2xs text-zinc-500">On a phone? <a href={video.portrait} className="text-zinc-300 hover:text-zinc-50">Open the vertical version</a></p>}
-            </Reveal>
-          )}
-        </section>
-      )}
-
-      {/* 5. The story, with a line that fills as you read */}
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-        <Head kicker="Why it works" title="The story in four parts." line="Each part links to the page where you can check it yourself." />
-        <div className="mt-12"><Timeline data={STORY} /></div>
-      </section>
-
-      {/* 6. Close: one clear next step */}
+      {/* Close */}
       <section className="relative overflow-hidden border-t border-line">
-        <GridBackground dots />
-        <Reveal stagger={0.1} className="relative mx-auto max-w-2xl px-5 py-20 text-center sm:px-8">
-          <h2 data-r className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-4xl">Try it on a real report.</h2>
-          <p data-r className="mt-3 text-sm text-zinc-400">No sign-up and no key. Search runs in your browser.</p>
-          <div data-r className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button onClick={() => onAsk(START[0])}><LuZap /> Ask a question</Button>
-            <Button variant="outline" onClick={addCompany}><LuPlus /> Add a company</Button>
+        <DotGrid gap={22} />
+        <div className="relative mx-auto max-w-2xl px-5 py-24 text-center sm:px-8">
+          <BlurText as="h2" text="Try it on a real report." className="text-3xl font-semibold tracking-tight text-zinc-50 sm:text-5xl" />
+          <Reveal><p data-r className="mt-4 text-sm text-zinc-500">No sign-up. No key. Runs in your browser.</p></Reveal>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Magnet><Button size="lg" onClick={() => onAsk(START[0])}><LuZap /> Ask a question</Button></Magnet>
+            <Button size="lg" variant="outline" onClick={addCompany}><LuPlus /> Add a company</Button>
           </div>
-        </Reveal>
+        </div>
       </section>
 
       <footer className="border-t border-line">
         <div className="mx-auto grid max-w-5xl gap-8 px-5 py-10 sm:grid-cols-4 sm:px-8">
           <div>
             <div className="text-sm font-semibold text-zinc-100">SelfGraph Finance</div>
-            <p className="mt-2 text-2xs leading-relaxed text-zinc-500">Built on SelfGraph and HydraDB for Prove It. Apache-2.0.</p>
+            <p className="mt-2 text-2xs leading-relaxed text-zinc-500">Built on SelfGraph for HydraDB Prove It. Apache-2.0.</p>
           </div>
           {[
-            ["Use it", [["1. Ask a question", "#/research"], ["2. See what changed", "#/changes"], ["Add a company", null, addCompany]]],
-            ["Check it", [["3. Results", "#/benchmark"], ["4. How it works", "#/method"]]],
+            ["Use it", [["Ask a question", "#/research"], ["What changed", "#/changes"], ["Add a company", null, addCompany]]],
+            ["Check it", [["Results", "#/benchmark"], ["How it works", "#/method"]]],
             ["Developers", [["Source code", REPO, null, true], ["Benchmark harness", REPO + "/tree/main/benchmark", null, true], ["SelfGraph", SELFGRAPH, null, true]]],
           ].map(([h, links]) => (
             <div key={h}>
-              <div className="text-2xs font-medium uppercase tracking-wider text-zinc-500">{h}</div>
+              <div className="text-xs font-medium text-zinc-300">{h}</div>
               <ul className="mt-3 space-y-2">
                 {links.map(([l, href, fn, ext]) => (
                   <li key={l}>
-                    {fn ? <button onClick={fn} className="text-xs text-zinc-400 hover:text-zinc-100">{l}</button>
-                      : <a href={href} target={ext ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-100">{l}{ext && <LuArrowUpRight className="h-3 w-3" />}</a>}
+                    {fn ? <button onClick={fn} className="text-xs text-zinc-500 hover:text-zinc-100">{l}</button>
+                      : <a href={href} target={ext ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-100">{l}{ext && <LuArrowUpRight className="h-3 w-3" />}</a>}
                   </li>
                 ))}
               </ul>

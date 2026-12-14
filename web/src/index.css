@@ -9,3 +9,6 @@ body { @apply bg-canvas text-zinc-200 antialiased font-sans; font-feature-settin
 mark { background: rgba(10, 132, 255, 0.22); color: #fff; border-radius: 3px; padding: 0 2px; }
 .page-text { white-space: pre-wrap; word-break: break-word; }
 * { scrollbar-width: thin; scrollbar-color: #2a2a2e transparent; }
+
+@keyframes sgf-loop { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { [style*="sgf-loop"] { animation: none !important; } }

@@ -13,9 +13,7 @@ export default function JourneyBar({ view }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!cur) return;
-    const seen = sessionStorage.getItem(seenKey(view));
-    setOpen(!seen);
-    sessionStorage.setItem(seenKey(view), "1");
+    setOpen(false);
   }, [view]);
   if (!cur) return null;
   const next = nextOf(view), prev = prevOf(view);
@@ -42,7 +40,7 @@ export default function JourneyBar({ view }) {
         <div className="ml-auto flex items-center gap-1.5">
           <button onClick={() => setOpen((o) => !o)} aria-expanded={open}
             className="flex h-7 items-center gap-1.5 rounded-md px-2 text-2xs text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100">
-            <LuCompass className="h-3.5 w-3.5" /><span className="hidden sm:inline">How to use this page</span>
+            <LuCompass className="h-3.5 w-3.5" /><span className="hidden sm:inline">Guide</span>
             <LuChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
           </button>
           {next ? (

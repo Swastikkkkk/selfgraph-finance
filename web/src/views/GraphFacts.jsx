@@ -49,9 +49,9 @@ export default function GraphFacts({ res, catalog, onSelect }) {
   if (!asked.length && rows.every((r) => r.missing)) return null;
 
   return (
-    <section className="mt-5">
+    <section className="mt-8">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-2xs font-medium uppercase tracking-wider text-zinc-500">Answer · FY{fy}</h2>
+        <h2 className="flex items-center gap-2 text-sm font-medium text-zinc-200"><span className="flex h-5 w-5 items-center justify-center rounded-full border border-line text-[10px] tabular-nums text-zinc-400">1</span>The answer <span className="text-2xs font-normal text-zinc-500">FY{fy}</span></h2>
         <a href="#/changes" onClick={() => sessionStorage.setItem("sgf-company", data.slug)} className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-200">History <LuArrowUpRight className="h-3 w-3" /></a>
       </div>
       <div className={`grid gap-px overflow-hidden rounded-xl border border-line bg-line ${rows.length > 1 ? "sm:grid-cols-2" : ""}`}>

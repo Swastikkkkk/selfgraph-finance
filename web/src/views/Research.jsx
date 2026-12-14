@@ -18,6 +18,8 @@ import { cn } from "../lib/utils.js";
 import { checkCitations } from "../lib/facts.js";
 import GraphFacts from "./GraphFacts.jsx";
 import RouteGraph from "./RouteGraph.jsx";
+import Flow from "./Flow.jsx";
+import BlurText from "../components/reactbits/BlurText.jsx";
 import Viewer from "./Viewer.jsx";
 
 const PLACEHOLDERS = [
@@ -28,11 +30,14 @@ const PLACEHOLDERS = [
   "Is Adobe's free cash flow growing?",
 ];
 
-function Section({ title, right, children, className }) {
+function Section({ title, n, icon: I, right, children, className }) {
   return (
-    <section className={cn("border-t border-line pt-4", className)}>
+    <section className={cn("pt-1", className)}>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-2xs font-medium uppercase tracking-wider text-zinc-500">{title}</h2>
+        <h2 className="flex items-center gap-2 text-sm font-medium text-zinc-200">
+          {n && <span className="flex h-5 w-5 items-center justify-center rounded-full border border-line text-[10px] tabular-nums text-zinc-400">{n}</span>}
+          {I && <I className="h-3.5 w-3.5 text-zinc-500" />}{title}
+        </h2>
         {right}
       </div>
       {children}
@@ -54,7 +59,7 @@ function Answer({ res, pages, onSelect }) {
   const terms = expand(res.question);
   return (
     <Tabs defaultValue="lines">
-      <Section title="What the page says" right={
+      <Section n={3} title="What the page says" right={
         <TabsList>
           <TabsTrigger value="lines"><LuQuote /> Quotes</TabsTrigger>
           <TabsTrigger value="model"><LuSparkles /> Your AI</TabsTrigger>
@@ -131,7 +136,7 @@ function Evidence({ res, catalog, selected, onSelect }) {
     return () => t.kill();
   }, [res]);
   return (
-    <Section title="Pages used">
+    <Section n={4} title="Every page it used">
       <div ref={ref} className="flex flex-wrap gap-2">
         {res.ranked.slice(0, 5).map((h, i) => {
           const f = catalog.filings.find((x) => x.doc === h.doc);
@@ -198,10 +203,7 @@ export default function Research({ catalog, bench, scope, onScope, pending, onPe
       <ScrollArea className="min-h-0">
         <div className="mx-auto max-w-[820px] px-5 pb-16 pt-6 sm:px-8">
           <div className="mb-5">
-            <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-zinc-50 sm:text-[30px]">Ask an annual report</h1>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-2xs text-zinc-500">
-              <span>84 reports</span><span>32 companies</span><span>free, runs in your browser</span>
-            </div>
+            <BlurText as="h1" text="What do you want to know?" className="text-[26px] font-semibold leading-tight tracking-tight text-zinc-50 sm:text-[30px]" />
           </div>
           <PlaceholdersAndVanishInput placeholders={PLACEHOLDERS} onSubmit={ask} disabled={busy || !catalog} leading={<LuZap className="h-4 w-4" />} />
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -224,21 +226,18 @@ export default function Research({ catalog, bench, scope, onScope, pending, onPe
             <AnimatedContent replay={res} distance={10} duration={0.45} className={cn("transition-opacity", busy && "opacity-50")}>
               <div className="mt-8">
                 <div className="text-[17px] font-medium leading-snug text-zinc-100">{res.question}</div>
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-2xs">
-                  <span className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-zinc-300"><LuWaypoints className="h-3 w-3 text-[#0a84ff]" />{routed?.name || res.docs[0]}</span>
-                  {needs.slice(0, 2).map((n) => <span key={n} className="rounded-md border border-line px-2 py-0.5 text-zinc-400">{n}</span>)}
-                  <span className="inline-flex items-center gap-1 px-1 tabular-nums text-zinc-500"><LuClock className="h-3 w-3" />{Math.max(1, Math.round(res.ms))} ms</span>
-                </div>
+                <div className="mt-1 inline-flex items-center gap-1 text-2xs tabular-nums text-zinc-500"><LuClock className="h-3 w-3" />Found in {Math.max(1, Math.round(res.ms))} ms</div>
+                <Flow res={res} catalog={catalog} onSelect={select} />
               </div>
 
               <GraphFacts res={res} catalog={catalog} onSelect={select} />
 
-              <Section title="How it found the page" className="mt-7">
+              <Section n={2} title="How it found the page" className="mt-9">
                 <RouteGraph res={res} catalog={catalog} selected={selected} onSelect={select} />
               </Section>
 
-              <div className="mt-7"><Answer res={res} pages={pages} onSelect={select} /></div>
-              <div className="mt-7"><Evidence res={res} catalog={catalog} selected={selected} onSelect={select} /></div>
+              <div className="mt-9"><Answer res={res} pages={pages} onSelect={select} /></div>
+              <div className="mt-9"><Evidence res={res} catalog={catalog} selected={selected} onSelect={select} /></div>
 
             </AnimatedContent>
           )}
