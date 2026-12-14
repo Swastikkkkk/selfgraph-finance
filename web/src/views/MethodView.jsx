@@ -143,21 +143,20 @@ export default function MethodView() {
           ))}
         </div>
 
-        <h2 id="limits" className="mt-12 text-sm font-medium text-zinc-100">What broke, and what we did</h2>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {LIMITS.map(([t, st, d]) => (
-            <div key={t} className="rounded-xl border border-line bg-panel px-4 py-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="text-xs text-zinc-200">{t}</div>
-                <span className={cn("shrink-0 rounded-md border px-1.5 py-0.5 text-2xs", tone(st))}>{st}</span>
-              </div>
-              <More label="Details" className="mt-1.5"><p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{d}</p></More>
-            </div>
-          ))}
-        </div>
-
         <More label="For developers" className="mt-12">
           <div className="mt-4 rounded-xl border border-line p-5"><Schema /></div>
+          <h2 id="limits" className="mt-8 text-sm font-medium text-zinc-100">What broke, and what we did</h2>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {LIMITS.map(([t, st, d]) => (
+              <div key={t} className="rounded-xl border border-line bg-panel px-4 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="text-xs text-zinc-200">{t}</div>
+                  <span className={cn("shrink-0 rounded-md border px-1.5 py-0.5 text-2xs", tone(st))}>{st}</span>
+                </div>
+                <More label="Details" className="mt-1.5"><p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{d}</p></More>
+              </div>
+            ))}
+          </div>
           <div className="mt-6 text-sm font-medium text-zinc-100">SelfGraph features used</div>
           <div className="mt-3 flex flex-wrap gap-2">
             {FEATURES.map(([t, d]) => (

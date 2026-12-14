@@ -35,10 +35,10 @@ function Cell({ v, main }) {
 
 const BARS = [
   { name: "Given the right pages", note: "best possible", v: 67, ghost: true },
-  { name: "SelfGraph", note: "no GPU", v: 61, main: true },
-  { name: "Normal AI search", note: "vector, bge-small", v: 35 },
-  { name: "Small AI search", note: "vector, WordLlama", v: 20 },
-  { name: "Keyword search", note: "BM25", v: 18 },
+  { name: "SelfGraph", v: 61, main: true },
+  { name: "Normal AI search", v: 35 },
+  { name: "Small AI search", v: 20 },
+  { name: "Keyword search", v: 18 },
 ];
 
 function Bars() {
@@ -145,7 +145,7 @@ export default function BenchmarkView({ bench }) {
                 </TableRow>
               ))}
             </TableBody>
-            <TableCaption className="px-4 pb-3">Rank score is MRR. bge-small and the reranker ran on a free Kaggle GPU.</TableCaption>
+            <TableCaption className="px-4 pb-3">Rank score shows how high the right page appears.</TableCaption>
           </Table>
         </div>
         </More>
@@ -177,7 +177,7 @@ export default function BenchmarkView({ bench }) {
               <p className="mt-4 text-xs text-zinc-400">SelfGraph went to <span className="text-zinc-100">{short(q.routed[0])}</span>{q.needs.length ? <>, needs the {q.needs.join(", ")}</> : null}{q.sections.length ? <>, sections {q.sections.join(", ")}</> : null}.</p>
               <div className="mt-5 grid gap-6 sm:grid-cols-2">
                 <Hits title="SelfGraph" list={q.sg} />
-                <Hits title="Normal AI search (WordLlama)" list={q.vec} />
+                <Hits title="Normal AI search" list={q.vec} />
               </div>
             </div>
           )}

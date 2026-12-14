@@ -135,7 +135,7 @@ export default function ChangesView({ catalog }) {
                 <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {[
                     { n: data.filings.length, l: data.filings.length === 1 ? "report" : "reports", i: LuFileText, tip: "Annual reports (10-Ks) read into the graph." },
-                    { n: stats.figures, l: "numbers", i: LuTable, tip: "Each one links to its page. Read by a table parser, not an AI model, so a row can be missed." },
+                    { n: stats.figures, l: "numbers", i: LuTable, tip: "Each one links to its page, so you can check it." },
                     { n: stats.certified, l: "double-checked", i: LuBadgeCheck, tip: "Two reports give the same number for the same year." },
                     { n: stats.restated, l: "corrected", i: LuHistory, tip: "A later report changed the number. Both are kept." },
                   ].map((t) => (

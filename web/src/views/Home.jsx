@@ -153,7 +153,7 @@ function Accuracy() {
           <CountUp to={61} suffix="%" duration={1.2} className="text-5xl font-semibold tracking-tight tabular-nums text-zinc-50" />
           <span className="text-sm text-zinc-400">answers right</span>
         </div>
-        <p className="mt-1.5 text-xs text-zinc-500">150 analyst questions. No GPU, no paid model.</p>
+        <p className="mt-1.5 text-xs text-zinc-500">Tested on 150 real analyst questions.</p>
         <div className="mt-5 flex gap-8">
           {STATS.map(([v, t]) => (
             <div key={t}><div className="text-lg font-semibold tabular-nums text-zinc-100">{v}</div><div className="max-w-[130px] text-2xs leading-snug text-zinc-500">{t}</div></div>
@@ -162,7 +162,7 @@ function Accuracy() {
       </div>
       <div data-r>
         <div className="mb-4 flex items-center justify-between gap-3 text-xs">
-          <span className="text-zinc-400">Same model for all</span>
+          <span className="text-zinc-400">Answers right</span>
           <a href="#/benchmark" className="inline-flex items-center gap-1 text-zinc-300 hover:text-zinc-50">Full results <LuArrowRight className="h-3 w-3" /></a>
         </div>
         <div className="space-y-2.5">
@@ -241,7 +241,7 @@ export default function Home({ onAsk }) {
                 {video && (
                   <button onClick={() => setPlay(true)} className="group flex items-center gap-3 rounded-full py-1 pl-1 pr-4 text-sm text-zinc-300 hover:text-zinc-50">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel transition-transform group-hover:scale-105"><LuPlay className="ml-0.5 h-4 w-4" /></span>
-                    Watch, 28 seconds
+                    Watch the demo
                   </button>
                 )}
               </div>
@@ -262,7 +262,7 @@ export default function Home({ onAsk }) {
       {video && (
         <section id="video" className="scroll-mt-16 overflow-hidden border-b border-line bg-panel/40">
           <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
-            <Title center sub="With voiceover. Recorded from this site.">See it in 28 seconds.</Title>
+            <Title center>See it in action.</Title>
             <Macbook video={video} title={video.title} className="mt-8 sm:mt-10" />
           </div>
         </section>
@@ -285,7 +285,7 @@ export default function Home({ onAsk }) {
         <DotGrid gap={22} />
         <div className="relative mx-auto max-w-5xl px-5 py-14 text-center sm:px-8 sm:py-20">
           <BlurText as="h2" text="Try it on a real report." className="text-3xl font-semibold tracking-tight text-zinc-50 sm:text-5xl" />
-          <Reveal><p data-r className="mt-3 text-sm text-zinc-500">No sign-up. No key. Runs in your browser.</p></Reveal>
+          <Reveal><p data-r className="mt-3 text-sm text-zinc-500">Free. No sign-up.</p></Reveal>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Magnet><Button size="lg" onClick={() => onAsk(START[0])}><LuZap /> Ask a question</Button></Magnet>
             <Button size="lg" variant="outline" onClick={addCompany}><LuPlus /> Add a company</Button>
@@ -315,7 +315,7 @@ export default function Home({ onAsk }) {
         <div className="mx-auto grid max-w-5xl gap-8 px-5 py-10 sm:grid-cols-4 sm:px-8">
           <div>
             <div className="text-sm font-semibold text-zinc-100">SelfGraph Finance</div>
-            <p className="mt-2 text-2xs leading-relaxed text-zinc-500">Built on SelfGraph for HydraDB Prove It. Apache-2.0.</p>
+            <p className="mt-2 text-2xs leading-relaxed text-zinc-500">Open source, Apache-2.0.</p>
           </div>
           {[
             ["Use it", [["Ask a question", "#/research"], ["What changed", "#/changes"], ["Add a company", null, addCompany]]],

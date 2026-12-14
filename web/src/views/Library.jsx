@@ -67,7 +67,6 @@ export default function Library({ catalog, scope, onScope }) {
       </ScrollArea>
       <div className="border-t border-line px-4 py-3 text-2xs leading-relaxed text-zinc-500">
         {catalog ? `${catalog.filings.length} reports · ${catalog.companies.length} companies · ${catalog.filings.reduce((a, f) => a + f.n_pages, 0).toLocaleString("en-US")} pages` : "Loading"}
-        <br />Runs in your browser. Free.
       </div>
     </div>
   );

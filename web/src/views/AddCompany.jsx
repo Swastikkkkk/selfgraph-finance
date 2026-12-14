@@ -36,7 +36,7 @@ export default function AddCompany({ onAdded }) {
         <DialogContent className="max-w-md">
           <DialogTitle className="text-base">Add a company</DialogTitle>
           <DialogDescription className="text-xs text-zinc-400">
-            Pick a ticker or upload an annual report. SelfGraph builds its graph in seconds.
+            Pick a ticker or upload an annual report. It is ready in seconds.
           </DialogDescription>
           <Tabs defaultValue="sec" className="mt-2">
             <TabsList><TabsTrigger value="sec"><LuBuilding2 /> Ticker</TabsTrigger><TabsTrigger value="pdf"><LuFileUp /> PDF</TabsTrigger></TabsList>
