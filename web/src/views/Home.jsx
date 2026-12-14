@@ -5,7 +5,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BentoGrid, BentoGridItem } from "../components/aceternity/bento-grid.jsx";
 import { GridBackground } from "../components/aceternity/background-grid.jsx";
-import { HeroVideoDialog, VideoModal } from "../components/aceternity/hero-video-dialog.jsx";
+import { VideoModal } from "../components/aceternity/hero-video-dialog.jsx";
+import { Macbook } from "../components/aceternity/macbook.jsx";
 import { PlaceholdersAndVanishInput } from "../components/aceternity/placeholders-and-vanish-input.jsx";
 import BlurText from "../components/reactbits/BlurText.jsx";
 import RotatingText from "../components/reactbits/RotatingText.jsx";
@@ -399,26 +400,21 @@ export default function Home({ onAsk }) {
         <div className="mt-10"><Accuracy /></div>
       </section>
 
-      {/* Launch video */}
+      {/* Launch video, on a MacBook */}
       {video && (
-        <section id="video" className="scroll-mt-16 border-y border-line bg-panel/40">
-          <div className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[1fr_auto]">
-            <div className="order-2 md:order-1">
-              <Title sub="With voiceover. Recorded from this site.">See it in 51 seconds.</Title>
-              <Reveal stagger={0.05} className="mt-7 flex flex-wrap gap-2">
-                {["Ask", "Wrong year", "61% vs 35%", "Corrections", "Any ticker", "The page"].map((t, i) => (
-                  <span key={t} data-r className="flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs text-zinc-300">
-                    <span className="tabular-nums text-zinc-600">{i + 1}</span>{t}
-                  </span>
-                ))}
-              </Reveal>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild><a href="#/research">Try it yourself <LuArrowRight /></a></Button>
-              </div>
-            </div>
-            <div className="order-1 mx-auto w-full max-w-[300px] md:order-2">
-              <HeroVideoDialog video={video} portrait={video.onlyPortrait} label="Play the launch video"
-                thumbnail={<img src={video.poster || ""} alt="Launch video: Ask a question. Get the right number." className={cn("w-full object-cover", video.onlyPortrait ? "aspect-[9/16]" : "aspect-video")} />} />
+        <section id="video" className="scroll-mt-16 overflow-hidden border-y border-line bg-panel/40">
+          <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+            <Title center sub="With voiceover. Recorded from this site.">See it in 51 seconds.</Title>
+            <Reveal stagger={0.05} className="mt-7 flex flex-wrap justify-center gap-2">
+              {["Ask", "Wrong year", "61% vs 35%", "Corrections", "Any ticker", "The page"].map((t, i) => (
+                <span key={t} data-r className="flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs text-zinc-300">
+                  <span className="tabular-nums text-zinc-600">{i + 1}</span>{t}
+                </span>
+              ))}
+            </Reveal>
+            <Macbook video={video} title={video.title} className="mt-12 sm:mt-16" />
+            <div className="mt-10 flex justify-center">
+              <Button asChild><a href="#/research">Try it yourself <LuArrowRight /></a></Button>
             </div>
           </div>
         </section>
