@@ -3,7 +3,7 @@ import { LuArrowUpRight } from "react-icons/lu";
 import { cn } from "../../lib/utils.js";
 
 export function BentoGrid({ className, children }) {
-  return <div className={cn("mx-auto grid grid-cols-1 gap-3 md:auto-rows-[15rem] md:grid-cols-3", className)}>{children}</div>;
+  return <div className={cn("mx-auto grid grid-cols-1 gap-3 md:auto-rows-[16.5rem] md:grid-cols-3", className)}>{children}</div>;
 }
 
 export function BentoGridItem({ className, title, description, header, icon: Icon, href, step, external, onClick }) {

@@ -16,3 +16,7 @@ cd web && npm install && npm run dev
 ```
 
 Hosted vs local: the benchmark runs every graph on a HydraDB node (or embedded Kuzu). A database node doesn't fit free static hosting, so the site serves the same graphs as static files. The two runs differ on 2 of 150 questions, both from one rule the site adds: a ticker written in capitals (COST, KO) must appear in capitals, so the word "costs" no longer names Costco. The benchmark numbers come only from the Python run.
+
+## Launch video
+
+Put the launch video in `web/public/video/` as `launch-16x9.mp4` (and optionally `launch-9x16.mp4` and `launch-poster.jpg`), or set a YouTube id in `src/lib/media.js`. The home page, the top bar's Watch button and the video section show up once one of them exists, and stay hidden until then.

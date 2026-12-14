@@ -41,7 +41,7 @@ export function Timeline({ data }) {
             </div>
             <div className="pl-20">
               <div className="text-2xs font-medium uppercase tracking-wider text-zinc-500">{item.kicker}</div>
-              <h3 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-100 lg:text-3xl">{item.title}</h3>
+              <h3 className="mt-1 text-xl font-semibold tracking-tight text-zinc-100 lg:text-2xl">{item.title}</h3>
               {item.line && <p className="mt-2 text-sm text-zinc-400">{item.line}</p>}
             </div>
           </div>
@@ -56,7 +56,7 @@ export function Timeline({ data }) {
         </div>
       ))}
       <div style={{ height }} className="absolute left-8 top-0 w-px overflow-hidden bg-white/[0.06]">
-        <motion.div style={{ height: lineHeight, opacity: lineOpacity }} className="absolute inset-x-0 top-0 w-px bg-gradient-to-b from-transparent via-zinc-300 to-[#0a84ff]" />
+        <motion.div style={{ height: lineHeight, opacity: lineOpacity }} className="absolute inset-x-0 top-0 w-px bg-gradient-to-b from-zinc-600 via-zinc-300 to-[#0a84ff]" />
       </div>
     </div>
   );

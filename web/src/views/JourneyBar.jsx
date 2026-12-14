@@ -37,7 +37,8 @@ export default function JourneyBar({ view }) {
             </li>
           ))}
         </ol>
-        <p className="hidden min-w-0 flex-1 truncate text-xs text-zinc-500 lg:block">{cur.purpose}</p>
+        <p className={cn("hidden min-w-0 flex-1 truncate text-xs text-zinc-500", !open && "lg:block")}>{cur.purpose}</p>
+        {open && <span className="hidden flex-1 lg:block" />}
         <div className="ml-auto flex items-center gap-1.5">
           <button onClick={() => setOpen((o) => !o)} aria-expanded={open}
             className="flex h-7 items-center gap-1.5 rounded-md px-2 text-2xs text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100">

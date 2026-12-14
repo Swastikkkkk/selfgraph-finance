@@ -300,7 +300,7 @@ export default function Home({ onAsk }) {
                 Built on SelfGraph and HydraDB <LuArrowDown className="h-3 w-3" />
               </HoverBorderGradient>
             </div>
-            <h1 data-r className="mt-5 text-4xl font-semibold leading-[1.06] tracking-tight text-zinc-50 sm:text-6xl">Ask a question.<br />Get the right number.</h1>
+            <h1 data-r className="mt-5 text-4xl font-semibold leading-[1.06] tracking-tight text-zinc-50 sm:text-5xl xl:text-[3.6rem]">Ask a question.<br />Get the right number.</h1>
             <p data-r className="mt-4 max-w-md text-base text-zinc-400">Research US company annual reports and see the exact page every answer came from.</p>
             <div data-r className="mt-7 max-w-xl">
               <PlaceholdersAndVanishInput placeholders={START} onSubmit={(q) => q.trim() && onAsk(q.trim())} leading={<LuZap className="h-4 w-4" />} />
