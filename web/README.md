@@ -1,0 +1,18 @@
+# SelfGraph Finance, the site
+
+React + Tailwind + GSAP, static, hosted free on Vercel (root directory `web`).
+
+- `public/data/catalog.json`: the catalog graph (companies, filings, statement and section pages), exported from SelfGraph.
+- `public/data/filings/*.json.gz`: per filing, the chunks SelfGraph stored (page, length, stem counts for BM25) and the page texts.
+- `src/lib/retrieval.js`: the routing, statement, section and passage-search steps of `selfgraph_rag/evaluate.py`, run in the browser.
+- Answer step: no model needed for retrieval. To write an answer, bring any OpenAI-compatible endpoint (Groq or OpenRouter free tiers, or Ollama locally). The key stays in the browser.
+
+Rebuild the data and check the port against the Python run:
+
+```bash
+python web/scripts/export_graphs.py --graphs graphs --data data --out web/public/data
+node web/scripts/check_port.mjs     # same top 10 pages as Python on 148 of 150 questions
+cd web && npm install && npm run dev
+```
+
+Hosted vs local: the benchmark runs every graph on a HydraDB node (or embedded Kuzu). A database node doesn't fit free static hosting, so the site serves the same graphs as static files. The two runs differ on 2 of 150 questions, both from one rule the site adds: a ticker written in capitals (COST, KO) must appear in capitals, so the word "costs" no longer names Costco. The benchmark numbers come only from the Python run.

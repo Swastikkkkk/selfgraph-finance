@@ -1,0 +1,9 @@
+{
+ "n": 150,
+ "page_hit1": 0.58,
+ "page_hit10": 0.7867,
+ "route_top1": 0.9067,
+ "same_top10_as_python": 148,
+ "same_first_page_as_python": 149,
+ "p50_ms": 11
+}
