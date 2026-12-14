@@ -54,7 +54,7 @@ export default function GraphFacts({ res, catalog, onSelect }) {
         <h2 className="text-2xs font-medium uppercase tracking-wider text-zinc-500">From the graph · FY{fy}</h2>
         <a href="#/changes" onClick={() => sessionStorage.setItem("sgf-company", data.slug)} className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-200">What changed at {data.company} <LuArrowUpRight className="h-3 w-3" /></a>
       </div>
-      <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
+      <div className={`grid gap-px overflow-hidden rounded-lg border border-line bg-line ${rows.length > 1 ? "sm:grid-cols-2" : ""}`}>
         {rows.map((r) => (
           <div key={r.k} className="bg-canvas px-4 py-3">
             <div className="flex items-center gap-1.5 text-2xs text-zinc-500">

@@ -41,14 +41,16 @@ export function keyLines(question, pages, n = 4) {
   const terms = queryStems(question);
   const out = [];
   for (const p of pages) {
-    const parts = p.text.split(/(?<=[.;])\s+(?=[A-Z(])|\s{2,}/).flatMap((s) => (s.length > 320 ? s.match(/.{1,320}(\s|$)/g) : [s]));
+    const clean = p.text.replace(/table of contents\s*\d*/gi, " ").replace(/\s{2,}/g, "  ");
+    const parts = clean.split(/(?<=[.;])\s+(?=[A-Z(])|\s{2,}/).flatMap((s) => (s.length > 320 ? s.match(/.{1,320}(\s|$)/g) : [s]));
     for (const s of parts) {
       const st = new Set(tokens(s).map(stem));
       let hit = 0;
       for (const t of terms) if (st.has(t)) hit++;
       if (!hit) continue;
       const nums = (s.match(/\$?\(?\d[\d,]*\.?\d*\)?%?/g) || []).filter((x) => x.replace(/\D/g, "").length >= 2).length;
-      out.push({ doc: p.doc, page: p.page, text: s.trim(), score: hit + Math.min(nums, 3) * 0.6 + (p.rank === 0 ? 0.5 : 0) });
+      const heading = /consolidated statements? of|consolidated balance sheets?|\(in (millions|thousands)/i.test(s) ? 1.5 : 0;
+      out.push({ doc: p.doc, page: p.page, text: s.trim(), score: hit + Math.min(nums, 3) * 0.6 + (p.rank === 0 ? 0.5 : 0) - heading });
     }
   }
   return out.sort((a, b) => b.score - a.score).slice(0, n);
