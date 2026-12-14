@@ -1,7 +1,7 @@
-// The Ask page's picture of what just happened: question, company, report, table, page, each lighting up in turn.
+// The Ask page's picture of what just happened: company, report, table, page, each lighting up in turn.
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import { LuMessageSquareText, LuBuilding2, LuCalendarDays, LuSheet, LuFileText } from "react-icons/lu";
+import { LuBuilding2, LuCalendarDays, LuSheet, LuFileText } from "react-icons/lu";
 import { TYPE_LABEL } from "../lib/data.js";
 import { whyLabel } from "../lib/present.js";
 import { cn } from "../lib/utils.js";
@@ -11,7 +11,6 @@ export default function Flow({ res, catalog, onSelect }) {
   const meta = catalog?.filings.find((f) => f.doc === res.docs[0]);
   const top = res.ranked[0];
   const steps = [
-    { i: LuMessageSquareText, k: "You asked", v: "Question" },
     { i: LuBuilding2, k: "Company", v: meta?.company || res.company || "Found" },
     { i: LuCalendarDays, k: "Report", v: meta ? `${meta.fiscal_year ?? ""} ${TYPE_LABEL[meta.doc_type] || ""}`.trim() : res.docs[0] },
     { i: LuSheet, k: "Where", v: top ? whyLabel(top.why).text.replace("Passage match", "Best passage") : "Search" },
@@ -33,7 +32,7 @@ export default function Flow({ res, catalog, onSelect }) {
     <div ref={ref} className="mt-5">
       <ol className="flex w-full items-center">
         {steps.map((s, k) => (
-          <li key={s.k} className="flex min-w-0 flex-[1_1_0%] items-center">
+          <li key={s.k} className="flex min-w-0 shrink items-center">
             <button data-n disabled={!s.page} onClick={() => s.page && onSelect(s.page)}
               className={cn("flex min-w-0 flex-1 items-center gap-2 rounded-xl border px-2.5 py-2 text-left",
                 k === steps.length - 1 ? "border-[#0a84ff]/50 bg-accent-soft/50 hover:bg-accent-soft" : "border-line bg-panel", "disabled:cursor-default")}>
