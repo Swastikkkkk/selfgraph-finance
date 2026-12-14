@@ -89,7 +89,7 @@ Python, SelfGraph 0.3.0, HydraDB 0.5 (built from source; Kuzu embedded as a seco
 
 **Honest limits**
 - Figures come from a table parser, not a model, and can miss a row. With no LLM key, SelfGraph's free-text extraction runs on its regex tier.
-- Fetching a new company by ticker from SEC EDGAR needs a contact email set on the server, as SEC requires; PDF upload works without it.
+- Adding a company by ticker depends on SEC EDGAR being up; PDF upload works without it.
 - Answer accuracy with a free 7B model (Qwen2.5-7B): 61% for SelfGraph, 67% with the gold pages, 35% with bge-small vector RAG, 20% with WordLlama vector RAG. The run graded answers with the same model that wrote them; the v2 script uses a separate grader.
 - The routing, statement and section rules were written while reading FinanceBench failures. The section step gains less on the 16 companies it was not tuned on (+3 points top 10) than on the 16 it was (+6).
 

@@ -21,7 +21,7 @@ Entry for HydraDB's *Prove It* hackathon: build on [SelfGraph](https://github.co
 
 **Risk factors, report by report.** Item 1A is one source per company, re-inserted from each annual report with `replace_source`, so SelfGraph's source diff lists the risks a report added and the ones it stopped naming. Adobe's 2017 10-K adds artificial intelligence; its 2022 10-K adds China, inflation, the pandemic, Russia and Ukraine and supply chain, and drops debt and leverage. Item 1A is found in 62 of the 64 annual reports.
 
-**Add a company.** Upload an annual report PDF and a Python function on Vercel (`web/api/live.py`) splits it into pages, finds the statements and Item 1A, and builds the same company graph with SelfGraph in a few seconds. With Adobe's 2022 statement pages it returns revenue of $12,868M, $15,785M and $17,606M for FY2020 to FY2022, and each figure opens its page. Fetching by ticker from SEC EDGAR is built in, but SEC only serves automated requests that name a contact email, so it works once `SEC_USER_AGENT` is set on the deployment.
+**Add a company.** Type a ticker, or upload an annual report PDF, and a Python function on Vercel (`web/api/live.py`) splits it into pages, finds the statements and Item 1A, and builds the same company graph with SelfGraph in a few seconds. With Adobe's 2022 statement pages it returns revenue of $12,868M, $15,785M and $17,606M for FY2020 to FY2022, and each figure opens its page. By ticker it pulls the latest 10-Ks from SEC EDGAR: NVDA builds in about 4 seconds, with revenue of $27.0B, $60.9B, $130B and $216B for FY2023 to FY2026. SEC needs a contact in the request, which the deployment reads from `SEC_USER_AGENT`.
 
 Before each company graph is exported, `check_answerable` runs on it, and the page shows the result.
 
@@ -41,7 +41,7 @@ What broke while building it, and what is still open. The same list is on the si
 | Statement tables misread | Fixed | Dot leaders (Adobe 2015), oldest-first year columns (Amazon) and labels like "(PP&E)" or "attributable to 3M" broke the figure parser. When the statement index misses a statement, its heading is found on the page instead. |
 | Risk factors not found | Mostly fixed | The section index missed Item 1A in 26 of 64 annual reports. A heading finder that skips contents pages and cross references finds 62. |
 | Thin text extraction | Open | No LLM key and no spaCy model here, so free-text extraction runs on SelfGraph's regex tier. Figures come from a table parser instead. |
-| New companies need a backend | Fixed | Upload an annual report PDF and a Python function builds the same graph. The ticker fetch needs a contact email set for SEC EDGAR. |
+| New companies need a backend | Fixed | Type a ticker (SEC EDGAR) or upload an annual report PDF, and a Python function builds the same graph. |
 | Answers are extracted lines | By design | Key lines are quoted from the cited pages. Bring your own model for a written answer. |
 | Benchmark grading is automatic | Open | Answers are graded against the reference answer, which can miss a right answer worded differently. |
 
