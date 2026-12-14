@@ -76,6 +76,8 @@ async def sec_get(client, url):
     r = await client.get(url)
     await asyncio.sleep(0.15)  # stay well under SEC's 10 requests a second
     if r.status_code != 200:
+        if r.status_code == 403 and "@" not in UA:
+            raise HTTPException(503, "SEC EDGAR only serves automated requests that name a contact email, and this deployment has none set (SEC_USER_AGENT). Upload the annual report as a PDF instead.")
         raise HTTPException(502, f"SEC EDGAR answered {r.status_code} for {url.split('/')[2]}")
     return r
 

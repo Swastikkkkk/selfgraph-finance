@@ -36,8 +36,8 @@ export default function AddCompany({ onAdded }) {
           <DialogDescription className="text-xs text-zinc-400">
             Its annual reports are split into pages, the statements and Item 1A are found, and SelfGraph builds the same versioned graph as the companies above.
           </DialogDescription>
-          <Tabs defaultValue="sec" className="mt-2">
-            <TabsList><TabsTrigger value="sec"><LuBuilding2 /> SEC EDGAR</TabsTrigger><TabsTrigger value="pdf"><LuFileUp /> PDF</TabsTrigger></TabsList>
+          <Tabs defaultValue="pdf" className="mt-2">
+            <TabsList><TabsTrigger value="pdf"><LuFileUp /> PDF</TabsTrigger><TabsTrigger value="sec"><LuBuilding2 /> SEC EDGAR</TabsTrigger></TabsList>
             <TabsContent value="sec">
               <form onSubmit={byTicker} className="space-y-3">
                 <div className="grid grid-cols-[1fr_110px] gap-2">
