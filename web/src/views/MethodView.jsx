@@ -72,7 +72,7 @@ const LIMITS = [
   ["Statement tables misread", "Fixed", "Dot leaders (Adobe 2015), oldest-first year columns (Amazon) and labels like \"(PP&E)\" or \"attributable to 3M\" broke the figure parser. When the statement index misses a statement, its heading is found on the page instead."],
   ["Risk factors not found", "Mostly fixed", "The section index missed Item 1A in 26 of 64 annual reports. A heading finder that skips contents pages and cross references finds 62."],
   ["Thin text extraction", "Open", "No LLM key and no spaCy model here, so free-text extraction runs on SelfGraph's regex tier. Figures come from a table parser instead."],
-  ["New companies need a backend", "Fixed", "Add a company on What changed: upload an annual report PDF and a Python function builds the same graph in a few seconds."],
+  ["New companies need a backend", "Fixed", "Add a company on What changed: type a ticker or upload an annual report PDF, and a Python function builds the same graph in seconds."],
   ["Answers are extracted lines", "By design", "Key lines are quoted from the cited pages. Bring your own model for a written answer; its citations are checked against the pages."],
   ["Benchmark grading is automatic", "Open", "Answers are graded by matching numbers and words to the reference answer, which can miss a right answer worded differently."],
 ];
