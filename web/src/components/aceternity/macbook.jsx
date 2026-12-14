@@ -43,8 +43,8 @@ export function Macbook({ video, className, title = "Launch video" }) {
     <div ref={wrap} className={cn("relative mx-auto w-full max-w-4xl select-none", className)} style={{ perspective: "calc(min(896px, 100vw) * 2)" }}>
       {/* Lid */}
       <motion.div
-        initial={reduce ? false : { rotateX: -100 }}
-        animate={inView || reduce ? { rotateX: 0 } : { rotateX: -100 }}
+        initial={reduce ? false : { rotateX: -110 }}
+        animate={inView || reduce ? { rotateX: 0 } : { rotateX: -110 }}
         transition={{ type: "spring", stiffness: 45, damping: 16, mass: 1.1, delay: 0.1 }}
         onAnimationComplete={() => inView && setOpen(true)}
         style={{ transformOrigin: "50% 100%", transformStyle: "preserve-3d" }}
