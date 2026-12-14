@@ -54,10 +54,10 @@ function Answer({ res, pages, onSelect }) {
   const terms = expand(res.question);
   return (
     <Tabs defaultValue="lines">
-      <Section title="Key lines from the pages" right={
+      <Section title="What the page says" right={
         <TabsList>
-          <TabsTrigger value="lines"><LuQuote /> Key lines</TabsTrigger>
-          <TabsTrigger value="model"><LuSparkles /> Your model</TabsTrigger>
+          <TabsTrigger value="lines"><LuQuote /> Quotes</TabsTrigger>
+          <TabsTrigger value="model"><LuSparkles /> Your AI</TabsTrigger>
         </TabsList>
       }>
         <TabsContent value="lines">
@@ -66,7 +66,7 @@ function Answer({ res, pages, onSelect }) {
               <KeyLines lines={lines.slice(0, 2)} res={res} terms={terms} onSelect={onSelect} />
               {lines.length > 2 && <More label={`${lines.length - 2} more lines`} className="mt-2"><KeyLines lines={lines.slice(2)} res={res} terms={terms} onSelect={onSelect} className="mt-2.5" /></More>}
             </>
-          ) : <p className="text-sm text-zinc-500">No matching lines. Open a cited page.</p>}
+          ) : <p className="text-sm text-zinc-500">No matching lines. Open a page below.</p>}
         </TabsContent>
         <TabsContent value="model" className="space-y-3">
           <p className="text-xs text-zinc-400">Any OpenAI-compatible model writes it from the top 4 pages. Your key stays in this browser.</p>
@@ -131,7 +131,7 @@ function Evidence({ res, catalog, selected, onSelect }) {
     return () => t.kill();
   }, [res]);
   return (
-    <Section title="Cited pages">
+    <Section title="Pages used">
       <div ref={ref} className="flex flex-wrap gap-2">
         {res.ranked.slice(0, 5).map((h, i) => {
           const f = catalog.filings.find((x) => x.doc === h.doc);
@@ -198,16 +198,16 @@ export default function Research({ catalog, bench, scope, onScope, pending, onPe
       <ScrollArea className="min-h-0">
         <div className="mx-auto max-w-[820px] px-5 pb-16 pt-6 sm:px-8">
           <div className="mb-5">
-            <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-zinc-50 sm:text-[30px]">Ask a 10-K. Get the number, the path and the page.</h1>
+            <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-zinc-50 sm:text-[30px]">Ask an annual report</h1>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-2xs text-zinc-500">
-              <span>84 SEC filings</span><span>32 companies</span><span>runs in your browser, no key</span>
+              <span>84 reports</span><span>32 companies</span><span>free, runs in your browser</span>
             </div>
           </div>
           <PlaceholdersAndVanishInput placeholders={PLACEHOLDERS} onSubmit={ask} disabled={busy || !catalog} leading={<LuZap className="h-4 w-4" />} />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className={cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-2xs", scope ? "border-[#0a84ff]/40 bg-accent-soft text-zinc-100" : "border-line text-zinc-400")}>
               <LuWaypoints className="h-3 w-3 text-[#0a84ff]" />
-              {scope ? scopeMeta?.name : "All 84 filings, the graph picks one"}
+              {scope ? scopeMeta?.name : "All 84 reports"}
               {scope && <button onClick={() => onScope(null)} aria-label="Clear filing" className="text-zinc-400 hover:text-zinc-100"><LuX className="h-3 w-3" /></button>}
             </span>
             {examples.map((q) => (
@@ -218,7 +218,7 @@ export default function Research({ catalog, bench, scope, onScope, pending, onPe
           </div>
 
           {err && <p className="mt-6 text-sm text-zinc-400">{err}</p>}
-          {!res && !err && <div className="mt-16 flex items-center gap-2 text-xs text-zinc-500"><LuLoaderCircle className="h-4 w-4 animate-spin" /> Loading the filing graph</div>}
+          {!res && !err && <div className="mt-16 flex items-center gap-2 text-xs text-zinc-500"><LuLoaderCircle className="h-4 w-4 animate-spin" /> Loading</div>}
 
           {res && (
             <AnimatedContent replay={res} distance={10} duration={0.45} className={cn("transition-opacity", busy && "opacity-50")}>
@@ -233,7 +233,7 @@ export default function Research({ catalog, bench, scope, onScope, pending, onPe
 
               <GraphFacts res={res} catalog={catalog} onSelect={select} />
 
-              <Section title="How the graph got there" className="mt-7">
+              <Section title="How it found the page" className="mt-7">
                 <RouteGraph res={res} catalog={catalog} selected={selected} onSelect={select} />
               </Section>
 

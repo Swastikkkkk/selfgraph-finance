@@ -1,6 +1,6 @@
 // Add a company the site doesn't ship: its latest annual reports from SEC EDGAR by ticker, or an uploaded PDF,
 // built into a SelfGraph graph by the /api/live function and shown like the others.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LuPlus, LuLoaderCircle, LuFileUp, LuBuilding2 } from "react-icons/lu";
 import { Button } from "../components/ui/button.jsx";
 import { Input } from "../components/ui/input.jsx";
@@ -15,6 +15,8 @@ export default function AddCompany({ onAdded }) {
   const [ticker, setTicker] = useState("");
   const [reports, setReports] = useState("2");
   const [file, setFile] = useState(null);
+  // The home page asks for the dialog on arrival; the first mounted copy takes the request.
+  useEffect(() => { if (sessionStorage.getItem("sg-open-add")) { sessionStorage.removeItem("sg-open-add"); setOpen(true); } }, []);
   const [company, setCompany] = useState("");
   const [fy, setFy] = useState("");
 

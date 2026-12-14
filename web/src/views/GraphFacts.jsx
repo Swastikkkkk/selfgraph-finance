@@ -51,7 +51,7 @@ export default function GraphFacts({ res, catalog, onSelect }) {
   return (
     <section className="mt-5">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-2xs font-medium uppercase tracking-wider text-zinc-500">Answer from the graph · FY{fy}</h2>
+        <h2 className="text-2xs font-medium uppercase tracking-wider text-zinc-500">Answer · FY{fy}</h2>
         <a href="#/changes" onClick={() => sessionStorage.setItem("sgf-company", data.slug)} className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-200">History <LuArrowUpRight className="h-3 w-3" /></a>
       </div>
       <div className={`grid gap-px overflow-hidden rounded-xl border border-line bg-line ${rows.length > 1 ? "sm:grid-cols-2" : ""}`}>

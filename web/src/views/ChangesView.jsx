@@ -59,7 +59,7 @@ function Companies({ index, live, slug, onPick, onAdded }) {
               className={cn("flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors",
                 c.slug === slug ? "bg-white/[0.07] text-zinc-50" : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200")}>
               <span className="min-w-0 flex-1 truncate">{c.company}</span>
-              {c.restated > 0 && <LuHistory className="h-3 w-3 text-accent" title="has restated figures" />}
+              {c.restated > 0 && <LuHistory className="h-3 w-3 text-accent" title="has corrected numbers" />}
               <span className="tabular-nums text-2xs text-zinc-500">{c.live ? "live · " : ""}{c.filings} {c.filings === 1 ? "report" : "reports"}</span>
             </button>
           ))}
@@ -134,10 +134,10 @@ export default function ChangesView({ catalog }) {
                 <div className="mt-1 text-xs text-zinc-500">FY{data.filings[0].fiscal_year}{data.filings.length > 1 ? `–${data.filings.at(-1).fiscal_year}` : ""}</div>
                 <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {[
-                    { n: data.filings.length, l: data.filings.length === 1 ? "report" : "reports", i: LuFileText, tip: "Annual 10-K reports read into the graph." },
-                    { n: stats.figures, l: "figures", i: LuTable, tip: "Each one is a graph fact cited to its page. Read by a table parser, not a model, so a row can be missed." },
-                    { n: stats.certified, l: "certified", i: LuBadgeCheck, tip: "Two reports state the same number for the same year." },
-                    { n: stats.restated, l: "restated", i: LuHistory, tip: "A later report changed the number. Both are kept." },
+                    { n: data.filings.length, l: data.filings.length === 1 ? "report" : "reports", i: LuFileText, tip: "Annual reports (10-Ks) read into the graph." },
+                    { n: stats.figures, l: "numbers", i: LuTable, tip: "Each one links to its page. Read by a table parser, not an AI model, so a row can be missed." },
+                    { n: stats.certified, l: "double-checked", i: LuBadgeCheck, tip: "Two reports give the same number for the same year." },
+                    { n: stats.restated, l: "corrected", i: LuHistory, tip: "A later report changed the number. Both are kept." },
                   ].map((t) => (
                     <div key={t.l} className="rounded-xl border border-line bg-panel px-4 py-3">
                       <div className="flex items-center justify-between text-zinc-500"><t.i className="h-3.5 w-3.5" /><Info>{t.tip}</Info></div>
@@ -151,7 +151,7 @@ export default function ChangesView({ catalog }) {
               {restated.length > 0 && (
                 <section data-reveal className="mt-8">
                   <div className="flex items-center gap-1.5">
-                    <h2 className="text-sm font-medium text-zinc-100">Restated</h2>
+                    <h2 className="text-sm font-medium text-zinc-100">Corrected numbers</h2>
                     <Info>A later report gave a different number for the same year. The new one is current, the old one stays in history.</Info>
                   </div>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -185,7 +185,7 @@ export default function ChangesView({ catalog }) {
 
               <section data-reveal className="mt-8">
                 <div className="flex items-center gap-1.5">
-                  <h2 className="text-sm font-medium text-zinc-100">Figures</h2>
+                  <h2 className="text-sm font-medium text-zinc-100">Key numbers by year</h2>
                   <Info>From the income statement, balance sheet and cash flow statement. Click a number to open its page.</Info>
                 </div>
                 <div className="mt-3 overflow-x-auto rounded-lg border border-line bg-panel">
@@ -253,9 +253,9 @@ export default function ChangesView({ catalog }) {
               <section data-reveal className="mt-8">
                 <div className="flex items-center gap-1.5">
                   <h2 className="text-sm font-medium text-zinc-100">Risk factors</h2>
-                  <Info>Item 1A is replaced by each new report. The source diff shows risks added and dropped. A risk counts when its terms appear twice or more.</Info>
+                  <Info>Each new report rewrites its risk section. This shows the risks added and dropped. A risk counts when it is mentioned at least twice.</Info>
                 </div>
-                {data.risks.length === 0 ? <div className="mt-3 text-xs text-zinc-500">No Item 1A found.</div> : (
+                {data.risks.length === 0 ? <div className="mt-3 text-xs text-zinc-500">No risk section found.</div> : (
                   <ol className="relative mt-4 ml-2 border-l border-line">
                     {data.risks.map((e, i) => {
                       const name = docYear(data.filings, e.doc)?.name || e.doc;

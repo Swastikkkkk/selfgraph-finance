@@ -5,13 +5,14 @@ import Research from "./views/Research.jsx";
 import BenchmarkView from "./views/BenchmarkView.jsx";
 import MethodView from "./views/MethodView.jsx";
 import ChangesView from "./views/ChangesView.jsx";
+import Home from "./views/Home.jsx";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./components/ui/dialog.jsx";
 import { TooltipProvider } from "./components/ui/tooltip.jsx";
 import { loadCatalog, loadBenchmark } from "./lib/data.js";
 
 const readView = () => {
   const v = (location.hash || "").replace(/^#\/?/, "");
-  return VIEWS.some(([k]) => k === v) ? v : "research";
+  return VIEWS.some(([k]) => k === v) ? v : "home";
 };
 
 export default function App() {
@@ -44,6 +45,7 @@ export default function App() {
               <Research catalog={catalog} bench={bench} scope={scope} onScope={setScope} pending={pending} onPendingDone={() => setPending(null)} />
             </div>
           )}
+          {view === "home" && <Home onAsk={askNow} />}
           {view === "changes" && <ChangesView catalog={catalog} />}
           {view === "method" && <MethodView />}
           {view === "benchmark" && <BenchmarkView bench={bench} />}

@@ -13,12 +13,12 @@ import { cn } from "../lib/utils.js";
 // From README.md results tables (python run, `make eval`; bge-small rows from the Kaggle run).
 const SYSTEMS = [
   { name: "SelfGraph", note: "graph walk, no model", ans: 0.607, d1: 0.9, p1: 0.573, p5: 0.747, p10: 0.78, mrr: 0.654, main: true },
-  { name: "Vector RAG, bge-small + reranker", note: "GPU", ans: null, d1: 0.707, p1: 0.253, p5: 0.507, p10: 0.573, mrr: 0.364 },
-  { name: "Vector RAG, bge-small", note: "GPU", ans: 0.353, d1: 0.453, p1: 0.153, p5: 0.373, p10: 0.487, mrr: 0.251 },
-  { name: "BM25", note: "", ans: 0.18, d1: 0.273, p1: 0.047, p5: 0.113, p10: 0.14, mrr: 0.077 },
-  { name: "Vector RAG, WordLlama", note: "CPU", ans: 0.2, d1: 0.207, p1: 0.04, p5: 0.073, p10: 0.113, mrr: 0.059 },
+  { name: "Vector search, bge-small + reranker", note: "GPU", ans: null, d1: 0.707, p1: 0.253, p5: 0.507, p10: 0.573, mrr: 0.364 },
+  { name: "Vector search, bge-small", note: "GPU", ans: 0.353, d1: 0.453, p1: 0.153, p5: 0.373, p10: 0.487, mrr: 0.251 },
+  { name: "Keyword search (BM25)", note: "", ans: 0.18, d1: 0.273, p1: 0.047, p5: 0.113, p10: 0.14, mrr: 0.077 },
+  { name: "Vector search, WordLlama", note: "CPU", ans: 0.2, d1: 0.207, p1: 0.04, p5: 0.073, p10: 0.113, mrr: 0.059 },
 ];
-const COLS = [["ans", "Answer acc."], ["d1", "Right filing first"], ["p1", "Page@1"], ["p5", "Page@5"], ["p10", "Page@10"], ["mrr", "MRR"]];
+const COLS = [["ans", "Answers right"], ["d1", "Right report 1st"], ["p1", "Right page 1st"], ["p5", "In top 5"], ["p10", "In top 10"], ["mrr", "Rank score"]];
 const TYPES = { "metrics-generated": "Metrics", "domain-relevant": "Domain", "novel-generated": "Novel" };
 const short = (id) => id.replace(/_/g, " ").replace(/#p(\d+)$/, (_, n) => " p." + (+n + 1));
 
@@ -33,11 +33,11 @@ function Cell({ v, main }) {
 }
 
 const BARS = [
-  { name: "Gold pages", note: "ceiling", v: 67, ghost: true },
-  { name: "SelfGraph", note: "no GPU, no model", v: 61, main: true },
-  { name: "Vector RAG", note: "bge-small, GPU", v: 35 },
-  { name: "Vector RAG", note: "WordLlama", v: 20 },
-  { name: "BM25", note: "", v: 18 },
+  { name: "Given the right pages", note: "best possible", v: 67, ghost: true },
+  { name: "SelfGraph", note: "no GPU", v: 61, main: true },
+  { name: "Normal AI search", note: "vector, bge-small", v: 35 },
+  { name: "Small AI search", note: "vector, WordLlama", v: 20 },
+  { name: "Keyword search", note: "BM25", v: 18 },
 ];
 
 function Bars() {
@@ -93,26 +93,26 @@ export default function BenchmarkView({ bench }) {
     <ScrollArea className="h-full">
       <div className="mx-auto max-w-5xl px-5 pb-16 pt-8 sm:px-8">
         <div className="flex items-center gap-1.5 text-2xs uppercase tracking-wider text-zinc-500">
-          FinanceBench · 150 questions · 84 filings
-          <Info>Every system searches the same 12,013 pages and none is told which filing to use. The same free 7B model reads each system's top 5 pages, and answers are marked against FinanceBench's gold answers. Rerun with make eval.</Info>
+          FinanceBench · 150 questions · 84 reports
+          <Info>Every system searches the same 12,013 pages and none is told which report to use. The same free AI model reads each system's top 5 pages and writes the answer. Answers are marked against FinanceBench's expected answers.</Info>
         </div>
         <div className="mt-3 flex items-baseline gap-3">
           <CountUp to={61} suffix="%" duration={1.2} className="text-6xl font-semibold tracking-tight text-zinc-50 tabular-nums" />
-          <span className="text-sm text-zinc-400">answers right, 6 points under reading the gold pages</span>
+          <span className="text-sm text-zinc-400">of answers right. Normal AI search gets 35%.</span>
         </div>
 
         <div className="mt-8 rounded-xl border border-line bg-panel p-5 sm:p-6">
-          <div className="mb-4 text-xs text-zinc-400">Answers right</div>
+          <div className="mb-4 text-xs text-zinc-400">Answers right, out of 150</div>
           <Bars />
         </div>
 
         <AnimatedContent selector="[data-kpi]" stagger={0.08} className="mt-3 grid gap-3 sm:grid-cols-2">
-          {[["Gold page ranked first", 57, 15], ["Right filing ranked first", 90, 45]].map(([t, a, b]) => (
+          {[["Right page found first", 57, 15], ["Right report found first", 90, 45]].map(([t, a, b]) => (
             <div data-kpi key={t} className="rounded-xl border border-line bg-panel px-5 py-4">
               <div className="text-xs text-zinc-400">{t}</div>
               <div className="mt-1.5 flex items-baseline gap-2">
                 <CountUp to={a} suffix="%" duration={1.2} className="text-3xl font-semibold tabular-nums text-zinc-50" />
-                <span className="text-xs text-zinc-500">vs {b}% vector RAG</span>
+                <span className="text-xs text-zinc-500">vs {b}% normal AI search</span>
               </div>
             </div>
           ))}
@@ -138,14 +138,14 @@ export default function BenchmarkView({ bench }) {
                 </TableRow>
               ))}
             </TableBody>
-            <TableCaption className="px-4 pb-3">Page@k: a gold page is in the top k. bge-small and the reranker ran on a free Kaggle GPU.</TableCaption>
+            <TableCaption className="px-4 pb-3">Rank score is MRR. bge-small and the reranker ran on a free Kaggle GPU.</TableCaption>
           </Table>
         </div>
         </More>
 
         <More label="Every question, side by side" className="mt-3">
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-          <p className="text-xs text-zinc-500">Top 5 pages. A check is a gold page.</p>
+          <p className="text-xs text-zinc-500">Top 5 pages each. A check marks the right page.</p>
           <Tabs value={filter} onValueChange={setFilter}>
             <TabsList>
               {["all", "Metrics", "Domain", "Novel"].map((f) => <TabsTrigger key={f} value={f}>{f === "all" ? "All 150" : f}</TabsTrigger>)}
@@ -166,11 +166,11 @@ export default function BenchmarkView({ bench }) {
             <div className="p-6">
               <div className="flex flex-wrap gap-1.5"><Badge>{q.company}</Badge><Badge variant="outline">{TYPES[q.type]}</Badge></div>
               <p className="mt-3 text-sm leading-relaxed text-zinc-100">{q.q}</p>
-              <div className="mt-3 rounded-md border border-line p-3 text-xs leading-relaxed text-zinc-300"><span className="text-zinc-500">Gold answer · </span>{q.a}</div>
-              <p className="mt-4 text-xs text-zinc-400">Graph routed to <span className="text-zinc-100">{short(q.routed[0])}</span>{q.needs.length ? <>, needs the {q.needs.join(", ")}</> : null}{q.sections.length ? <>, sections {q.sections.join(", ")}</> : null}.</p>
+              <div className="mt-3 rounded-md border border-line p-3 text-xs leading-relaxed text-zinc-300"><span className="text-zinc-500">Expected answer · </span>{q.a}</div>
+              <p className="mt-4 text-xs text-zinc-400">SelfGraph went to <span className="text-zinc-100">{short(q.routed[0])}</span>{q.needs.length ? <>, needs the {q.needs.join(", ")}</> : null}{q.sections.length ? <>, sections {q.sections.join(", ")}</> : null}.</p>
               <div className="mt-5 grid gap-6 sm:grid-cols-2">
                 <Hits title="SelfGraph" list={q.sg} />
-                <Hits title="Vector RAG, WordLlama" list={q.vec} />
+                <Hits title="Normal AI search (WordLlama)" list={q.vec} />
               </div>
             </div>
           )}
