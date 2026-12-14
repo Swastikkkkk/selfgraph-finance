@@ -414,7 +414,6 @@ export default function Home({ onAsk }) {
               </Reveal>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild><a href="#/research">Try it yourself <LuArrowRight /></a></Button>
-                <Button variant="outline" asChild><a href={video.src} download>Download</a></Button>
               </div>
             </div>
             <div className="order-1 mx-auto w-full max-w-[300px] md:order-2">

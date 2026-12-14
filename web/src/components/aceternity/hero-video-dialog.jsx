@@ -19,7 +19,7 @@ export function VideoPlayer({ video, autoPlay, className }) {
   }
   return (
     <video className={cn("h-full w-full bg-black object-contain", className)} src={video.src} poster={video.poster || undefined}
-      controls playsInline autoPlay={autoPlay} preload="metadata" />
+      controls controlsList="nodownload noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} playsInline autoPlay={autoPlay} preload="metadata" />
   );
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
-import { LuCornerDownRight, LuLoaderCircle, LuQuote, LuSparkles, LuWaypoints, LuX, LuZap, LuShieldCheck, LuFileText, LuClock } from "react-icons/lu";
+import { LuCornerDownRight, LuLoaderCircle, LuQuote, LuSparkles, LuWaypoints, LuX, LuZap, LuShieldCheck, LuFileText, LuClock, LuArrowLeft } from "react-icons/lu";
 import { PlaceholdersAndVanishInput } from "../components/aceternity/placeholders-and-vanish-input.jsx";
 import { TextGenerateEffect } from "../components/aceternity/text-generate-effect.jsx";
 import AnimatedContent from "../components/reactbits/AnimatedContent.jsx";
@@ -21,6 +21,7 @@ import RouteGraph from "./RouteGraph.jsx";
 import Flow from "./Flow.jsx";
 import BlurText from "../components/reactbits/BlurText.jsx";
 import Viewer from "./Viewer.jsx";
+import Finding from "./Finding.jsx";
 
 const PLACEHOLDERS = [
   "What was Netflix's operating margin in FY2017?",
@@ -168,64 +169,80 @@ function Evidence({ res, catalog, selected, onSelect }) {
 
 export default function Research({ catalog, bench, scope, onScope, pending, onPendingDone }) {
   const [res, setRes] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState("ask"); // ask | finding | result
+  const [asking, setAsking] = useState("");
   const [err, setErr] = useState("");
   const [selected, setSelected] = useState(null);
   const [mobileViewer, setMobileViewer] = useState(false);
+  const scroller = useRef(null);
 
   const scopeMeta = catalog?.filings.find((f) => f.doc === scope);
   const examples = useMemo(() => {
     if (!scope) return START;
     const own = bench.filter((q) => q.doc === scope).map((q) => q.q.split(/(?<=\?)\s/)[0]);
-    return own.length ? own.slice(0, 3) : ["What was total revenue in this period?", "What are the main risk factors?"];
+    return own.length ? own.slice(0, 4) : ["What was total revenue in this period?", "What are the main risk factors?"];
   }, [scope, bench]);
 
+  const toTop = () => scroller.current?.querySelector("[data-radix-scroll-area-viewport]")?.scrollTo({ top: 0 });
   async function ask(q) {
-    if (!catalog || !q.trim()) return;
-    setBusy(true); setErr("");
+    if (!catalog || !q.trim() || mode === "finding") return;
+    setErr(""); setRes(null); setSelected(null); setAsking(q); setMode("finding"); toTop();
     try {
       const r = await retrieve(q, catalog, loadFiling, { forceDoc: scope || null });
       setRes({ ...r, question: q });
       setSelected(r.ranked[0] ? { doc: r.ranked[0].doc, page: r.ranked[0].page } : null);
-    } catch (e) { setErr(String(e.message || e)); }
-    setBusy(false);
+    } catch (e) { setErr(String(e.message || e)); setMode("ask"); }
   }
-  useEffect(() => { if (catalog && !res) ask(START[0]); }, [catalog]);
+  const back = () => { setMode("ask"); setMobileViewer(false); toTop(); };
   useEffect(() => { if (pending && catalog) { ask(pending); onPendingDone(); } }, [pending, catalog]);
 
   const pages = res ? res.ranked.slice(0, 5).map((h, i) => ({ doc: h.doc, page: h.page, rank: i, text: res.filings[h.doc].pages[h.page] || "" })) : [];
   const select = (s) => { setSelected(s); setMobileViewer(true); };
-  const routed = res && catalog.filings.find((f) => f.doc === res.docs[0]);
-  const needs = res ? [...new Set(res.ranked.slice(0, 5).map((h) => whyLabel(h.why).text))].filter((t) => t !== "Passage match") : [];
 
   return (
     <div className="grid h-full min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(380px,42%)]">
-      <ScrollArea className="min-h-0">
+      <ScrollArea ref={scroller} className="min-h-0">
         <div className="mx-auto max-w-[820px] px-5 pb-16 pt-6 sm:px-8">
-          <div className="mb-5">
-            <BlurText as="h1" text="What do you want to know?" className="text-[26px] font-semibold leading-tight tracking-tight text-zinc-50 sm:text-[30px]" />
-          </div>
-          <PlaceholdersAndVanishInput placeholders={PLACEHOLDERS} onSubmit={ask} disabled={busy || !catalog} leading={<LuZap className="h-4 w-4" />} />
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className={cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-2xs", scope ? "border-[#0a84ff]/40 bg-accent-soft text-zinc-100" : "border-line text-zinc-400")}>
-              <LuWaypoints className="h-3 w-3 text-[#0a84ff]" />
-              {scope ? scopeMeta?.name : "All 84 reports"}
-              {scope && <button onClick={() => onScope(null)} aria-label="Clear filing" className="text-zinc-400 hover:text-zinc-100"><LuX className="h-3 w-3" /></button>}
-            </span>
-            {examples.map((q) => (
-              <button key={q} onClick={() => ask(q)} disabled={busy} className="max-w-[260px] truncate rounded-md px-2 py-1 text-2xs text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200">
-                <LuCornerDownRight className="mr-1 inline h-3 w-3" />{q}
-              </button>
-            ))}
-          </div>
+          {mode === "ask" && (
+            <AnimatedContent replay={mode} distance={10} duration={0.4}>
+              <div className="pt-[6vh]">
+                <BlurText as="h1" text="What do you want to know?" className="text-[26px] font-semibold leading-tight tracking-tight text-zinc-50 sm:text-[32px]" />
+                <p className="mt-2 text-sm text-zinc-500">Ask about a company, a year and a number. You get the answer and the page it came from.</p>
+              </div>
+              <div className="mt-6">
+                <PlaceholdersAndVanishInput placeholders={PLACEHOLDERS} onSubmit={ask} disabled={!catalog} leading={<LuZap className="h-4 w-4" />} />
+              </div>
+              <div className="mt-3">
+                <span className={cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-2xs", scope ? "border-[#0a84ff]/40 bg-accent-soft text-zinc-100" : "border-line text-zinc-400")}>
+                  <LuWaypoints className="h-3 w-3 text-[#0a84ff]" />
+                  {scope ? scopeMeta?.name : "All 84 reports"}
+                  {scope && <button onClick={() => onScope(null)} aria-label="Clear filing" className="text-zinc-400 hover:text-zinc-100"><LuX className="h-3 w-3" /></button>}
+                </span>
+              </div>
+              {err && <p className="mt-6 text-sm text-zinc-400">{err}</p>}
+              <div className="mt-10 text-2xs uppercase tracking-wide text-zinc-500">Or pick one</div>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {examples.map((q) => (
+                  <button key={q} onClick={() => ask(q)} disabled={!catalog}
+                    className="group flex items-start gap-2.5 rounded-xl border border-line bg-panel px-4 py-3.5 text-left text-sm text-zinc-300 transition-colors hover:border-white/20 hover:bg-white/[0.03] hover:text-zinc-50 disabled:opacity-50">
+                    <LuCornerDownRight className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500 group-hover:text-[#0a84ff]" />
+                    <span>{q}</span>
+                  </button>
+                ))}
+              </div>
+              {!catalog && <div className="mt-8 flex items-center gap-2 text-xs text-zinc-500"><LuLoaderCircle className="h-4 w-4 animate-spin" /> Loading reports</div>}
+            </AnimatedContent>
+          )}
 
-          {err && <p className="mt-6 text-sm text-zinc-400">{err}</p>}
-          {!res && !err && <div className="mt-16 flex items-center gap-2 text-xs text-zinc-500"><LuLoaderCircle className="h-4 w-4 animate-spin" /> Loading</div>}
+          {mode === "finding" && <Finding question={asking} res={res} catalog={catalog} onDone={() => setMode("result")} />}
 
-          {res && (
-            <AnimatedContent replay={res} distance={10} duration={0.45} className={cn("transition-opacity", busy && "opacity-50")}>
-              <div className="mt-8">
-                <div className="text-[17px] font-medium leading-snug text-zinc-100">{res.question}</div>
+          {mode === "result" && res && (
+            <AnimatedContent replay={res} distance={10} duration={0.45}>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="outline" size="sm" onClick={back} className="gap-1.5"><LuArrowLeft className="h-3.5 w-3.5" /> Ask another question</Button>
+              </div>
+              <div className="mt-6">
+                <div className="text-[20px] font-medium leading-snug tracking-tight text-zinc-50">{res.question}</div>
                 <div className="mt-1 inline-flex items-center gap-1 text-2xs tabular-nums text-zinc-500"><LuClock className="h-3 w-3" />Found in {Math.max(1, Math.round(res.ms))} ms</div>
                 <Flow res={res} catalog={catalog} onSelect={select} />
               </div>
@@ -239,14 +256,19 @@ export default function Research({ catalog, bench, scope, onScope, pending, onPe
               <div className="mt-9"><Answer res={res} pages={pages} onSelect={select} /></div>
               <div className="mt-9"><Evidence res={res} catalog={catalog} selected={selected} onSelect={select} /></div>
 
+              <div className="mt-12 flex justify-center">
+                <Button variant="outline" onClick={back} className="gap-1.5"><LuArrowLeft className="h-4 w-4" /> Ask another question</Button>
+              </div>
             </AnimatedContent>
           )}
         </div>
       </ScrollArea>
 
-      <aside className={cn("min-h-0 border-line bg-panel lg:border-l", mobileViewer ? "fixed inset-0 top-12 z-40 lg:static" : "hidden lg:block")}>
-        {mobileViewer && <button onClick={() => setMobileViewer(false)} className="absolute bottom-4 right-4 z-10 rounded-full border border-line bg-raised p-2.5 text-zinc-300 lg:hidden" aria-label="Close page"><LuX className="h-4 w-4" /></button>}
-        <Viewer res={res} catalog={catalog} selected={selected} onSelect={setSelected} />
+      <aside className={cn("min-h-0 border-line bg-panel lg:border-l", mobileViewer && mode === "result" ? "fixed inset-0 top-12 z-40 lg:static" : "hidden lg:block")}>
+        {mobileViewer && mode === "result" && <button onClick={() => setMobileViewer(false)} className="absolute bottom-4 right-4 z-10 rounded-full border border-line bg-raised p-2.5 text-zinc-300 lg:hidden" aria-label="Close page"><LuX className="h-4 w-4" /></button>}
+        {mode === "result"
+          ? <Viewer res={res} catalog={catalog} selected={selected} onSelect={setSelected} />
+          : <div className="flex h-full items-center justify-center p-8 text-center text-xs text-zinc-500">{mode === "finding" ? "Opening the page..." : "The page behind your answer opens here."}</div>}
       </aside>
     </div>
   );
