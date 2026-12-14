@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 
 export const LAUNCH_VIDEO = {
-  title: "SelfGraph Finance in 50 seconds",
+  title: "SelfGraph Finance in 51 seconds",
   youtube: "",
   src: "/video/launch-16x9.mp4",
   portrait: "/video/launch-9x16.mp4",
