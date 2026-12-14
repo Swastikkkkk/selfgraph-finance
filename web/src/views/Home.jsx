@@ -93,6 +93,7 @@ function PathDemo() {
 }
 
 const SELFGRAPH = "https://github.com/hydra-db/selfgraph";
+const HYDRADB = "https://github.com/hydra-db/hydradb";
 const ICONS = { research: LuMessageSquareText, changes: LuHistory, benchmark: LuChartColumn, method: LuWaypoints };
 const SHORT = {
   research: "Number, path and page.",
@@ -315,7 +316,10 @@ export default function Home({ onAsk }) {
         <div className="mx-auto grid max-w-5xl gap-8 px-5 py-10 sm:grid-cols-4 sm:px-8">
           <div>
             <div className="text-sm font-semibold text-zinc-100">SelfGraph Finance</div>
-            <p className="mt-2 text-2xs leading-relaxed text-zinc-500">Open source, Apache-2.0.</p>
+            <p className="mt-2 text-2xs leading-relaxed text-zinc-500">
+              Built on <a href={SELFGRAPH} target="_blank" rel="noreferrer" className="text-zinc-400 underline-offset-2 hover:text-zinc-100 hover:underline">SelfGraph</a> and{" "}
+              <a href={HYDRADB} target="_blank" rel="noreferrer" className="text-zinc-400 underline-offset-2 hover:text-zinc-100 hover:underline">HydraDB</a>. Open source, Apache-2.0.
+            </p>
           </div>
           {[
             ["Use it", [["Ask a question", "#/research"], ["What changed", "#/changes"], ["Add a company", null, addCompany]]],
