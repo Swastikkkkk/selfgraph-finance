@@ -47,7 +47,7 @@ export function VideoModal({ open, onClose, video, portrait }) {
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={video.title}>
           <motion.div initial={{ y: 24, scale: 0.97, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 24, scale: 0.97, opacity: 0 }}
             transition={{ type: "spring", damping: 28, stiffness: 300 }} onClick={(e) => e.stopPropagation()}
-            className={cn("relative w-full overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl", portrait ? "aspect-[9/16] max-h-[86vh] w-auto" : "aspect-video max-w-5xl")}>
+            className={cn("relative w-full overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl", portrait ? "aspect-[9/16] h-[86vh] w-auto max-w-full" : "aspect-video max-w-5xl")}>
             <VideoPlayer video={video} autoPlay />
           </motion.div>
           <button onClick={onClose} aria-label="Close video" className="absolute right-4 top-4 rounded-full border border-white/15 bg-black/50 p-2 text-zinc-300 hover:text-white"><LuX className="h-4 w-4" /></button>

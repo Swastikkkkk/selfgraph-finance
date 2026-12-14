@@ -373,19 +373,40 @@ export default function Home({ onAsk }) {
       {/* 4. Launch video, shown once a file or link is set in lib/media.js */}
       {video && (
         <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
-          <Head id="video" kicker="Watch" title="See it in 50 seconds." line="The whole product, start to finish, recorded from this site." />
-          <Reveal className="mt-10">
-            <div data-r>
-              {video.onlyPortrait ? (
-                <div className="mx-auto aspect-[9/16] max-h-[80vh] overflow-hidden rounded-2xl border border-line"><VideoPlayer video={video} /></div>
-              ) : (
-                <HeroVideoDialog video={video} thumbnail={<VideoThumb video={video} />} label="Play the launch video" />
-              )}
-            </div>
-            {video.portrait && !video.onlyPortrait && (
-              <p data-r className="mt-3 text-center text-2xs text-zinc-500">On a phone? <a href={video.portrait} className="text-zinc-300 hover:text-zinc-50">Open the vertical version</a></p>
-            )}
-          </Reveal>
+          <Head id="video" kicker="Watch" title="See it in under a minute." line="The whole product in 51 seconds, recorded from this site." />
+          {video.onlyPortrait ? (
+            <Reveal stagger={0.1} className="mt-10 grid items-center gap-10 md:grid-cols-[1fr_auto]">
+              <div data-r className="order-2 md:order-1">
+                <ol className="space-y-3">
+                  {[
+                    ["Ask", "A question goes in, the right number comes out with its page."],
+                    ["The wrong-year problem", "Why normal AI search picks an old report, and how the graph avoids it."],
+                    ["The proof", "61% of answers right on 150 analyst questions, against 35%."],
+                    ["What changed", "Numbers a company corrected later, with both versions kept."],
+                    ["Any US company", "Type a ticker and its graph is built in seconds."],
+                  ].map(([t, d], i) => (
+                    <li key={t} className="flex gap-3 rounded-xl border border-line bg-panel p-4">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line text-2xs tabular-nums text-zinc-400">{i + 1}</span>
+                      <div><div className="text-sm font-medium text-zinc-100">{t}</div><div className="mt-0.5 text-xs text-zinc-400">{d}</div></div>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Button asChild><a href="#/research">Try it yourself <LuArrowRight /></a></Button>
+                  <Button variant="outline" asChild><a href={video.src} download>Download the video</a></Button>
+                </div>
+              </div>
+              <div data-r className="order-1 mx-auto w-full max-w-[340px] md:order-2">
+                <HeroVideoDialog video={video} portrait label="Play the launch video"
+                  thumbnail={<img src={video.poster || ""} alt="Launch video: Ask a question. Get the right number." className="aspect-[9/16] w-full object-cover" />} />
+              </div>
+            </Reveal>
+          ) : (
+            <Reveal className="mt-10">
+              <div data-r><HeroVideoDialog video={video} thumbnail={<VideoThumb video={video} />} label="Play the launch video" /></div>
+              {video.portrait && <p data-r className="mt-3 text-center text-2xs text-zinc-500">On a phone? <a href={video.portrait} className="text-zinc-300 hover:text-zinc-50">Open the vertical version</a></p>}
+            </Reveal>
+          )}
         </section>
       )}
 
