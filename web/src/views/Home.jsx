@@ -215,7 +215,7 @@ export default function Home({ onAsk }) {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <DotGrid />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-12 pt-12 sm:px-8 lg:min-h-[calc(100vh-48px)] lg:grid-cols-[1.1fr_1fr] lg:py-10">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-12 pt-10 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pb-20 lg:pt-20">
           <div>
             <Reveal><div data-r className="flex items-center gap-2 text-xs text-zinc-500">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0a84ff]" /> Open source research for SEC annual reports
