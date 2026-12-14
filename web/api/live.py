@@ -10,7 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "_sg"))  # copies of selfgraph_rag/{product,figures,statements,sections}.py
 
-import pymupdf
+import io
+
+from pypdf import PdfReader
 import httpx
 from bs4 import BeautifulSoup
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -135,8 +137,7 @@ async def pdf(file, company, fiscal_year):
     if len(data) > MAX_PDF:
         raise HTTPException(413, "PDFs up to 4 MB here")
     try:
-        with pymupdf.open(stream=data, filetype="pdf") as d:
-            pg = [re.sub(r"\s+", " ", p.get_text()).strip() for p in d][:MAX_PAGES]
+        pg = [re.sub(r"\s+", " ", p.extract_text() or "").strip() for p in PdfReader(io.BytesIO(data)).pages[:MAX_PAGES]]
     except Exception:
         raise HTTPException(400, "That file could not be read as a PDF")
     name = re.sub(r"\s+", " ", company).strip()[:80] or "Uploaded company"
