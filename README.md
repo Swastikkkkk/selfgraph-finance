@@ -1,30 +1,49 @@
 # selfgraph-finance
 
-**A filing analyst you can check. Ask about any company's 10-K, 10-Q or earnings release and get the answer with the path it took (company → filing → statement or section → page) and the cited pages. Built on SelfGraph, every graph on a HydraDB node.**
+**Research SEC filings with a graph you can check.** SelfGraph Finance reads 84 SEC filings from 32 companies into SelfGraph graphs. Ask a question and it walks you to the right filing and page, with the path shown. Open a company and see every figure it reported, which numbers a later report restated, and how its risk factors changed from one report to the next. Every number links to the page it came from.
 
-**Try it: [selfgraph-finance.vercel.app](https://selfgraph-finance.vercel.app)**. Pick a filing or let the graph route your question; retrieval runs in your browser with no key ([how the hosted site differs from the local run](web/README.md)).
+**Try it: [selfgraph-finance.vercel.app](https://selfgraph-finance.vercel.app)**. Retrieval runs in your browser with no key ([how the hosted site differs from the local run](web/README.md)).
 
 Entry for HydraDB's *Prove It* hackathon: build on [SelfGraph](https://github.com/hydra-db/selfgraph), pick an industry, beat vector RAG on a public benchmark.
 
 ## The product
 
-An analyst asks "What is the FY2018 capital expenditure amount for 3M?". Vector search over thousands of filing pages tends to return a capex line from the wrong year or the wrong company, with nothing to show why. SelfGraph Finance walks a graph instead and shows each step:
+**Research.** Ask "What was Adobe's free cash flow in FY2017?". The catalog graph finds Adobe, walks `FILED` to the 2017 10-K, `HAS_STATEMENT` to the cash flow statement, and searches only inside that filing. When the question names a figure the company graph holds, the answer opens with it as a graph fact: free cash flow $2.7B, operating cash flow minus capital expenditure ($2,912.9M and $178.1M), Adobe 2017 10-K p.61. Below it are the key lines from the cited pages and the page itself with the matched words marked. For a written answer, bring any OpenAI-compatible endpoint; its citations are checked against the pages.
 
-```
-$ python selfgraph_rag/ask.py "What is the FY2018 capital expenditure amount for 3M? Use the cash flow statement."
-company:   3M
-filing:    3M_2018_10K  (next: 3M_2022_10K)
-needs:     cash flow statement
-sections:  (none named)
+**What changed.** Each company is its own SelfGraph namespace. Every line item read from the income statement, balance sheet and cash flow statement is a `VALUE` relation with `max_count` 1 and `contradiction="supersede"`. When a later annual report gives a different number for the same year, the old value is retired, not deleted, and `relations.versions` returns both, each cited to its page. When two reports state the same number, `relations.certify` marks it certified. Across 31 companies and 64 annual reports the graph holds 1,127 figures, 217 certified and 4 restated:
 
-1. [3M_2018_10K p.60]  statement page
-2. [3M_2018_10K p.46]  statement page
-...
-```
+| Restatement | first reported | later reported |
+|---|---|---|
+| Adobe total assets, FY2016 | $12,707.1M (2016 10-K) | $12,697.2M (2017 10-K) |
+| Adobe total liabilities, FY2016 | $5,282.3M (2016 10-K) | $5,272.4M (2017 10-K) |
+| Amazon operating cash flow, FY2017 | $18,434M (2017 10-K) | $18,365M (2019 10-K) |
+| American Water Works operating income, FY2019 | $1,170M (2020 10-K) | $1,214M (2021 10-K) |
 
-- **Ask** (`selfgraph_rag/ask.py`): one question in, the routed company and filing, the statements and sections it needs, and the top cited pages out. Retrieval needs no LLM, no GPU and no API key.
-- **Explore** (`demo/explorer/`): all 150 benchmark questions side by side, SelfGraph's graph path and top pages next to vector RAG's, with the gold page marked.
-- **Answer** (`kaggle/answer_v2.py`): a free open model writes the answer from the cited pages only, so every figure links back to a page.
+**Risk factors, report by report.** Item 1A is one source per company, re-inserted from each annual report with `replace_source`, so SelfGraph's source diff lists the risks a report added and the ones it stopped naming. Adobe's 2017 10-K adds artificial intelligence; its 2022 10-K adds China, inflation, the pandemic, Russia and Ukraine and supply chain, and drops debt and leverage. Item 1A is found in 62 of the 64 annual reports.
+
+**Add a company.** Upload an annual report PDF and a Python function on Vercel (`web/api/live.py`) splits it into pages, finds the statements and Item 1A, and builds the same company graph with SelfGraph in a few seconds. With Adobe's 2022 statement pages it returns revenue of $12,868M, $15,785M and $17,606M for FY2020 to FY2022, and each figure opens its page. Fetching by ticker from SEC EDGAR is built in, but SEC only serves automated requests that name a contact email, so it works once `SEC_USER_AGENT` is set on the deployment.
+
+Before each company graph is exported, `check_answerable` runs on it, and the page shows the result.
+
+Also in the repo:
+- **Ask** (`selfgraph_rag/ask.py`): the same routing from the command line, with the path and cited pages.
+- **Explore** (`demo/explorer/`): all 150 benchmark questions, SelfGraph's path and top pages next to vector RAG's, with the gold page marked.
+- **Answer** (`kaggle/answer_v2.py`): a free open model writes the answer from the cited pages only.
+
+## Limitations and fixes
+
+What broke while building it, and what is still open. The same list is on the site's Method page.
+
+| Problem | Status | What happened |
+|---|---|---|
+| HydraDB lookups stalled on large graphs | Fixed | Lookups by a list of ids scanned the whole label. `IndexedHydraDBStore` sends one indexed lookup per id. |
+| Every filing in one database | Fixed | Lookups for one filing touched all the others. Each filing now has its own tenant scope. |
+| Statement tables misread | Fixed | Dot leaders (Adobe 2015), oldest-first year columns (Amazon) and labels like "(PP&E)" or "attributable to 3M" broke the figure parser. When the statement index misses a statement, its heading is found on the page instead. |
+| Risk factors not found | Mostly fixed | The section index missed Item 1A in 26 of 64 annual reports. A heading finder that skips contents pages and cross references finds 62. |
+| Thin text extraction | Open | No LLM key and no spaCy model here, so free-text extraction runs on SelfGraph's regex tier. Figures come from a table parser instead. |
+| New companies need a backend | Fixed | Upload an annual report PDF and a Python function builds the same graph. The ticker fetch needs a contact email set for SEC EDGAR. |
+| Answers are extracted lines | By design | Key lines are quoted from the cited pages. Bring your own model for a written answer. |
+| Benchmark grading is automatic | Open | Answers are graded against the reference answer, which can miss a right answer worded differently. |
 
 ## Proof: the benchmark
 

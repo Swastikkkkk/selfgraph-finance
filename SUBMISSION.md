@@ -6,7 +6,7 @@ Ready-to-paste answers for the Prove It form. The organizers said the form will 
 - [x] A deployed site where a user can use the product, not only a benchmark script: https://selfgraph-finance.vercel.app
 - [x] A folder in the repo with the benchmark harness (`evaluation/`, `baseline/`, `kaggle/`, `make eval`)
 - [ ] Technical walkthrough video: screen plus your face (Loom or YouTube), what you built, what broke and how you fixed it. No AI voiceover
-- [ ] A launch video for social media
+- [x] A launch video for social media: 9:16 and 16:9 cuts made from the live site (`selfgraph-finance-9x16.mp4`, `selfgraph-finance-16x9.mp4`); upload them where you post
 - [x] Public GitHub repo (Apache-2.0 license is in): https://github.com/Swastikkkkk/selfgraph-finance
 - [x] Same LLM for SelfGraph and vector RAG, with accuracy, cost and latency per question
 - [x] No overtuning: rules checked on 16 companies they were never tuned on
@@ -23,7 +23,7 @@ https://selfgraph-finance.vercel.app
 https://github.com/Swastikkkkk/selfgraph-finance
 
 **One-line description**
-A filing analyst you can check: ask about a company's 10-K, 10-Q or earnings release and SelfGraph Finance shows the path it took (company, filing, statement or section, page) and the cited pages. With the same free 7B model it answers 61% of FinanceBench questions right vs 35% for vector RAG with bge-small, and finds the gold page in the top 10 for 78% vs 49%.
+Research SEC filings with a graph you can check: ask a question and SelfGraph Finance shows the path it took (company, filing, statement or section, page) and the cited pages; open a company and see every figure it reported, the numbers a later report restated, and how its risk factors changed. With the same free 7B model it answers 61% of FinanceBench questions right vs 35% for vector RAG with bge-small, and finds the gold page in the top 10 for 78% vs 49%.
 
 **Industry and benchmark**
 Finance. FinanceBench open set (Patronus AI): 150 analyst questions over 84 SEC filings and earnings releases from 32 companies, with gold evidence pages.
@@ -32,7 +32,13 @@ Finance. FinanceBench open set (Patronus AI): 150 analyst questions over 84 SEC 
 Financial questions are tied to one company and one period ("3M's FY2018 capex", "J&J's Q2 2023 margin"). A flat vector index over thousands of filing pages has no idea which filing a question is about, so it returns the right line item from the wrong year or the wrong company. On FinanceBench, vector RAG puts the right filing first for only 21% of questions.
 
 **What we built**
-- The product: a live site (https://selfgraph-finance.vercel.app) where you pick a filing or let the graph route your question and see the graph path, the cited pages with matched words highlighted, and the key lines, with retrieval running in the browser and no key; `ask.py` takes a question and returns the routed company and filing, the statements and sections it needs and the cited pages; the explorer shows all 150 benchmark questions with SelfGraph's path next to vector RAG's; `answer_v2.py` writes the answer from the cited pages with a free open model.
+- The product, live at https://selfgraph-finance.vercel.app:
+  - Research: ask a question, the graph routes it to the filing and statement or section, and the answer opens with a graph fact when it names a figure (Adobe FY2017 free cash flow, $2.7B, from operating cash flow $2,912.9M minus capex $178.1M, 2017 10-K p.61), then the key lines and the cited page with matches marked. Retrieval runs in the browser with no key.
+  - What changed: one SelfGraph namespace per company. Each figure is a versioned VALUE relation (max_count 1, supersede), so a restated number keeps both versions with their pages, and figures two reports agree on are certified with relations.certify. 1,127 figures, 217 certified, 4 restatements found (Adobe FY2016 total assets $12,707.1M to $12,697.2M and total liabilities $5,282.3M to $5,272.4M, Amazon FY2017 operating cash flow $18,434M to $18,365M, American Water Works FY2019 operating income $1,170M to $1,214M).
+  - Risk factors report by report: Item 1A re-inserted per report with replace_source, and SelfGraph's source diff lists risks added and dropped. Found in 62 of 64 annual reports.
+  - Add a company: upload an annual report PDF and a Python function on Vercel builds the same graph in a few seconds.
+  - Method page with a Limitations and fixes table, and the Benchmark page.
+- In the repo: `ask.py` for the same routing on the command line, the explorer with all 150 benchmark questions next to vector RAG, and `answer_v2.py` for answers from the cited pages with a free open model.
 - A catalog graph in SelfGraph: Company entities with ticker aliases, Filing entities with fiscal year, quarter, form and date, linked by FILED relations, Statement entities (income statement, balance sheet, cash flow statement) linked by HAS_STATEMENT, and Section entities (MD&A, Item 1 Business, risk factors, legal proceedings, the cover page, notes on segments, acquisitions and restructuring) linked by HAS_SECTION.
 - One SelfGraph graph per filing, with every page inserted as cited text, built LLM-free.
 - A router that finds the company named in the question, walks FILED to its filings and ranks them by the period asked about, then walks HAS_STATEMENT to put the statement the question needs first and HAS_SECTION to lift the part of the filing it points to ("what drove the margin change" → MD&A), then searches the filing's passages with finance synonyms ("capex" → "purchases of property, plant and equipment").
@@ -79,15 +85,18 @@ Entities, aliases, properties and versioned relations in SelfGraph hold the comp
 - Reach: student investment clubs and small funds first (free tier, word of mouth), then the API for research and compliance tools that already pay for filing data.
 
 **Tech stack**
-Python, SelfGraph 0.3.0, HydraDB 0.5 (built from source; Kuzu embedded as a second store), PyMuPDF, rank-bm25, WordLlama. The core system needs no API keys, no LLM calls and runs on a laptop CPU. Baselines and the optional reranker ran on a free Kaggle GPU (sentence-transformers, bge-small-en-v1.5, bge-reranker-v2-m3).
+Python, SelfGraph 0.3.0, HydraDB 0.5 (built from source; Kuzu embedded as a second store), PyMuPDF, rank-bm25, WordLlama. Site: React, Tailwind, Radix and GSAP on Vercel, with a Python function (FastAPI, pypdf, SelfGraph on Kuzu) for Add a company. The core system needs no API keys, no LLM calls and runs on a laptop CPU. Baselines and the optional reranker ran on a free Kaggle GPU (sentence-transformers, bge-small-en-v1.5, bge-reranker-v2-m3).
 
 **Honest limits**
+- Figures come from a table parser, not a model, and can miss a row. With no LLM key, SelfGraph's free-text extraction runs on its regex tier.
+- Fetching a new company by ticker from SEC EDGAR needs a contact email set on the server, as SEC requires; PDF upload works without it.
 - Answer accuracy with a free 7B model (Qwen2.5-7B): 61% for SelfGraph, 67% with the gold pages, 35% with bge-small vector RAG, 20% with WordLlama vector RAG. The run graded answers with the same model that wrote them; the v2 script uses a separate grader.
 - The routing, statement and section rules were written while reading FinanceBench failures. The section step gains less on the 16 companies it was not tuned on (+3 points top 10) than on the 16 it was (+6).
 
 **Links**
 - Repo: https://github.com/Swastikkkkk/selfgraph-finance
-- Demo video: (add link)
+- Walkthrough video (Loom): (add link)
+- Launch video: (add link once posted)
 
 **Team**
 Swastik Dutt: everything.
