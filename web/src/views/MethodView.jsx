@@ -73,7 +73,7 @@ const FEATURES = [
 const LIMITS = [
   ["HydraDB lookups stalled on large graphs", "Fixed", "Lookups by a list of ids scanned the whole label. IndexedHydraDBStore sends indexed lookups instead."],
   ["Every filing in one database", "Fixed", "Lookups for one filing touched all the others. Each filing now has its own tenant scope."],
-  ["Statement tables misread", "Fixed", "Dot leaders (Adobe 2015) and oldest-first year columns (Amazon) broke the figure parser. Both are normalised now."],
+  ["Statement tables misread", "Fixed", "Dot leaders (Adobe 2015), oldest-first year columns (Amazon) and labels like \"(PP&E)\" or \"attributable to 3M\" broke the figure parser. When the statement index misses a statement, its heading is found on the page instead."],
   ["Risk factors not found", "Mostly fixed", "The section index missed Item 1A in 26 of 64 annual reports. A heading finder that skips contents pages and cross references finds 62."],
   ["Thin text extraction", "Open", "No LLM key and no spaCy model here, so free-text extraction runs on SelfGraph's regex tier. Figures come from a table parser instead."],
   ["New companies need a backend", "Fixed", "Add a company on What changed: upload an annual report PDF and a Python function builds the same graph in a few seconds. Fetching by ticker from SEC EDGAR needs a contact email set on the server, as SEC requires."],

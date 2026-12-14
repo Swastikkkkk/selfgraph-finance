@@ -96,7 +96,7 @@ def read_statement(text, kind):
                 if re.match(r"\s*,?\s*and\b|\s*:", rest):  # "total liabilities and equity", a heading
                     continue
                 # allow a short tail on the label ("attributable to 3M", ", net") before the numbers
-                mm = re.match(r"[^\d$(—–]{0,48}?\s*((?:" + NUM + r"\s*){" + str(n) + r"})", rest)
+                mm = re.match(r"(?:[^\d$(—–]|\d+[A-Za-z]){0,48}?(?:\s*\([A-Za-z&.]{2,10}\))?\s*((?:" + NUM + r"\s*){" + str(n) + r"})", rest)
                 if not mm or re.search(r"\bper\b|\bshare|controlling", mm.group(0)[:70].lower()):
                     continue
                 toks = re.findall(NUM, mm.group(1))[:n]

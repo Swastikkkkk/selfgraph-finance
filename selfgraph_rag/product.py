@@ -18,7 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from figures import read_statement, LABEL  # noqa: E402
+from figures import read_statement, column_years, LABEL  # noqa: E402
 try:
     from stores import add_store_args, open_graph  # noqa: E402
 except ImportError:  # the live-ticker backend ships only figures.py and product.py
@@ -95,6 +95,25 @@ HEAD_1A = re.compile(r"item\s*1a\s*[.:\-\u2014]?\s*risk\s+factors", re.I)
 NOT_HEAD = re.compile(r"(see|in|under|refer\w*|to|and|our|described|discussed|part\s*i,?)\s*[\"\u201c(]?\s*$", re.I)
 
 
+STATEMENT_HEAD = {
+    "income": re.compile(r"consolidated\s+statements?\s+of\s+(?:income|operations|earnings)(?!\s+and\s+comprehensive)|consolidated\s+income\s+statements?", re.I),
+    "balance": re.compile(r"consolidated\s+balance\s+sheets?|consolidated\s+statements?\s+of\s+financial\s+position", re.I),
+    "cashflow": re.compile(r"consolidated\s+statements?\s+of\s+cash\s*flows?", re.I),
+}
+
+
+def statement_heads(pages, kind):
+    """Pages whose heading names the statement, for reports where the statement index missed it."""
+    out = []
+    for i, t in enumerate(pages):
+        head = re.sub(r"(?<=\w) (?=[a-z]\b)", "", t[:260])  # "Incom e", "Shee t", "Flow s"
+        m = STATEMENT_HEAD[kind].search(head)
+        # the heading opens the page (after a running header), not a sentence that mentions it
+        if m and m.start() < 110 and not re.search(r"notes to|index to|beginning page", head[:m.start() + 40], re.I) and column_years(t):
+            out.append(i)
+    return out[:2]
+
+
 def find_risk_pages(pages, f):
     """Item 1A pages: from the heading (not a table of contents line or a cross reference) to Item 1B or 2."""
     start = None
@@ -169,7 +188,8 @@ async def build_company(name, aliases, filings, a=None, load_pages=web_pages, gr
             seen = set()
             for kind in ("income", "balance", "cashflow"):
                 st = f["statements"].get(kind) or {}
-                for p in list(dict.fromkeys((st.get("primary") or []) + (st.get("pages") or [])))[:3]:
+                cand = list(dict.fromkeys((st.get("primary") or []) + statement_heads(pages, kind) + (st.get("pages") or [])))[:4]
+                for p in cand:
                     found = {k: v for k, v in read_statement(pages[p], kind).items() if k not in seen}
                     if not found:
                         continue
