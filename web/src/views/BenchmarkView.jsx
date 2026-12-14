@@ -9,6 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs.jsx";
 import { ScrollArea } from "../components/ui/scroll-area.jsx";
 import { Badge } from "../components/ui/badge.jsx";
 import { cn } from "../lib/utils.js";
+import WrongYear from "../components/WrongYear.jsx";
 
 // From README.md results tables (python run, `make eval`; bge-small rows from the Kaggle run).
 const SYSTEMS = [
@@ -118,7 +119,13 @@ export default function BenchmarkView({ bench }) {
           ))}
         </AnimatedContent>
 
-        <More label="Full table" className="mt-6">
+        <div className="mt-10">
+          <h2 className="text-sm font-medium text-zinc-100">Why normal AI search misses</h2>
+          <p className="mt-1 mb-5 text-xs text-zinc-500">Reports from different years look almost the same, so it grabs the wrong year.</p>
+          <WrongYear />
+        </div>
+
+        <More label="Full table" className="mt-10">
         <div className="mt-3 rounded-xl border border-line">
           <Table>
             <TableHeader>

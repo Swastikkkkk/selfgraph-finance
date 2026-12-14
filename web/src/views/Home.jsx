@@ -1,10 +1,9 @@
-// Landing page: what it is, who it is for, how accurate it is, then a guided way in.
+// Landing page, kept short: what it is, the video, who uses it, how accurate it is, then a guided way in.
+// The wrong-year example lives on the Results page and the corrections example on What changed.
 // Every example is real: the Adobe answers come from the shipped graph, the wrong-year hits are FinanceBench
 // question 00591 in data/benchmark.json, the scores are the README results, and the use-case questions are
 // benchmark questions.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BentoGrid, BentoGridItem } from "../components/aceternity/bento-grid.jsx";
-import { GridBackground } from "../components/aceternity/background-grid.jsx";
 import { VideoModal } from "../components/aceternity/hero-video-dialog.jsx";
 import { Macbook } from "../components/aceternity/macbook.jsx";
 import { PlaceholdersAndVanishInput } from "../components/aceternity/placeholders-and-vanish-input.jsx";
@@ -13,9 +12,8 @@ import RotatingText from "../components/reactbits/RotatingText.jsx";
 import SpotlightCard from "../components/reactbits/SpotlightCard.jsx";
 import LogoLoop from "../components/reactbits/LogoLoop.jsx";
 import Magnet from "../components/reactbits/Magnet.jsx";
-import WordReveal from "../components/reactbits/WordReveal.jsx";
 import DotGrid from "../components/reactbits/DotGrid.jsx";
-import Ring from "../components/reactbits/Ring.jsx";
+import CountUp from "../components/reactbits/CountUp.jsx";
 import Reveal from "../components/reactbits/Reveal.jsx";
 import { JOURNEY } from "../lib/journey.js";
 import { useLaunchVideo } from "../lib/media.js";
@@ -94,126 +92,6 @@ function PathDemo() {
   );
 }
 
-const WRONG = [["2016 report", "page 10"], ["2016 report", "page 5"], ["2015 report", "page 4"]];
-
-function WrongYear() {
-  const show = (tl, el) => {
-    tl.fromTo(el.querySelectorAll("[data-x]"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.12 }, "-=0.2")
-      .fromTo(el.querySelectorAll("[data-ok]"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" });
-  };
-  return (
-    <Reveal onShow={show} stagger={0.1} className="space-y-4">
-      <div data-r className="mx-auto w-fit max-w-full rounded-full border border-line bg-panel px-4 py-2 text-center text-sm text-zinc-200">
-        Is Adobe's free cash flow conversion improving in <span className="font-semibold text-zinc-50">2022</span>?
-      </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <div data-r className="rounded-2xl border border-line bg-panel p-5">
-          <div className="flex items-center gap-2 text-sm font-medium text-zinc-300"><LuSearch className="h-4 w-4 text-zinc-500" /> Normal AI search</div>
-          <ul className="mt-4 space-y-2">
-            {WRONG.map(([r, p]) => (
-              <li key={r + p} className="flex items-center gap-3 rounded-lg border border-line bg-canvas px-3 py-2.5">
-                <span data-x className="flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.06]"><LuX className="h-3 w-3 text-zinc-400" /></span>
-                <span className="text-sm text-zinc-400">Adobe <span className="text-zinc-200 line-through decoration-zinc-500">{r}</span></span>
-                <span className="ml-auto text-2xs text-zinc-600">{p}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-xs text-zinc-500">Wrong year, so the answer is wrong.</p>
-        </div>
-        <div data-r className="rounded-2xl border border-[#0a84ff]/30 bg-panel p-5">
-          <div className="flex items-center gap-2 text-sm font-medium text-zinc-100"><LuWaypoints className="h-4 w-4 text-[#0a84ff]" /> SelfGraph</div>
-          <div className="mt-4 flex items-center gap-3 rounded-lg border border-[#0a84ff]/30 bg-accent-soft/40 px-3 py-2.5">
-            <span data-ok className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0a84ff]"><LuCheck className="h-3 w-3 text-white" /></span>
-            <span className="text-sm text-zinc-200">Adobe <span className="font-medium text-zinc-50">2022 report</span></span>
-            <span className="ml-auto text-2xs text-zinc-400">page 57</span>
-          </div>
-          <p className="mt-4 text-xs text-zinc-400">It goes to the year you asked about first.</p>
-        </div>
-      </div>
-      <p data-r className="text-center text-2xs text-zinc-600">Real results for FinanceBench question 591, same pages for both.</p>
-    </Reveal>
-  );
-}
-
-
-
-
-function Corrected() {
-  return (
-    <Reveal stagger={0.12} className="mx-auto max-w-xl">
-      <div data-r className="rounded-2xl border border-line bg-panel p-6">
-        <div className="text-xs text-zinc-500">Adobe, total assets for 2016</div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div>
-            <div className="text-2xl font-semibold tabular-nums text-zinc-500 line-through decoration-zinc-600">$12,707.1M</div>
-            <div className="mt-1 text-2xs text-zinc-600">said in the 2016 report</div>
-          </div>
-          <LuArrowRight className="h-5 w-5 text-zinc-600" />
-          <div>
-            <div className="text-2xl font-semibold tabular-nums text-zinc-50">$12,697.2M</div>
-            <div className="mt-1 text-2xs text-zinc-400">corrected in the 2017 report</div>
-          </div>
-        </div>
-      </div>
-      <div data-r className="mt-5 text-center"><a href="#/changes" className="inline-flex items-center gap-1 text-xs text-zinc-300 hover:text-zinc-50">See what changed for 32 companies <LuArrowRight className="h-3 w-3" /></a></div>
-    </Reveal>
-  );
-}
-
-
-// Small pictures for the path cards, so each tile shows what you will find behind it.
-function MiniAsk() {
-  return (
-    <div className="flex flex-1 flex-col justify-center gap-2 rounded-xl border border-line bg-canvas p-4">
-      <div className="w-fit max-w-full truncate rounded-full border border-line px-3 py-1 text-xs text-zinc-300">What was 3M's capital expenditure in FY2018?</div>
-      <div className="flex flex-wrap items-center gap-1.5 text-2xs text-zinc-500">
-        {["3M", "2018 annual report", "Cash flow statement", "Page 60"].map((t, i) => (
-          <span key={t} className="flex items-center gap-1.5">{i > 0 && <LuArrowRight className="h-3 w-3 text-zinc-700" />}<span className={cn("rounded-md border px-1.5 py-0.5", i === 3 ? "border-[#0a84ff]/40 text-zinc-200" : "border-line")}>{t}</span></span>
-        ))}
-      </div>
-    </div>
-  );
-}
-function MiniChange() {
-  return (
-    <div className="flex flex-1 flex-col justify-center rounded-xl border border-line bg-canvas p-4">
-      <div className="text-2xs text-zinc-500">Amazon, operating cash flow FY2017</div>
-      <div className="mt-2 flex items-center gap-2 tabular-nums">
-        <span className="text-sm text-zinc-500 line-through">$18,434M</span><LuArrowRight className="h-3.5 w-3.5 text-[#0a84ff]" /><span className="text-sm font-semibold text-zinc-100">$18,365M</span>
-      </div>
-    </div>
-  );
-}
-function MiniBars() {
-  return (
-    <div className="flex flex-1 flex-col justify-center gap-2 rounded-xl border border-line bg-canvas p-4">
-      {[["SelfGraph", 61, true], ["Vector", 35], ["Keyword", 18]].map(([n, v, m]) => (
-        <div key={n} className="grid grid-cols-[64px_1fr_32px] items-center gap-2 text-2xs">
-          <span className={m ? "text-zinc-200" : "text-zinc-500"}>{n}</span>
-          <div className="h-2 rounded-full bg-white/[0.05]"><div className={cn("h-2 rounded-full transition-all duration-500 group-hover/bento:opacity-100", m ? "bg-[#0a84ff]" : "bg-zinc-700")} style={{ width: v + "%" }} /></div>
-          <span className="text-right tabular-nums text-zinc-400">{v}%</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-function MiniGraph() {
-  const n = ["Company", "Filing", "Statement", "Page"];
-  return (
-    <div className="flex flex-1 items-center justify-between gap-1 rounded-xl border border-line bg-canvas p-4">
-      {n.map((t, i) => (
-        <div key={t} className="flex flex-1 items-center gap-1">
-          <span className={cn("rounded-md border px-2 py-1 text-2xs", i === 3 ? "border-[#0a84ff]/40 text-zinc-100" : "border-line text-zinc-400")}>{t}</span>
-          {i < n.length - 1 && <span className="h-px flex-1 bg-zinc-700" />}
-        </div>
-      ))}
-    </div>
-  );
-}
-const MINI = { research: MiniAsk, changes: MiniChange, benchmark: MiniBars, method: MiniGraph };
-const SPAN = { research: "md:col-span-2", changes: "md:col-span-1", benchmark: "md:col-span-1", method: "md:col-span-2" };
-
-
 const SELFGRAPH = "https://github.com/hydra-db/selfgraph";
 const ICONS = { research: LuMessageSquareText, changes: LuHistory, benchmark: LuChartColumn, method: LuWaypoints };
 const SHORT = {
@@ -244,17 +122,17 @@ const USES = [
 
 function Uses({ onAsk }) {
   return (
-    <Reveal stagger={0.06} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <Reveal stagger={0.05} className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
       {USES.map((u) => (
         <div key={u.t} data-r>
           <SpotlightCard as="button" onClick={() => (u.href ? (location.hash = u.href) : onAsk(u.q))}
-            className="h-full w-full p-5 text-left transition-colors hover:border-white/15">
-            <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-canvas"><u.i className="h-5 w-5 text-zinc-200" /></span>
-              <LuArrowUpRight className="h-4 w-4 text-zinc-600 transition-all group-hover/spot:-translate-y-0.5 group-hover/spot:translate-x-0.5 group-hover/spot:text-zinc-200" />
+            className="h-full w-full p-4 text-left transition-colors hover:border-white/15">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas"><u.i className="h-4 w-4 text-zinc-200" /></span>
+              <span className="text-sm font-medium text-zinc-50">{u.t}</span>
+              <LuArrowUpRight className="ml-auto hidden h-4 w-4 shrink-0 text-zinc-600 transition-all group-hover/spot:text-zinc-200 sm:block" />
             </div>
-            <div className="mt-5 text-[15px] font-medium text-zinc-50">{u.t}</div>
-            <div className="mt-2 text-[13px] leading-snug text-zinc-500 group-hover/spot:text-zinc-300">"{u.q}"</div>
+            <div className="mt-2.5 line-clamp-2 text-xs leading-snug text-zinc-500 group-hover/spot:text-zinc-300">"{u.q}"</div>
           </SpotlightCard>
         </div>
       ))}
@@ -262,43 +140,42 @@ function Uses({ onAsk }) {
   );
 }
 
-// Accuracy at a glance: three rings, then the head-to-head.
-const RINGS = [
-  { v: 61, t: "answers right", s: "150 analyst questions", main: true },
-  { v: 90, t: "right report first", s: "normal AI search: 45%" },
-  { v: 100, t: "on 336 new questions", s: "right report, never tuned on" },
-];
+// Accuracy at a glance: the headline number, two supporting numbers, then the head-to-head.
+const STATS = [["90%", "right report first"], ["100%", "right report on 336 new questions"]];
 const VERSUS = [["SelfGraph", 61, true], ["Normal AI search", 35], ["Keyword search", 18]];
 
 function Accuracy() {
   const show = (tl, el) => tl.fromTo(el.querySelectorAll("[data-bar]"), { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "power3.out", stagger: 0.12, transformOrigin: "left center" }, 0.2);
   return (
-    <div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {RINGS.map((r, k) => (
-          <SpotlightCard key={r.t} className="flex flex-col items-center px-5 py-7 text-center">
-            <Ring value={r.v} main={r.main} delay={k * 0.15} />
-            <div className="mt-4 text-sm font-medium text-zinc-100">{r.t}</div>
-            <div className="mt-1 text-xs text-zinc-500">{r.s}</div>
-          </SpotlightCard>
-        ))}
+    <Reveal onShow={show} stagger={0.1} className="grid gap-6 rounded-2xl border border-line bg-panel p-5 sm:p-7 md:grid-cols-[1fr_1.35fr] md:items-center md:gap-10">
+      <div data-r>
+        <div className="flex items-baseline gap-2">
+          <CountUp to={61} suffix="%" duration={1.2} className="text-5xl font-semibold tracking-tight tabular-nums text-zinc-50" />
+          <span className="text-sm text-zinc-400">answers right</span>
+        </div>
+        <p className="mt-1.5 text-xs text-zinc-500">150 analyst questions. No GPU, no paid model.</p>
+        <div className="mt-5 flex gap-8">
+          {STATS.map(([v, t]) => (
+            <div key={t}><div className="text-lg font-semibold tabular-nums text-zinc-100">{v}</div><div className="max-w-[130px] text-2xs leading-snug text-zinc-500">{t}</div></div>
+          ))}
+        </div>
       </div>
-      <Reveal onShow={show} className="mt-4 rounded-2xl border border-line bg-panel p-5 sm:p-6">
-        <div data-r className="mb-4 flex items-center justify-between gap-3 text-xs">
-          <span className="text-zinc-400">Answers right, same model for all</span>
+      <div data-r>
+        <div className="mb-4 flex items-center justify-between gap-3 text-xs">
+          <span className="text-zinc-400">Same model for all</span>
           <a href="#/benchmark" className="inline-flex items-center gap-1 text-zinc-300 hover:text-zinc-50">Full results <LuArrowRight className="h-3 w-3" /></a>
         </div>
-        <div data-r className="space-y-2.5">
+        <div className="space-y-2.5">
           {VERSUS.map(([n, v, main]) => (
-            <div key={n} className="grid grid-cols-[112px_1fr_40px] items-center gap-3 sm:grid-cols-[150px_1fr_48px]">
+            <div key={n} className="grid grid-cols-[104px_1fr_40px] items-center gap-3 sm:grid-cols-[130px_1fr_44px]">
               <span className={cn("text-xs", main ? "font-medium text-zinc-50" : "text-zinc-500")}>{n}</span>
-              <div className="h-3 rounded-full bg-white/[0.04]"><div data-bar className={cn("h-3 rounded-full", main ? "bg-[#0a84ff]" : "bg-zinc-700")} style={{ width: `${v}%` }} /></div>
+              <div className="h-2.5 rounded-full bg-white/[0.04]"><div data-bar className={cn("h-2.5 rounded-full", main ? "bg-[#0a84ff]" : "bg-zinc-700")} style={{ width: `${v}%` }} /></div>
               <span className={cn("text-right text-sm tabular-nums", main ? "font-semibold text-zinc-50" : "text-zinc-500")}>{v}%</span>
             </div>
           ))}
         </div>
-      </Reveal>
-    </div>
+      </div>
+    </Reveal>
   );
 }
 
@@ -376,93 +253,61 @@ export default function Home({ onAsk }) {
       </section>
 
       {/* Coverage strip */}
-      <section className="border-y border-line py-8">
-        <div className="mb-5 text-center text-xs text-zinc-500">32 companies, 84 reports, ready to ask. Tap one.</div>
+      <section className="border-y border-line py-6">
+        <div className="mb-4 text-center text-xs text-zinc-500">32 companies, 84 reports, ready to ask. Tap one.</div>
         <Companies onAsk={onAsk} />
-      </section>
-
-      {/* Who it is for */}
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-        <Title sub="Tap a card to run its question.">Where people use it.</Title>
-        <div className="mt-10"><Uses onAsk={onAsk} /></div>
-      </section>
-
-      {/* The problem, in one line and one picture */}
-      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
-        <WordReveal className="mx-auto max-w-3xl text-center text-2xl font-semibold leading-snug tracking-tight text-zinc-500 sm:text-4xl"
-          text="Annual reports from different years look *almost *the *same. Normal AI search grabs the *wrong *year. SelfGraph checks the *company, the *year and the *table first." />
-        <div className="mt-12"><WrongYear /></div>
-      </section>
-
-      {/* Accuracy */}
-      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
-        <Title sub="FinanceBench, no GPU, no paid model.">How accurate is it?</Title>
-        <div className="mt-10"><Accuracy /></div>
       </section>
 
       {/* Launch video, on a MacBook */}
       {video && (
-        <section id="video" className="scroll-mt-16 overflow-hidden border-y border-line bg-panel/40">
-          <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+        <section id="video" className="scroll-mt-16 overflow-hidden border-b border-line bg-panel/40">
+          <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
             <Title center sub="With voiceover. Recorded from this site.">See it in 28 seconds.</Title>
-            <Reveal stagger={0.05} className="mt-7 flex flex-wrap justify-center gap-2">
-              {["Ask", "Wrong year", "61% vs 35%", "Corrections", "Any ticker", "The page"].map((t, i) => (
-                <span key={t} data-r className="flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs text-zinc-300">
-                  <span className="tabular-nums text-zinc-600">{i + 1}</span>{t}
-                </span>
-              ))}
-            </Reveal>
-            <Macbook video={video} title={video.title} className="mt-12 sm:mt-16" />
-            <div className="mt-10 flex justify-center">
-              <Button asChild><a href="#/research">Try it yourself <LuArrowRight /></a></Button>
-            </div>
+            <Macbook video={video} title={video.title} className="mt-8 sm:mt-10" />
           </div>
         </section>
       )}
 
-      {/* Bonus: corrections */}
-      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
-        <Title center sub="A later report can change an old number. You see both.">Companies fix their numbers.</Title>
-        <div className="mt-10"><Corrected /></div>
+      {/* Who it is for */}
+      <section className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+        <Title sub="Tap a card to run its question.">Where people use it.</Title>
+        <div className="mt-7"><Uses onAsk={onAsk} /></div>
       </section>
 
-      {/* Guided way in */}
-      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
-        <Title sub="Every page shows the next step.">Four steps, in order.</Title>
-        <Reveal stagger={0.08} className="mt-10">
-          <BentoGrid>
-            {JOURNEY.map((j) => {
-              const M = MINI[j.key];
-              return (
-                <div key={j.key} data-r className={SPAN[j.key]}>
-                  <BentoGridItem className="h-full" href={"#/" + j.key} icon={ICONS[j.key]} step={`Step ${j.step}`} title={j.title} description={SHORT[j.key]} header={<M />} />
-                </div>
-              );
-            })}
-            <div data-r className="md:col-span-2">
-              <BentoGridItem className="h-full" href="#/changes" onClick={(e) => { e.preventDefault(); addCompany(); }} icon={LuPlus} title="Add your own company"
-                description="Type a ticker. Ready in seconds."
-                header={<div className="flex flex-1 items-center gap-2 rounded-xl border border-line bg-canvas p-4"><span className="rounded-md border border-line px-2 py-1 font-mono text-xs text-zinc-300">NVDA</span><LuArrowRight className="h-3.5 w-3.5 text-zinc-600" /><span className="text-2xs text-zinc-500">2 reports, 36 numbers, about 4 seconds</span></div>} />
-            </div>
-            <div data-r className="md:col-span-1">
-              <BentoGridItem className="h-full" href={REPO} external icon={LuTerminal} title="For developers"
-                description="Rerun every number."
-                header={<div className="flex flex-1 items-center rounded-xl border border-line bg-canvas p-4 font-mono text-xs text-zinc-400"><span className="text-zinc-600">$</span>&nbsp;make eval</div>} />
-            </div>
-          </BentoGrid>
-        </Reveal>
+      {/* Accuracy */}
+      <section className="mx-auto max-w-5xl px-5 pb-12 sm:px-8 sm:pb-16">
+        <Title sub="Normal AI search often grabs the wrong year. SelfGraph checks the company, the year and the table first.">How accurate is it?</Title>
+        <div className="mt-7"><Accuracy /></div>
       </section>
 
-      {/* Close */}
+      {/* Close: try it, and the guided way through the site */}
       <section className="relative overflow-hidden border-t border-line">
         <DotGrid gap={22} />
-        <div className="relative mx-auto max-w-2xl px-5 py-24 text-center sm:px-8">
+        <div className="relative mx-auto max-w-5xl px-5 py-14 text-center sm:px-8 sm:py-20">
           <BlurText as="h2" text="Try it on a real report." className="text-3xl font-semibold tracking-tight text-zinc-50 sm:text-5xl" />
-          <Reveal><p data-r className="mt-4 text-sm text-zinc-500">No sign-up. No key. Runs in your browser.</p></Reveal>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Reveal><p data-r className="mt-3 text-sm text-zinc-500">No sign-up. No key. Runs in your browser.</p></Reveal>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Magnet><Button size="lg" onClick={() => onAsk(START[0])}><LuZap /> Ask a question</Button></Magnet>
             <Button size="lg" variant="outline" onClick={addCompany}><LuPlus /> Add a company</Button>
           </div>
+          <Reveal stagger={0.06} className="mt-10 grid gap-2 text-left sm:grid-cols-2 lg:grid-cols-4">
+            {JOURNEY.map((j) => {
+              const I = ICONS[j.key];
+              return (
+                <a key={j.key} data-r href={"#/" + j.key} className="group flex items-start gap-3 rounded-xl border border-line bg-canvas/80 p-4 backdrop-blur transition-colors hover:border-white/15">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-panel"><I className="h-4 w-4 text-zinc-300" /></span>
+                  <span className="min-w-0">
+                    <span className="block text-2xs text-zinc-500">Step {j.step}</span>
+                    <span className="block text-sm font-medium text-zinc-100">{j.title}</span>
+                    <span className="block text-xs text-zinc-500 group-hover:text-zinc-300">{SHORT[j.key]}</span>
+                  </span>
+                </a>
+              );
+            })}
+          </Reveal>
+          <a href={REPO} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-200">
+            <LuTerminal className="h-3.5 w-3.5" /> For developers: rerun every number with make eval <LuArrowUpRight className="h-3 w-3" />
+          </a>
         </div>
       </section>
 
