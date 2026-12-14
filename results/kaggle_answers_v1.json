@@ -1,0 +1,20 @@
+{
+  "note": "Kaggle v1 answer run: Qwen2.5-7B-Instruct (transformers), top 5 pages cut to 2500 characters each, same model as judge. SelfGraph rows were still running when this was recorded.",
+  "setups": {
+    "gold_pages": {
+      "accuracy": 0.667,
+      "number_match": 0.393
+    },
+    "vector_wordllama": {
+      "accuracy": 0.2,
+      "number_match": 0.107
+    },
+    "vector_bge_small": {
+      "accuracy": 0.353,
+      "number_match": 0.233
+    },
+    "selfgraph": null,
+    "selfgraph_rerank_fused": null,
+    "bm25": null
+  }
+}

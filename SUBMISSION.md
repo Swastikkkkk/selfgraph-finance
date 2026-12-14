@@ -39,6 +39,8 @@ Financial questions are tied to one company and one period ("3M's FY2018 capex",
 - Figures from the gold evidence found in the top 5 pages: 85% (vector 11%, BM25 15%).
 - Gold page in top 10 on metrics questions: 0.96 (vector 0.00).
 
+**Answer accuracy (free 7B model, top 5 pages, LLM judge)**: gold pages 0.67, bge-small vector RAG 0.35, WordLlama vector RAG 0.20, SelfGraph (pending).
+
 **How it uses SelfGraph and HydraDB**
 Entities, aliases, properties and versioned relations in SelfGraph hold the company, filing, statement and section structure; `neighbors` walks Company → Filing → Statement and Filing → Section; passage search with `source_id` per page gives cited evidence. Each graph is a namespace, and the store is pluggable through SelfGraph. Every graph runs on a HydraDB node built from HydraDB's public source: the routing graph (32 companies, 84 filings, 229 statements, 520 sections) and all 84 page graphs (12,013 pages), each in its own HydraDB tenant scope. Results are identical to the Kuzu run: the same top 10 pages on all 150 questions and 100% held-out routing. Getting the full load to work meant splitting SelfGraph's multi-value lookups so HydraDB 0.5 uses its property index, and giving each filing its own tenant scope; the 12,013 pages then loaded in 31 minutes on 4 CPU cores.
 
@@ -46,7 +48,7 @@ Entities, aliases, properties and versioned relations in SelfGraph hold the comp
 Python, SelfGraph 0.3.0, HydraDB 0.5 (built from source; Kuzu embedded as a second store), PyMuPDF, rank-bm25, WordLlama. The core system needs no API keys, no LLM calls and runs on a laptop CPU. Baselines and the optional reranker ran on a free Kaggle GPU (sentence-transformers, bge-small-en-v1.5, bge-reranker-v2-m3).
 
 **Honest limits**
-- Retrieval metrics plus a figure check; answer accuracy with an LLM is scripted (`evaluation/answer_eval.py`, free local model via Ollama) but not yet run.
+- Answer accuracy with a free 7B model (Qwen2.5-7B): 67% with the gold pages, 35% with bge-small vector RAG, 20% with WordLlama vector RAG. SelfGraph's answer score is still running. The first run graded answers with the same model that wrote them; the v2 script uses a separate grader.
 - The routing, statement and section rules were written while reading FinanceBench failures. The section step gains less on the 16 companies it was not tuned on (+3 points top 10) than on the 16 it was (+6).
 
 **Links**

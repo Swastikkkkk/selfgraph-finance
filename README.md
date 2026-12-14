@@ -95,7 +95,18 @@ A cross-encoder reranker (bge-reranker-v2-m3) has no FinanceBench tuning, so it 
 
 The headline stays SelfGraph full, without the reranker. We had planned to report the fused version as the main row. We don't, because it trades rank 1 for top 10: it gains 4.7 points page@10 and loses 6 points page@1, and an answer model reads the first pages hardest. The reranker alone does worse at rank 1 than the graph's own statement and section steps (0.353 vs 0.573), which says those steps carry structure a general reranker misses. The fused reranker is still worth having when recall matters: its top-10 gain holds on the untouched companies (+4 points), where the hand-written steps gained only +3.
 
-End-to-end answer accuracy needs an LLM. `evaluation/answer_eval.py` runs it with a free local model through Ollama (see below); it was not run on the build machine, which had no model host.
+### Answer accuracy (first run)
+
+A free 7B model (Qwen2.5-7B-Instruct) answered every question from each system's top 5 pages on a Kaggle GPU, and an LLM judge marked each answer against FinanceBench's gold answer. `results/kaggle_answers_v1.json` has the numbers.
+
+| Pages given to the model | accuracy | exact figure match |
+|---|---|---|
+| Gold evidence pages (ceiling) | 0.667 | 0.393 |
+| Vector RAG (WordLlama) | 0.200 | 0.107 |
+| Vector RAG (bge-small) | 0.353 | 0.233 |
+| SelfGraph | pending | pending |
+
+The 20% for plain vector RAG is in line with what the FinanceBench paper reports for vector search, so the setup looks sound. The 67% ceiling is held down by the setup, not the pages: each page was cut to 2,500 characters and the same model judged its own answers. `kaggle/answer_v2.py` fixes both (whole pages, a finance prompt, a separate grader and a plain number check) and runs on a free Colab or Kaggle GPU.
 
 ## How it works
 
@@ -184,7 +195,7 @@ Two changes made the full load work on HydraDB 0.5 (`selfgraph_rag/stores.py`):
 - The main build machine had no Hugging Face access, so the CPU baselines use WordLlama, a small static embedder. bge-small and the reranker were run on a free Kaggle GPU with the same candidate lists and metrics (`kaggle/`). bge-small is the fair dense baseline: SelfGraph leads it by 29 points page@10 (0.780 vs 0.487), and by 21 points even after reranking bge-small.
 - The routing rules, the statement mapping and the section mapping were written after reading this set's failures, so they may fit FinanceBench's phrasing. They contain no per-question logic, the synonym list is generic finance vocabulary, and the section names come from the SEC forms. The held-out routing check and the company split above are the guards against overfitting; the company split shows the section step gains less on companies it was not tuned on.
 - Statement and section detection are header patterns (plus a number-density test for statements), so some pages are missed and some are picked up wrongly. Section spans are capped at 12 pages for items and 4 for notes.
-- The answer-support check counts figures, not correct answers. `answer_eval.py` is the real answer metric and still has to be run.
+- The answer-support check counts figures, not correct answers. The LLM answer run above is the real answer metric; SelfGraph's row in it is still running, and its first version graded answers with the same model that wrote them.
 - The graph knows each filing's company and period from FinanceBench's document metadata. That structure is what the graph contributes; flat RAG has no place to keep it.
 
 ## License
