@@ -92,6 +92,20 @@
     "n": 71
    }
   },
+  "hybrid_bm25_ontology_wordllama": {
+   "tuned": {
+    "page_hit@1": 0.0506,
+    "page_hit@10": 0.1139,
+    "mrr": 0.0726,
+    "n": 79
+   },
+   "untouched": {
+    "page_hit@1": 0.0845,
+    "page_hit@10": 0.1408,
+    "mrr": 0.105,
+    "n": 71
+   }
+  },
   "selfgraph_no_ontology": {
    "tuned": {
     "page_hit@1": 0.1013,

@@ -19,6 +19,11 @@
   "supported_share": 0.1324,
   "n": 136
  },
+ "hybrid_bm25_ontology_wordllama": {
+  "figure_recall": 0.1382,
+  "supported_share": 0.1029,
+  "n": 136
+ },
  "selfgraph_no_ontology": {
   "figure_recall": 0.397,
   "supported_share": 0.3162,

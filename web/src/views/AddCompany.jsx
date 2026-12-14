@@ -39,7 +39,7 @@ export default function AddCompany({ onAdded }) {
           <Tabs defaultValue="pdf" className="mt-2">
             <TabsList><TabsTrigger value="pdf"><LuFileUp /> PDF</TabsTrigger><TabsTrigger value="sec"><LuBuilding2 /> SEC EDGAR</TabsTrigger></TabsList>
             <TabsContent value="sec">
-              <form onSubmit={byTicker} className="space-y-3">
+              <form onSubmit={byTicker} className="mt-4 space-y-3">
                 <div className="grid grid-cols-[1fr_110px] gap-2">
                   <label className="text-2xs text-zinc-500">Ticker<Input className="mt-1 text-xs uppercase" value={ticker} onChange={(e) => setTicker(e.target.value)} placeholder="NVDA" required /></label>
                   <label className="text-2xs text-zinc-500">Reports
@@ -52,7 +52,7 @@ export default function AddCompany({ onAdded }) {
               </form>
             </TabsContent>
             <TabsContent value="pdf">
-              <form onSubmit={byPdf} className="space-y-3">
+              <form onSubmit={byPdf} className="mt-4 space-y-3">
                 <label className="block text-2xs text-zinc-500">Annual report PDF, up to 4 MB
                   <input type="file" accept="application/pdf" required onChange={(e) => setFile(e.target.files?.[0] || null)}
                     className="mt-1 block w-full text-xs text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-white/[0.08] file:px-3 file:py-1.5 file:text-xs file:text-zinc-200" />
