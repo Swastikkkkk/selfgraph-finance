@@ -1,85 +1,107 @@
 SelfGraph Finance: Loom walkthrough script
-Target length: 3:30 to 4:00. Screen plus your face, your own voice.
-Lines in [brackets] are what to do on screen. Everything else is what to say.
-About 540 spoken words, which is about 3:45 at a relaxed pace.
-
-Before you hit record
-- Open https://selfgraph-finance.vercel.app in one tab and the GitHub repo in a second tab.
-- Close other tabs and notifications. Zoom the browser to 110% so text is readable.
+Target length: about 3:45. Your face in a circle, your own voice, screen clips behind you.
+Each part below matches one screen clip, in the order the clips play.
+Lines in [brackets] are what is on screen. Everything else is what to say.
+Read it at a relaxed pace. The clips are retimed to your voice afterwards.
 
 
-0:00 to 0:20  The problem
-[Landing page, top of the page. Let the demo window play.]
+PART 1  Intro, the problem, the fix  (clip 1: landing page, the demo window plays)
 
-"This is SelfGraph Finance. You ask a question about a company's annual report and get the right number, with the page it came from.
+[Landing page. The headline, then the demo window answers the Adobe question.]
 
-Financial questions are always about one company and one year. Normal AI search over thousands of filing pages doesn't know that. It finds the right line from the wrong year, and that's the one mistake an analyst can't ship."
+"Hi, I'm Swastik Dutt, and I built SelfGraph Finance.
 
+Picture an analyst at 11 pm the night before a pitch. They need one number: a company's free cash flow for one year. The answer is somewhere in a 100-page annual report, and that company has filed one every year for a decade.
 
-0:20 to 1:05  The product
-[Click the chip "Adobe free cash flow, 2017".]
+So they ask an AI tool. It answers in two seconds, sounds confident, and quotes a real line from a real report. From the wrong year.
 
-"Let me ask one. What was Adobe's free cash flow in 2017?
+Nothing looks off. Annual reports from back-to-back years are nearly identical, same headings, same tables, numbers a few percent apart. The wrong number goes into the model, and nobody finds out until someone checks the page by hand. So in practice, nobody trusts the tool, and everyone goes back to Ctrl F.
 
-[Point at the path as it fills in.]
-Before it searches anything, it walks a graph. It finds Adobe, picks the 2017 annual report, goes to the cash flow statement, and only then searches the pages.
-
-[Point at the answer and the cited page.]
-The answer is 2.7 billion: operating cash flow minus capital spending, from page 61. Every number links to its page, so you can check it in one click."
-
-[Click "What changed" in the top bar, open Adobe.]
-
-"Every company also gets its own graph over time. Each figure is a versioned fact. When a later report restates a number, both versions are kept with their pages. Here Adobe quietly changed its 2016 total assets a year later. And the risk factors section is compared report by report, so you see which risks were added and dropped."
+That's the problem I wanted to fix. A financial question is always about one company and one year. So SelfGraph Finance doesn't start by searching. It first works out which company, which report and which table, and only then reads the page. Every answer comes with the page it came from, so you can check it in one click."
 
 
-1:05 to 2:00  How the graph works
-[Click "How it works". Let the four-step flow animate.]
+PART 2  The product  (clip 2: click the Adobe example, the answer, then What changed)
 
-"Under the hood this is SelfGraph. There's a catalog graph: companies, their filings, and inside each filing the statements and sections. The router finds the company in the question, walks to its filings, ranks them by the year asked about, then walks to the statement or section the question needs. 'What drove the margin change' goes to the MD&A.
+[The cursor clicks "Adobe free cash flow, 2017".]
 
-Every page is stored as cited text, and no LLM is used to build the graph or to retrieve. It all runs on a CPU.
+"Let me show you. What was Adobe's free cash flow in 2017?
 
-[Open the "For developers" toggle and scroll to the HydraDB numbers.]
-For the benchmark, every graph runs on a HydraDB node built from source. That's the routing graph plus 84 report graphs, 12,013 pages, each report in its own tenant scope. The top 10 results are identical to the embedded run on all 150 questions."
+[The four steps fill in: Adobe, 2017 report, cash flow statement, page 61.]
+Watch the path. It finds Adobe, picks the 2017 annual report, goes to the cash flow statement, and lands on page 61.
 
+[The answer: $2.7B. The view moves to the page on the right.]
+The answer is 2.7 billion dollars: cash from operations minus capital spending. And on the right is page 61 itself, with the exact lines highlighted. No guessing where it came from.
 
-2:00 to 2:55  The benchmark
-[Click "Results".]
+[Scrolls down: the quotes and every page it used.]
+Below that are the quotes it used and every page it looked at.
 
-"We tested on FinanceBench: 150 real analyst questions over 84 filings from 32 companies.
+[What changed, Adobe. The view moves to the corrected numbers.]
+Each company also gets its own history. Every number is stored with the report it came from. When a later report quietly changes an earlier number, you see both. Here, Adobe restated its 2016 total assets a year later.
 
-Same free 7B model for every system, same five pages of context. SelfGraph answers 61% right. Vector RAG with bge-small gets 35%. Keyword search gets 18%.
-
-The reason is retrieval. SelfGraph picks the right report first 90% of the time. Vector RAG gets 45%.
-
-[Scroll to "Why normal AI search misses".]
-This is the typical failure. Reports from different years look almost the same, so vector search grabs the wrong year.
-
-On cost: the answer step is the same model and the same budget for everyone, and it costs nothing. Retrieval takes about 1.4 seconds at the median on a 4-core CPU, with no GPU."
+[The risk factors timeline.]
+And the risk section is compared report by report. In 2017 Adobe started naming artificial intelligence as a risk. In 2022 it added China, inflation, the pandemic, Russia and Ukraine, and supply chain."
 
 
-2:55 to 3:30  Not overtuned, and what broke
-[Go back to "How it works". Under "For developers", scroll to "What broke, and what we did".]
+PART 3  How it works  (clip 3: the four steps, the graph, then the HydraDB numbers)
 
-"I wrote the routing rules by reading failures, so I checked I wasn't overfitting. On the 16 companies I never looked at, accuracy is 61%, the same as on the 16 I did. And on 336 new questions written before any were run, it routed to the right report every time. Nothing in retrieval reads the answer keys.
+[How it works. The four steps: company, report, table or section, page.]
 
-Things broke along the way. HydraDB lookups by a list of ids were scanning the whole label, so I switched them to indexed lookups. All the reports shared one database, so each got its own tenant scope. And the table parser tripped on things like dot leaders, so it now falls back to finding the table heading on the page."
+"Under the hood this is SelfGraph. It reads a report the way an analyst does: company, then report, then the table or section, then the page.
+
+[For developers opens. The graph draws itself: company, filing, statement, section, page.]
+That's a graph. Companies link to their filings, and each filing links to its statements and sections. The question tells it where to walk. 'What drove the margin change' goes to the management discussion, not the balance sheet.
+
+No AI model is used to build the graph or to find the page. It all runs on a normal CPU.
+
+[Scrolls down to "On HydraDB".]
+For the benchmark, every graph runs on HydraDB. That's 84 report graphs and 12,013 pages, each report in its own space. And the top 10 results match the plain version on all 150 questions."
 
 
-3:30 to 3:50  Rerun it, and close
-[Switch to the GitHub tab. Show the README and the Makefile.]
+PART 4  The results  (clip 4: Results page, then "Why normal AI search misses")
 
-"Every retrieval number reruns with one command: make eval. It builds the graphs, runs the baselines and checks the results against the README. It's free and runs on a CPU, no API keys.
+[Results. 61% counts up, the bars grow.]
 
-[Back to the site.]
-SelfGraph Finance. It's for analysts, auditors and anyone who needs a filing number they can trust. Thanks for watching."
+"We tested it on FinanceBench: 150 real analyst questions over 84 reports from 32 companies.
+
+Every system gets the same free AI model and the same amount of text. SelfGraph gets 61% right. Normal AI search gets 35%. Keyword search gets 18%.
+
+[The view moves down to "Right report found first".]
+The gap is all about finding the right report. SelfGraph picks the right one first 90% of the time. Normal AI search, 45%. That's the 11 pm analyst, wrong one question out of two.
+
+[Why normal AI search misses.]
+Here's the classic miss. Asked about Adobe in 2022, normal AI search grabs the 2016 and 2015 reports. SelfGraph goes straight to the 2022 report, page 57.
+
+And it's cheap. Finding the page takes about 1.4 seconds on a 4-core CPU, no GPU, and costs nothing."
+
+
+PART 5  Not tuned to the test, and what broke  (clip 5: "Not tuned to the test", then "What broke")
+
+[Not tuned to the test: 336 of 336, 61% equals 61%, 0 answer keys.]
+
+"I wrote the rules by studying mistakes, so I made sure I wasn't just fitting the test. On 16 companies I never looked at, it still gets 61%, same as the rest. On 336 brand new questions, written before any were run, it found the right report every time. And nothing in the search ever reads the answers.
+
+[What broke, and what we did. Three items open one after another.]
+Things did break. Lookups on big graphs were slow, so I switched them to indexed lookups. All the reports shared one database, so each one got its own space. And some tables were misread, like rows of dots between a label and its number, so the parser now handles those."
+
+
+PART 6  Rerun it, and close  (clip 6: GitHub README, the Makefile, back to the site)
+
+[GitHub: the repo, then the README.]
+
+"Everything is open on GitHub.
+
+[The Makefile, the make eval line.]
+Every number I showed you reruns with one command: make eval. It rebuilds the graphs, runs every system and checks the results against the README. Free, on a CPU, no API keys.
+
+[Back to the landing page, the demo window.]
+I'm Swastik, and this is SelfGraph Finance: the right number from the right report, with the page to prove it. Thanks for watching."
 
 
 Numbers to have handy if you go off script
-- Answers right: SelfGraph 61%, vector RAG (bge-small) 35%, keyword search 18%. Same Qwen2.5-7B model for all.
-- Right report first: SelfGraph 90%, vector RAG 45%.
-- Gold page in top 10: SelfGraph 78%, vector RAG 49%.
-- Untuned half of the companies: 61%. New templated questions: 336 of 336 routed right.
-- Retrieval latency: 1.4 s median, 3.6 s at p95, on a 4-core CPU. Retrieval cost: $0, no LLM or GPU.
-- HydraDB: 84 report graphs, 12,013 pages loaded in 31 minutes on 4 CPUs.
-- What changed: 1,127 figures, 217 confirmed by two reports, 4 restatements found.
+- Answers right: SelfGraph 61%, normal AI search (vector RAG, bge-small) 35%, keyword search 18%. Same Qwen2.5-7B model for all.
+- Right report first: SelfGraph 90%, normal AI search 45%.
+- Right page first: SelfGraph 57%, normal AI search 15%.
+- 150 FinanceBench questions, 84 reports, 32 companies, 12,013 pages.
+- Not tuned: 61% on the 16 unseen companies; 336 of 336 new questions routed right.
+- HydraDB: 84 report graphs, 12,013 pages, 150 of 150 same top 10 as the embedded run.
+- Retrieval about 1.4 s median on a 4-core CPU, no GPU, $0.
