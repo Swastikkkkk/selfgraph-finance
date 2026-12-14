@@ -82,9 +82,9 @@ export function Macbook({ video, className, title = "Launch video" }) {
       </motion.div>
 
       {/* Base: the keyboard deck seen from above, then its front edge */}
-      <div className="relative w-full" style={{ height: 0, paddingBottom: "17%", transformStyle: "preserve-3d" }}>
+      <div className="relative w-full" style={{ height: 0, paddingBottom: "18.5%", transformStyle: "preserve-3d" }}>
         <div className="absolute left-[8%] top-0 flex aspect-[16/7] w-[84%] flex-col rounded-b-[clamp(8px,1.6vw,18px)] bg-[#232325] px-[6%] pb-[3%] pt-[2.5%] shadow-[0_0_0_1px_rgba(255,255,255,0.06)_inset]"
-          style={{ transform: "rotateX(62deg)", transformOrigin: "50% 0%" }}>
+          style={{ transform: "rotateX(68deg)", transformOrigin: "50% 0%" }}>
           <Keyboard />
           <div className="mx-auto mt-[3%] h-[32%] w-[36%] shrink-0 rounded-[clamp(4px,0.8vw,10px)] bg-[#1d1d1f] shadow-[0_0_0_1px_rgba(255,255,255,0.07)_inset]" />
         </div>
