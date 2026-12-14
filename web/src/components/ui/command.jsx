@@ -9,7 +9,7 @@ const Command = React.forwardRef(({ className, ...props }, ref) => (
 ));
 Command.displayName = CommandPrimitive.displayName;
 
-const CommandDialog = ({ children, title = "Search", description = "Search filings", ...props }) => (
+const CommandDialog = ({ children, title = "Search", description = "Search reports", ...props }) => (
   <Dialog {...props}>
     <DialogContent className="overflow-hidden p-0 sm:max-w-xl" hideClose>
       <DialogTitle className="sr-only">{title}</DialogTitle>

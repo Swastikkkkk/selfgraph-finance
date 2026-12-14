@@ -27,17 +27,17 @@ export default function Library({ catalog, scope, onScope }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 px-4 pb-2 pt-4 text-2xs font-medium uppercase tracking-wider text-zinc-500"><LuLibrary className="h-3.5 w-3.5" /> Library</div>
+      <div className="flex items-center gap-2 px-4 pb-2 pt-4 text-2xs font-medium uppercase tracking-wider text-zinc-500"><LuLibrary className="h-3.5 w-3.5" /> Reports</div>
       <div className="px-3 pb-2">
         <div className="relative">
           <LuSearch className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter companies or filings" className="h-8 w-full rounded-md border border-line bg-transparent pl-8 pr-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-white/20 focus:outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a company" className="h-8 w-full rounded-md border border-line bg-transparent pl-8 pr-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-white/20 focus:outline-none" />
         </div>
       </div>
       <button onClick={() => onScope(null)} className={cn("mx-3 mb-1 flex items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs", !scope ? "bg-white/[0.06] text-zinc-50" : "text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-200")}>
         <LuWaypoints className="h-3.5 w-3.5 text-[#0a84ff]" />
-        <span className="flex-1">All filings</span>
-        <span className="text-2xs text-zinc-500">graph routes</span>
+        <span className="flex-1">All reports</span>
+        <span className="text-2xs text-zinc-500">auto</span>
       </button>
       <ScrollArea className="min-h-0 flex-1">
         <div className="px-3 pb-3">
@@ -66,8 +66,8 @@ export default function Library({ catalog, scope, onScope }) {
         </div>
       </ScrollArea>
       <div className="border-t border-line px-4 py-3 text-2xs leading-relaxed text-zinc-500">
-        {catalog ? `${catalog.filings.length} filings · ${catalog.companies.length} companies · ${catalog.filings.reduce((a, f) => a + f.n_pages, 0).toLocaleString("en-US")} pages` : "Loading the graph"}
-        <br />Retrieval runs in this browser. No key needed.
+        {catalog ? `${catalog.filings.length} reports · ${catalog.companies.length} companies · ${catalog.filings.reduce((a, f) => a + f.n_pages, 0).toLocaleString("en-US")} pages` : "Loading"}
+        <br />Runs in your browser. Free.
       </div>
     </div>
   );
