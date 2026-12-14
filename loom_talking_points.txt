@@ -1,0 +1,85 @@
+SelfGraph Finance: Loom walkthrough script
+Target length: 3:30 to 4:00. Screen plus your face, your own voice.
+Lines in [brackets] are what to do on screen. Everything else is what to say.
+About 540 spoken words, which is about 3:45 at a relaxed pace.
+
+Before you hit record
+- Open https://selfgraph-finance.vercel.app in one tab and the GitHub repo in a second tab.
+- Close other tabs and notifications. Zoom the browser to 110% so text is readable.
+
+
+0:00 to 0:20  The problem
+[Landing page, top of the page. Let the demo window play.]
+
+"This is SelfGraph Finance. You ask a question about a company's annual report and get the right number, with the page it came from.
+
+Financial questions are always about one company and one year. Normal AI search over thousands of filing pages doesn't know that. It finds the right line from the wrong year, and that's the one mistake an analyst can't ship."
+
+
+0:20 to 1:05  The product
+[Click the chip "Adobe free cash flow, 2017".]
+
+"Let me ask one. What was Adobe's free cash flow in 2017?
+
+[Point at the path as it fills in.]
+Before it searches anything, it walks a graph. It finds Adobe, picks the 2017 annual report, goes to the cash flow statement, and only then searches the pages.
+
+[Point at the answer and the cited page.]
+The answer is 2.7 billion: operating cash flow minus capital spending, from page 61. Every number links to its page, so you can check it in one click."
+
+[Click "What changed" in the top bar, open Adobe.]
+
+"Every company also gets its own graph over time. Each figure is a versioned fact. When a later report restates a number, both versions are kept with their pages. Here Adobe quietly changed its 2016 total assets a year later. And the risk factors section is compared report by report, so you see which risks were added and dropped."
+
+
+1:05 to 2:00  How the graph works
+[Click "How it works". Let the four-step flow animate.]
+
+"Under the hood this is SelfGraph. There's a catalog graph: companies, their filings, and inside each filing the statements and sections. The router finds the company in the question, walks to its filings, ranks them by the year asked about, then walks to the statement or section the question needs. 'What drove the margin change' goes to the MD&A.
+
+Every page is stored as cited text, and no LLM is used to build the graph or to retrieve. It all runs on a CPU.
+
+[Open the "For developers" toggle and scroll to the HydraDB numbers.]
+For the benchmark, every graph runs on a HydraDB node built from source. That's the routing graph plus 84 report graphs, 12,013 pages, each report in its own tenant scope. The top 10 results are identical to the embedded run on all 150 questions."
+
+
+2:00 to 2:55  The benchmark
+[Click "Results".]
+
+"We tested on FinanceBench: 150 real analyst questions over 84 filings from 32 companies.
+
+Same free 7B model for every system, same five pages of context. SelfGraph answers 61% right. Vector RAG with bge-small gets 35%. Keyword search gets 18%.
+
+The reason is retrieval. SelfGraph picks the right report first 90% of the time. Vector RAG gets 45%.
+
+[Scroll to "Why normal AI search misses".]
+This is the typical failure. Reports from different years look almost the same, so vector search grabs the wrong year.
+
+On cost: the answer step is the same model and the same budget for everyone, and it costs nothing. Retrieval takes about 1.4 seconds at the median on a 4-core CPU, with no GPU."
+
+
+2:55 to 3:30  Not overtuned, and what broke
+[Go back to "How it works". Under "For developers", scroll to "What broke, and what we did".]
+
+"I wrote the routing rules by reading failures, so I checked I wasn't overfitting. On the 16 companies I never looked at, accuracy is 61%, the same as on the 16 I did. And on 336 new questions written before any were run, it routed to the right report every time. Nothing in retrieval reads the answer keys.
+
+Things broke along the way. HydraDB lookups by a list of ids were scanning the whole label, so I switched them to indexed lookups. All the reports shared one database, so each got its own tenant scope. And the table parser tripped on things like dot leaders, so it now falls back to finding the table heading on the page."
+
+
+3:30 to 3:50  Rerun it, and close
+[Switch to the GitHub tab. Show the README and the Makefile.]
+
+"Every retrieval number reruns with one command: make eval. It builds the graphs, runs the baselines and checks the results against the README. It's free and runs on a CPU, no API keys.
+
+[Back to the site.]
+SelfGraph Finance. It's for analysts, auditors and anyone who needs a filing number they can trust. Thanks for watching."
+
+
+Numbers to have handy if you go off script
+- Answers right: SelfGraph 61%, vector RAG (bge-small) 35%, keyword search 18%. Same Qwen2.5-7B model for all.
+- Right report first: SelfGraph 90%, vector RAG 45%.
+- Gold page in top 10: SelfGraph 78%, vector RAG 49%.
+- Untuned half of the companies: 61%. New templated questions: 336 of 336 routed right.
+- Retrieval latency: 1.4 s median, 3.6 s at p95, on a 4-core CPU. Retrieval cost: $0, no LLM or GPU.
+- HydraDB: 84 report graphs, 12,013 pages loaded in 31 minutes on 4 CPUs.
+- What changed: 1,127 figures, 217 confirmed by two reports, 4 restatements found.
