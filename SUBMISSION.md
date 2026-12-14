@@ -1,17 +1,45 @@
-# Submission text (draft)
+# Submission: SelfGraph Finance, HydraDB Prove It
 
-Ready-to-paste answers for the Prove It form. The organizers said the form will be a Google Form, not out yet as of Dec 14; check these fields against it before pasting.
+Everything for the Prove It form: the checklist and every link first, then the answers ready to paste.
 
-**What the organizers asked for (Discord, Dec 12 and 13)**
-- [x] A deployed site where a user can use the product, not only a benchmark script: https://selfgraph-finance.vercel.app
-- [x] A folder in the repo with the benchmark harness (`evaluation/`, `baseline/`, `kaggle/`, `make eval`)
-- [ ] Technical walkthrough video: screen plus your face (Loom or YouTube), what you built, what broke and how you fixed it. No AI voiceover
-- [x] A launch video for social media: 9:16 and 16:9 cuts made from the live site (`selfgraph-finance-9x16.mp4`, `selfgraph-finance-16x9.mp4`); upload them where you post
-- [x] Public GitHub repo (Apache-2.0 license is in): https://github.com/Swastikkkkk/selfgraph-finance
-- [x] Same LLM for SelfGraph and vector RAG, with accuracy, cost and latency per question
-- [x] No overtuning: rules checked on 16 companies they were never tuned on
-- Judging, equal weight: engineering (real gain over a fair RAG baseline, a graph doing work a vector index can't, numbers that rerun) and go-to-market (who needs it, would they pay)
-- Deadline: Tue Dec 15, 9 AM IST
+## Submission checklist (as of Dec 14, 2026, evening IST)
+
+Deadline: Tue Dec 15, 9:00 AM IST. Submission is a Google Form, not out yet as of Dec 14; check its fields against the answers below before pasting.
+
+**Links**
+- Live site: https://selfgraph-finance.vercel.app
+- Repo (public, Apache-2.0): https://github.com/Swastikkkkk/selfgraph-finance
+- Benchmark harness: https://github.com/Swastikkkkk/selfgraph-finance/tree/main/benchmark (run every number with `make eval`; `make retrieval` and `make check` for a quick rerun)
+- Baselines: https://github.com/Swastikkkkk/selfgraph-finance/tree/main/baseline
+- Evaluation scripts: https://github.com/Swastikkkkk/selfgraph-finance/tree/main/evaluation
+- Walkthrough video (screen plus face, own voice, 2:54): https://selfgraph-finance.vercel.app/video/walkthrough.mp4
+- Launch video, 16:9: https://selfgraph-finance.vercel.app/video/launch-16x9.mp4
+- Launch video, 9:16: https://selfgraph-finance.vercel.app/video/launch-9x16.mp4
+- SelfGraph: https://github.com/hydra-db/selfgraph (selfgraph 0.3.0)
+- HydraDB: https://github.com/hydra-db/hydradb (built from source, 0.5.0)
+- Benchmark data: https://github.com/patronus-ai/financebench
+
+**Done**
+- [x] Built on HydraDB and SelfGraph, finance industry, beats vector RAG on FinanceBench with the same text and the same LLM
+- [x] Accuracy, cost and latency per question, all rerun by `make eval`
+- [x] Deployed site people can use: https://selfgraph-finance.vercel.app
+- [x] Repo folder with the benchmark harness (`benchmark/`, `baseline/`, `evaluation/`, `kaggle/`)
+- [x] Public repo, Apache-2.0
+- [x] No overtuning: rules checked on 16 companies they were never tuned on, and on 336 new questions
+- [x] Technical walkthrough: screen plus face, own voice, what was built, what broke and how it was fixed
+- [x] Launch video for social, 16:9 and 9:16
+
+**Left**
+- [ ] Upload the walkthrough to YouTube (unlisted) or Loom if the form asks for one of those, and put that link in the form
+- [ ] Post the launch video on X or LinkedIn and add the post link to the form
+- [ ] Fill the Google Form once it is out, pasting from this file
+- [ ] Optional, +50: a merged or open PR to SelfGraph (https://github.com/hydra-db/selfgraph)
+- [ ] Optional, +50: an X article about the build
+- [ ] Optional: Colab `answer_v2` run (`kaggle/answer_v2_colab_paste.py`) to add v2 answer scores
+
+**Judging** (equal weight): engineering (real gain over a fair RAG baseline, a graph doing work a vector index can't, numbers that rerun) and go-to-market (who needs it, would they pay). Prizes 500, 250 and 150, plus the two +50 bonuses.
+
+## Form answers
 
 **Project name**
 SelfGraph Finance
@@ -94,9 +122,10 @@ Python, SelfGraph 0.3.0, HydraDB 0.5 (built from source; Kuzu embedded as a seco
 - The routing, statement and section rules were written while reading FinanceBench failures. The section step gains less on the 16 companies it was not tuned on (+3 points top 10) than on the 16 it was (+6).
 
 **Links**
+- Live site: https://selfgraph-finance.vercel.app
 - Repo: https://github.com/Swastikkkkk/selfgraph-finance
-- Walkthrough video (Loom): (add link)
-- Launch video: (add link once posted)
+- Walkthrough video: https://selfgraph-finance.vercel.app/video/walkthrough.mp4
+- Launch video: https://selfgraph-finance.vercel.app/video/launch-16x9.mp4 (9:16: https://selfgraph-finance.vercel.app/video/launch-9x16.mp4)
 
 **Team**
-Swastik Dutt: everything.
+Team name: Swastik Dutt (solo, built everything)
