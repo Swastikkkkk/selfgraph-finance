@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "../compon
 import AnimatedContent from "../components/reactbits/AnimatedContent.jsx";
 import PageViewer from "./PageViewer.jsx";
 import { loadProductIndex, loadProduct } from "../lib/data.js";
+import AddCompany from "./AddCompany.jsx";
 import { cn } from "../lib/utils.js";
 
 const ORDER = ["revenue", "gross_profit", "operating_income", "net_income", "operating_cash_flow", "capex", "dividends", "cash", "total_assets", "total_liabilities", "equity"];
@@ -38,9 +39,9 @@ function Spark({ values }) {
   );
 }
 
-function Companies({ index, slug, onPick }) {
+function Companies({ index, live, slug, onPick, onAdded }) {
   const [q, setQ] = useState("");
-  const list = (index || []).filter((c) => c.company.toLowerCase().includes(q.toLowerCase()));
+  const list = [...live, ...(index || [])].filter((c) => c.company.toLowerCase().includes(q.toLowerCase()));
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-line p-3">
@@ -48,6 +49,7 @@ function Companies({ index, slug, onPick }) {
           <LuSearch className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter companies" className="h-8 pl-8 text-xs" />
         </div>
+        <AddCompany onAdded={onAdded} />
       </div>
       <ScrollArea className="min-h-0 flex-1">
         <div className="p-2">
@@ -57,7 +59,7 @@ function Companies({ index, slug, onPick }) {
                 c.slug === slug ? "bg-white/[0.07] text-zinc-50" : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200")}>
               <span className="min-w-0 flex-1 truncate">{c.company}</span>
               {c.restated > 0 && <LuHistory className="h-3 w-3 text-accent" title="has restated figures" />}
-              <span className="tabular-nums text-2xs text-zinc-500">{c.filings} {c.filings === 1 ? "report" : "reports"}</span>
+              <span className="tabular-nums text-2xs text-zinc-500">{c.live ? "live · " : ""}{c.filings} {c.filings === 1 ? "report" : "reports"}</span>
             </button>
           ))}
         </div>
@@ -71,6 +73,7 @@ export default function ChangesView({ catalog }) {
   const [slug, setSlug] = useState(null);
   const [data, setData] = useState(null);
   const [at, setAt] = useState(null);
+  const [live, setLive] = useState([]);
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -81,7 +84,21 @@ export default function ChangesView({ catalog }) {
 
   useEffect(() => { loadProductIndex().then((ix) => { setIndex(ix); const want = sessionStorage.getItem("sgf-company"); sessionStorage.removeItem("sgf-company");
     setSlug((s) => want || s || (ix.find((c) => c.restated) || ix[0]).slug); }); }, []);
-  useEffect(() => { if (slug) { setData(null); setAt(null); loadProduct(slug).then(setData); } }, [slug]);
+  useEffect(() => {
+    if (!slug) return;
+    setAt(null);
+    const l = live.find((x) => x.slug === slug);
+    if (l) { setData(l.data); return; }
+    setData(null);
+    loadProduct(slug).then(setData);
+  }, [slug]);
+  const added = (j) => {
+    const p = j.product, s = "live-" + (j.source.ticker || p.company).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const f = Object.values(p.figures).flatMap((v) => Object.values(v));
+    const row = { company: p.company, slug: s, filings: p.filings.length, live: j.source.kind, restated: f.filter((x) => x.restated).length, data: p };
+    setLive((ls) => [row, ...ls.filter((x) => x.slug !== s)]);
+    setData(p); setSlug(s);
+  };
 
   const years = useMemo(() => {
     if (!data) return [];
@@ -97,17 +114,18 @@ export default function ChangesView({ catalog }) {
     return { figures: all.length, certified: all.filter((f) => f.certified).length, restated: all.filter((f) => f.restated).length };
   }, [data]);
 
-  const open = (doc, page, mark, tag, value) => setAt({ doc, page, mark, tag, value });
+  const open = (doc, page, mark, tag, value) => setAt({ doc, page, mark, tag, value, name: data?.filings.find((f) => f.doc === doc)?.name });
   const viewer = <PageViewer at={at} catalog={catalog} onSelect={setAt} onClose={() => setAt(null)} />;
 
   return (
     <div className={cn("grid h-full min-h-0", at ? "lg:grid-cols-[220px_minmax(0,1fr)_minmax(380px,40%)]" : "lg:grid-cols-[220px_minmax(0,1fr)]")}>
-      <aside className="hidden min-h-0 border-r border-line lg:block"><Companies index={index} slug={slug} onPick={setSlug} /></aside>
+      <aside className="hidden min-h-0 border-r border-line lg:block"><Companies index={index} live={live} slug={slug} onPick={setSlug} onAdded={added} /></aside>
       <ScrollArea className="min-h-0">
         <div className="mx-auto max-w-[960px] px-5 py-8 sm:px-8">
           <select value={slug || ""} onChange={(e) => setSlug(e.target.value)} className="mb-5 w-full rounded-md border border-line bg-panel px-3 py-2 text-sm text-zinc-200 lg:hidden">
-            {(index || []).map((c) => <option key={c.slug} value={c.slug}>{c.company}</option>)}
+            {[...live, ...(index || [])].map((c) => <option key={c.slug} value={c.slug}>{c.company}</option>)}
           </select>
+          <div className="mb-5 lg:hidden"><AddCompany onAdded={added} /></div>
           {!data ? <div className="text-sm text-zinc-500">Loading the graph</div> : (
             <AnimatedContent key={slug} selector="[data-reveal]" stagger={0.06}>
               <header data-reveal>

@@ -19,7 +19,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from figures import read_statement, LABEL  # noqa: E402
-from stores import add_store_args, open_graph  # noqa: E402
+try:
+    from stores import add_store_args, open_graph  # noqa: E402
+except ImportError:  # the live-ticker backend ships only figures.py and product.py
+    add_store_args = open_graph = None
 
 warnings.filterwarnings("ignore")
 logging.disable(logging.WARNING)
@@ -137,17 +140,24 @@ def risk_hits(pages, risk_pages):
     return out
 
 
-async def build_company(name, aliases, filings, a):
-    """Insert a company's annual reports oldest first; returns the export for the site."""
+def web_pages(doc):
+    return json.load(gzip.open(ROOT / "web/public/data/filings" / f"{doc}.json.gz"))["pages"]
+
+
+async def build_company(name, aliases, filings, a=None, load_pages=web_pages, graph=None):
+    """Insert a company's annual reports oldest first; returns the export for the site.
+    filings: catalog rows (doc, name, fiscal_year, statements, sections). graph: an open SelfGraph to use
+    instead of the store from the command line (the live-ticker backend passes its own)."""
     cid = "company:" + slug(name)
     fig_rel, fig_meta, risk_events, filed = {}, {}, [], []
-    async with open_graph("product_" + slug(name), Path(a.graphs), a) as g:
+    ctx = graph if graph is not None else open_graph("product_" + slug(name), Path(a.graphs), a)
+    async with ctx as g:
         g_kw = dict(schema=SCHEMA, contradiction="supersede")
         await g.insert.facts({"entities": [{"id": cid, "type": "Company", "name": name, "aliases": aliases}]}, **g_kw)
         for f in filings:
             doc, fy = f["doc"], f["fiscal_year"]
             when = f"{fy + 1}-02-15"  # annual reports are filed after year end; orders the versions
-            pages = json.load(gzip.open(ROOT / "web/public/data/filings" / f"{doc}.json.gz"))["pages"]
+            pages = load_pages(doc)
             fid = "filing:" + slug(doc)
             await g.insert.facts({
                 "entities": [{"id": fid, "type": "Filing", "name": f["name"], "properties": {"doc": doc, "fiscal_year": fy}}],

@@ -43,7 +43,7 @@ export default function PageViewer({ at, catalog, onSelect, onClose }) {
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <LuFileText className="h-4 w-4 shrink-0 text-zinc-500" />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-xs font-medium text-zinc-100">{meta?.name || at.doc}</div>
+          <div className="truncate text-xs font-medium text-zinc-100">{at.name || meta?.name || at.doc}</div>
           <div className="text-2xs text-zinc-500">Page {at.page + 1}{n ? ` of ${n}` : ""}</div>
         </div>
         {at.tag && <Badge variant="accent">{at.tag}</Badge>}

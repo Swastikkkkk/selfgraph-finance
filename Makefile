@@ -21,3 +21,7 @@ answers:         ## answer accuracy, same free LLM for every system (needs one G
 
 hydradb:         ## the same graphs on a HydraDB node built from source
 	bash hydradb/build_from_source.sh
+
+# copy the graph builder into the live-ticker function (web/api/live.py)
+sync-live:
+	cp selfgraph_rag/product.py selfgraph_rag/figures.py selfgraph_rag/statements.py selfgraph_rag/sections.py web/api/_sg/

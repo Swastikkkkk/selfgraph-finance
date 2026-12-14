@@ -36,3 +36,13 @@ export function loadProduct(slug) {
   if (!productCache.has(slug)) productCache.set(slug, fetch(`/data/product/${slug}.json`).then((r) => r.json()));
   return productCache.get(slug);
 }
+
+// Filings built live by /api/live: their pages come with the response, so the viewer reads them from here.
+export function registerFiling(doc, pages) { cache.set(doc, Promise.resolve({ doc, pages })); }
+export async function buildLive(form) {
+  const r = await fetch("/api/live", { method: "POST", body: form });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || `The builder answered ${r.status}`);
+  for (const [doc, pages] of Object.entries(j.pages)) registerFiling(doc, pages);
+  return j;
+}

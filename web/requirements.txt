@@ -1,0 +1,8 @@
+selfgraph[kuzu]==0.3.0
+kuzu>=0.11.3
+fastapi>=0.110
+python-multipart>=0.0.9
+httpx>=0.27
+beautifulsoup4>=4.12
+lxml>=5.0
+pymupdf>=1.24
