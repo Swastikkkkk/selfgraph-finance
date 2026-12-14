@@ -1,7 +1,7 @@
-data
-data/
-graphs
-graphs/
+/data
+/data/
+/graphs
+/graphs/
 *.npy
 __pycache__/
 .venv/
