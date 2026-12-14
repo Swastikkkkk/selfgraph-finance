@@ -7,6 +7,15 @@ import { ScrollArea } from "../components/ui/scroll-area.jsx";
 import { highlight } from "../lib/answer.js";
 import { loadFiling } from "../lib/data.js";
 
+const comma = (n) => Math.round(n).toLocaleString("en-US");
+// The fact's number, as the page prints it (millions or thousands), and its label words.
+function marked(text, at) {
+  const words = (t, k) => highlight(t, at.mark || "").map((p, i) => (p.hit ? <mark key={k + i}>{p.w}</mark> : <span key={k + i}>{p.w}</span>));
+  const num = at.value != null && [comma(at.value), comma(at.value * 1000)].find((n) => text.includes(n));
+  if (!num) return words(text, "w");
+  return text.split(num).flatMap((part, i) => (i ? [<mark key={"n" + i} className="ring-1 ring-accent">{num}</mark>, ...words(part, i + "-")] : words(part, "0-")));
+}
+
 export default function PageViewer({ at, catalog, onSelect, onClose }) {
   const vp = useRef(null);
   const [filing, setFiling] = useState(null);
@@ -44,7 +53,7 @@ export default function PageViewer({ at, catalog, onSelect, onClose }) {
       </div>
       <ScrollArea className="min-h-0 flex-1" viewportRef={vp}>
         <div className="page-text px-5 py-4 font-mono text-[11.5px] leading-[1.7] text-zinc-400">
-          {!filing ? "Loading page" : highlight(text, at.mark || "").map((p, i) => (p.hit ? <mark key={i}>{p.w}</mark> : <span key={i}>{p.w}</span>))}
+          {!filing ? "Loading page" : marked(text, at)}
         </div>
       </ScrollArea>
     </div>

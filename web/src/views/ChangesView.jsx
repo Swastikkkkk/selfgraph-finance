@@ -97,7 +97,7 @@ export default function ChangesView({ catalog }) {
     return { figures: all.length, certified: all.filter((f) => f.certified).length, restated: all.filter((f) => f.restated).length };
   }, [data]);
 
-  const open = (doc, page, mark, tag) => setAt({ doc, page, mark, tag });
+  const open = (doc, page, mark, tag, value) => setAt({ doc, page, mark, tag, value });
   const viewer = <PageViewer at={at} catalog={catalog} onSelect={setAt} onClose={() => setAt(null)} />;
 
   return (
@@ -132,7 +132,7 @@ export default function ChangesView({ catalog }) {
                       <div key={k + y} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-xs">
                         <div className="w-44 shrink-0 text-zinc-200">{LABEL[k]}, FY{y}</div>
                         {f.history.map((h, i) => (
-                          <button key={i} onClick={() => open(h.stated_in[0].doc, h.stated_in[0].page, LABEL[k], h.current ? "Current" : "Retired")}
+                          <button key={i} onClick={() => open(h.stated_in[0].doc, h.stated_in[0].page, LABEL[k], h.current ? "Current" : "Retired", h.usd_m)}
                             className={cn("flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-left hover:bg-white/[0.04]", !h.current && "opacity-70")}>
                             <span className={cn("tabular-nums", h.current ? "text-zinc-50" : "text-zinc-400 line-through")}>{exact(h.usd_m)}</span>
                             <span className="text-2xs text-zinc-500">in {h.stated_in.map((s) => docYear(data.filings, s.doc)?.name || s.doc).join(", ")}</span>
@@ -177,7 +177,7 @@ export default function ChangesView({ catalog }) {
                                 <td key={y} className="px-1 py-1 text-right">
                                   <Tooltip>
                                     <TooltipTrigger asChild>
-                                      <button onClick={() => open(src.doc, src.page, LABEL[k], `FY${y}`)}
+                                      <button onClick={() => open(src.doc, src.page, LABEL[k], `FY${y}`, h.usd_m)}
                                         className="inline-flex items-center gap-1 rounded px-2 py-1 tabular-nums text-zinc-100 hover:bg-white/[0.06]">
                                         {f.restated && <LuHistory className="h-3 w-3 text-accent" />}
                                         {f.certified && <LuBadgeCheck className="h-3 w-3 text-accent" />}
