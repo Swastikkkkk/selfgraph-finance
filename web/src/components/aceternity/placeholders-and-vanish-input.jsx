@@ -137,7 +137,7 @@ export function PlaceholdersAndVanishInput({ placeholders, onChange, onSubmit, d
       onSubmit={handleSubmit}
     >
       <canvas
-        className={cn("pointer-events-none absolute left-2 top-[20%] origin-top-left scale-50 transform pr-20 text-sm sm:left-10", !animating ? "opacity-0" : "opacity-100")}
+        className={cn("pointer-events-none absolute top-[20%] origin-top-left scale-50 transform pr-20 text-sm", leading ? "left-10" : "left-2 sm:left-10", !animating ? "opacity-0" : "opacity-100")}
         ref={canvasRef}
       />
       {leading && <div className="pointer-events-none absolute left-3.5 top-1/2 z-40 -translate-y-1/2 text-zinc-500">{leading}</div>}
@@ -153,7 +153,7 @@ export function PlaceholdersAndVanishInput({ placeholders, onChange, onSubmit, d
         value={value}
         type="text"
         aria-label="Ask a question about a filing"
-        className={cn("relative z-50 h-full w-full rounded-xl border-none bg-transparent pl-4 pr-14 text-sm text-zinc-50 focus:outline-none focus:ring-0 sm:pl-10", animating && "text-transparent")}
+        className={cn("relative z-50 h-full w-full rounded-xl border-none bg-transparent pr-14 text-sm text-zinc-50 focus:outline-none focus:ring-0", leading ? "pl-10" : "pl-4 sm:pl-10", animating && "text-transparent")}
       />
       <button
         disabled={!value || disabled}
@@ -177,7 +177,7 @@ export function PlaceholdersAndVanishInput({ placeholders, onChange, onSubmit, d
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -15, opacity: 0 }}
               transition={{ duration: 0.3, ease: "linear" }}
-              className="w-[calc(100%-3.5rem)] truncate pl-4 text-left text-sm font-normal text-zinc-500 sm:pl-10"
+              className={cn("w-[calc(100%-3.5rem)] truncate text-left text-sm font-normal text-zinc-500", leading ? "pl-10" : "pl-4 sm:pl-10")}
             >
               {placeholders[currentPlaceholder]}
             </motion.p>

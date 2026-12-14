@@ -275,7 +275,7 @@ export default function Home({ onAsk }) {
             </span>
           </h1>
           <Reveal stagger={0.1}>
-            <p data-r className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+            <p data-r className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
               Plain answers from company filings, each one with the page it came from.
             </p>
             <div data-r className="mx-auto mt-9 max-w-2xl text-left">
@@ -305,7 +305,7 @@ export default function Home({ onAsk }) {
             </div>
           </Reveal>
         </div>
-        <div className="relative mx-auto max-w-5xl px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-16">
+        <div className="relative mx-auto max-w-5xl px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-16">
           <Reveal><div data-r><ProductDemo /></div></Reveal>
         </div>
         {video && <VideoModal open={play} onClose={() => setPlay(false)} video={video} portrait={video.onlyPortrait} />}
