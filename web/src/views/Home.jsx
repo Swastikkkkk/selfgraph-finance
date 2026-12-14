@@ -364,7 +364,7 @@ export default function Home({ onAsk }) {
                 {video && (
                   <button onClick={() => setPlay(true)} className="group flex items-center gap-3 rounded-full py-1 pl-1 pr-4 text-sm text-zinc-300 hover:text-zinc-50">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel transition-transform group-hover:scale-105"><LuPlay className="ml-0.5 h-4 w-4" /></span>
-                    Watch, 51 seconds
+                    Watch, 28 seconds
                   </button>
                 )}
               </div>
@@ -404,7 +404,7 @@ export default function Home({ onAsk }) {
       {video && (
         <section id="video" className="scroll-mt-16 overflow-hidden border-y border-line bg-panel/40">
           <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
-            <Title center sub="With voiceover. Recorded from this site.">See it in 51 seconds.</Title>
+            <Title center sub="With voiceover. Recorded from this site.">See it in 28 seconds.</Title>
             <Reveal stagger={0.05} className="mt-7 flex flex-wrap justify-center gap-2">
               {["Ask", "Wrong year", "61% vs 35%", "Corrections", "Any ticker", "The page"].map((t, i) => (
                 <span key={t} data-r className="flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs text-zinc-300">
